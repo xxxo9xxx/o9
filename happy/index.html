@@ -1,0 +1,1580 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff0f5">
+<title>ごきげんなかよしげーむ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<script defer src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--ink:#462d3a;--paper:#fff0f5;--red:#bc2c62;--pink:#ffa6c5;--blush:#ffdae8;--line:#522e40;--sub:#785765}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:700 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;min-height:100dvh;overflow-wrap:anywhere}
+button,input,select{color:inherit;font:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation;transition:transform .13s,box-shadow .13s;min-height:44px}
+button:not(:disabled):active{transform:translateY(3px);box-shadow:none}
+button:disabled{cursor:default;opacity:.48}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #4180b6;outline-offset:3px}
+[hidden]{display:none!important}
+#sprinkles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#sprinkles i{position:absolute;width:8px;height:19px;border-radius:5px;opacity:.68}
+#sprinkles i:nth-child(3n){height:11px;width:11px;border-radius:50%}
+#sprinkles i:nth-child(4n){height:24px;width:21px;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+#sprinkles:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 330px 80% at center,#fff0f5 15%,#fff0f5eb 60%,transparent)}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:860px;margin:auto;padding:14px 18px;min-height:72px}
+header .tools{display:flex;gap:8px;margin-left:auto}header button,.tiny{font-size:14px;border:1.6px solid var(--line);border-radius:32px;padding:7px 14px;background:#fffdfe;display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:42px}
+header .plain{border:none;background:none;padding:0 4px}
+header .code{letter-spacing:.08em;font-weight:900;background:#ffdae7}
+main{width:min(100% - 32px,490px);margin:0 auto;padding:8px 0 calc(28px + env(safe-area-inset-bottom));text-align:center}
+.home{display:flex;align-items:center;flex-direction:column;justify-content:center;min-height:min(810px,calc(96svh - 92px));padding-bottom:16px}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1,h2,h3,b,strong,button{font-weight:900}
+h1{font-size:clamp(34px,8.9vw,53px);letter-spacing:-.07em;line-height:1.07;transform:rotate(-3deg);color:#502c40;position:relative;z-index:1;filter:drop-shadow(0 4px #ffbed7);-webkit-text-stroke:1px currentColor}
+h1 span{display:block;color:#d93a71;font-size:1.24em;margin-bottom:3px;letter-spacing:.015em}
+h1 span:before,h1 span:after{content:"";display:inline-block;width:.15em;height:.47em;background:#f9699b;border-radius:9px;transform:rotate(-27deg);margin-right:.28em}
+h1 span:after{margin:0 0 0 .28em;transform:rotate(27deg)}
+.friends{display:block;object-fit:contain;width:100%;height:clamp(140px,29svh,262px);margin:10px auto 0;animation:arrive .52s ease-out}
+.home .tag{margin:2px 0 22px;font-size:clamp(15px,4.3vw,19px);font-weight:900}
+.home-actions{width:min(100%,362px);display:grid;gap:14px}
+.btn,.option{border:2px solid var(--line);border-radius:19px;background:white;box-shadow:0 4px var(--line);padding:13px 16px;min-height:57px;display:flex;justify-content:center;align-items:center;gap:8px;width:100%;font-size:18px}
+.btn{position:relative}.btn.next:after{position:absolute;right:20px;content:"";width:9px;height:9px;border-top:3px solid;border-right:3px solid;transform:rotate(45deg)}
+.primary{background:var(--pink)}.secondary{background:#fff}.accent{background:var(--blush)}
+.link{text-decoration:underline;text-underline-offset:4px;font-size:15px;padding:10px;color:#77435c}.demo{margin-top:12px;display:inline-flex;align-items:center;gap:7px}
+h2{font-size:clamp(25px,7vw,36px);line-height:1.34;letter-spacing:-.025em}h3{font-size:18px}
+p{font-size:16px}.muted,small{color:var(--sub);font-size:14px}
+.sheet,dialog{border:2px solid var(--line);border-radius:26px;background:#fffdfe;padding:22px 20px;box-shadow:0 5px var(--line);text-align:center}
+.stack{display:grid;gap:16px}.intro{display:grid;gap:6px;padding:8px 0 18px}.intro strong{color:#a12d58}
+.mini{height:110px;width:100%;object-fit:contain}
+label,legend{text-align:left;font-size:15px;font-weight:900}input,select{font-size:18px;background:#fff;border:2px solid #d7acbd;border-radius:14px;width:100%;min-height:52px;padding:10px 14px;margin-top:5px}
+input[name=code]{text-transform:uppercase;letter-spacing:.12em;text-align:center}
+fieldset{padding:0;border:none;margin:0;min-width:0}legend{margin-bottom:7px}
+.segment{display:flex;gap:6px}.segment button{flex:1;padding:6px 3px;border-radius:14px;background:#f9eaf0;font-size:15px;border:2px solid transparent}
+.segment [aria-pressed=true],.option[aria-pressed=true]{background:#ffd1e3;border-color:#ae2c61;box-shadow:0 3px #ae2c61;color:#73133c}
+.profile-icon{display:block;flex:none;width:36px;height:36px}
+.icon-choices button{display:grid;justify-items:center;gap:2px;background:#fff;border-color:#f1d6df;position:relative}
+.icon-choices [aria-pressed=true]:after{content:"✓";position:absolute;top:4px;right:6px;color:#982052}
+.icon-choices .profile-icon{width:44px;height:44px}
+.icon-note{margin:11px auto 0;line-height:1.45;text-wrap:balance}
+.option.member{flex-direction:column;gap:3px;padding:7px 5px 10px}
+.member b{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.member small{font-size:13px;white-space:nowrap}
+.people .member{display:inline-flex;align-items:center;gap:5px;padding:5px 12px 5px 7px;font-size:16px}
+.people .profile-icon{width:30px;height:30px}
+@media(max-height:680px){.profile-art{height:62px}.icon-choices .profile-icon{width:36px;height:36px}}
+dialog{width:min(92%,430px);margin:auto;color:inherit;max-height:90dvh;overflow:auto}dialog::backdrop{background:#36261975;backdrop-filter:blur(4px)}
+dialog ol{padding-left:1.6em;text-align:left}dialog li{padding:6px 0}dialog li::marker{font-weight:900;color:#a72c58}
+#qr{margin:auto;width:244px;background:white;padding:24px;max-width:100%}#qr img,#qr canvas{width:100%;height:auto;image-rendering:pixelated}
+.big-code{font-size:33px;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.option{font-size:clamp(16px,4.4vw,19px);line-height:1.35;min-height:68px;box-shadow:0 3px var(--line);padding:10px 8px;position:relative;overflow-wrap:anywhere}
+.option[aria-pressed=true]:before{content:"✓";position:absolute;right:-5px;top:-7px;background:#9d2455;color:white;width:23px;height:23px;border-radius:50%;font-size:16px}
+.people{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.people span,.badge{font-size:14px;background:#ffe8ef;border-radius:24px;padding:6px 13px;display:inline-block;max-width:100%}.people .sent,.badge{background:var(--blush)}
+.progress{background:#f7dae5;height:12px;border-radius:50px;overflow:hidden}.progress i{height:100%;display:block;background:#de4b7b}
+hr{width:100%;border:0;border-top:2px dashed #f0c5d3;margin:5px 0}
+.dock{position:sticky;bottom:0;padding:12px 2px 16px;background:linear-gradient(transparent,#fff0f5 12px);z-index:2}
+#notice{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:30px;text-align:center;max-width:91%;width:max-content;color:white;background:#592d41;border-radius:15px;padding:12px 16px;pointer-events:none}
+.stage,.delivery,.keepsake{background:linear-gradient(155deg,#fff 22%,#fff5f8);border-radius:27px}
+.stage{position:relative;padding:20px 16px;isolation:isolate;overflow:hidden}
+.stage.rolling{background:radial-gradient(ellipse at 50% 59%,#ffd8e7,#fff7fa 80%)}
+.card-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.stage .name{font-size:clamp(22px,6.5vw,32px);line-height:1.3;font-weight:900}
+.card-meta small{flex:none;font-variant-numeric:tabular-nums;font-size:16px}
+.face{display:grid;align-content:center;justify-items:center;gap:12px;min-height:clamp(200px,31svh,292px);position:relative;isolation:isolate;padding:18px 0}
+.face:before{content:"";position:absolute;inset:-12px;z-index:-1;background:repeating-conic-gradient(#ffacc922 0 8deg,transparent 8deg 18deg);mask-image:radial-gradient(ellipse,black,transparent 69%)}
+.word{font-size:clamp(32px,9.5vw,54px);line-height:1.25;color:#a31f51;font-weight:900;animation:openWord .52s cubic-bezier(.22,1.4,.35,1) both;text-wrap:balance;max-width:100%}
+.letter{position:relative;width:148px;height:100px;background:white;border:2px solid #843e5b;border-radius:12px;display:grid;place-items:center;box-shadow:0 5px 0 #ad406323,0 12px 28px #cc5e851a;animation:wiggle var(--roll) ease-in-out both}
+.letter:before,.letter:after{content:"";position:absolute;inset:0;border-radius:10px}
+.letter:before{background:linear-gradient(35deg,transparent 49%,#ead5de 50%,transparent 51%),linear-gradient(-35deg,transparent 49%,#ead5de 50%,transparent 51%)}
+.letter:after{height:62%;background:linear-gradient(to top right,transparent 48%,#daa4b9 49%,#fff 52%) left/50.1% 100% no-repeat,linear-gradient(to top left,transparent 48%,#daa4b9 49%,#fff 52%) right/50.1% 100% no-repeat;transform-origin:top;animation:flap var(--roll) ease-in-out both}
+.letter b,.seal{position:relative;z-index:1;background:#e74574;border:2px solid #9e2652;box-shadow:0 3px #b5345d;display:grid;place-items:center;border-radius:50%;color:#fff;font:25px/1 Georgia;width:42px;height:42px}
+.letter b{margin-top:10px}.seal{transform:rotate(-10deg);margin-bottom:5px}
+.letter.fan{margin:25px auto 10px;animation:none;transform:rotate(-6deg);box-shadow:6px 6px white,7px 7px 0 1px #d694ae,13px 13px white,14px 14px 0 1px #d694ae}
+.fan:after{animation:none}.delivery .count{font-size:clamp(44px,12vw,64px);line-height:1.1;color:var(--red);vertical-align:baseline;margin-right:.08em}
+.delivery h2{font-size:clamp(21px,6.4vw,30px);text-wrap:balance}.delivery p{font-size:17px}
+.roll-track{width:120px;height:5px;border-radius:5px;margin:5px auto 0;background:#f5c9d9;overflow:hidden}
+.roll-track:before{display:block;content:"";height:100%;background:#cf416f;transform-origin:left;animation:remaining var(--roll) linear reverse both}
+.stage .tear{border-top:2px dashed #efc1d2;margin:0 -18px 14px;position:relative}
+.tear:before,.tear:after{content:"";position:absolute;border-radius:50%;width:22px;height:22px;top:-12px;background:var(--paper);border:1px solid #e5adbf}
+.tear:before{left:-11px}.tear:after{right:-11px}
+.stage .btn{font-size:clamp(16px,4.35vw,19px)}
+.stage .link{padding-bottom:0;min-height:38px}
+.stamp-bar{display:grid;gap:7px}
+.stamps{display:flex;gap:6px}.stamps button{flex:1;background:#fff;border-radius:16px;border:1.5px solid var(--line);padding:6px 0;font-size:14px;line-height:1.45}.stamps b{display:block;font-size:25px}
+.reaction{position:fixed;z-index:10;bottom:18%;font-size:42px;pointer-events:none;animation:float 1.45s ease-out forwards}
+.chord{position:fixed;z-index:11;top:16%;left:50%;transform:translateX(-50%);background:#612f4a;color:white;font-size:20px;border-radius:32px;padding:10px 20px;white-space:nowrap;pointer-events:none}
+.chord i{display:inline-block;font-style:normal;animation:merge .42s ease-out}.chord i:last-child{animation-name:mergeRight}
+.paper{position:fixed;top:-22px;pointer-events:none;z-index:15;width:9px;height:16px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+.keepsake{--size:18px;padding:.8em;font-size:var(--size);gap:.75em;min-width:0}
+.keepsake h2{font-size:1.32em;line-height:1.3}
+.dedication{background:#ffe3ed;border-radius:18px;padding:.85em .5em;display:grid;gap:.4em;min-width:0;grid-template-columns:minmax(0,1fr)}
+.dedication p{font-size:.95em;font-weight:900;color:#702445}
+.dedication .word{font-size:clamp(1.65em,9vw,2.35em);line-height:1.2;animation:none}
+.dedication .by{font-size:.89em;color:var(--ink)}
+.collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45em}
+.collection span{display:grid;align-content:center;background:#fff;border:1.5px solid #f0c0d2;border-radius:.75em;padding:.5em .33em;line-height:1.32;overflow-wrap:anywhere;text-wrap:balance;font-weight:900}
+.collection span:last-child:nth-child(odd){grid-column:1/-1}
+.collection span b{display:block;font-size:.84em;color:#a8345e}
+.keepsake.compact{padding:.65em;gap:.5em}
+.compact .collection{gap:.33em}
+.compact .collection span{padding:.31em .25em}
+.compact .dedication{padding:.52em;gap:.22em}
+.compact .word{font-size:1.7em}
+.dense .collection{display:flex;flex-wrap:wrap;justify-content:center;gap:.35em}
+.dense .collection span{padding:.16em .4em;line-height:1.24;max-width:100%}
+.dense .collection span b{display:inline;margin-right:.3em}
+.keepsake.tight .collection{display:block;line-height:1.5}
+.tight .collection span{display:inline;background:none;border:0;padding:0}
+.tight .collection span+span:before{content:"  •  ";color:#c54679}
+.manual{display:grid;gap:6px}.manual .link{font-size:14px}
+summary{cursor:pointer;padding:10px}details .people{padding:10px 0}
+@keyframes merge{from{transform:translateX(-52px) rotate(-25deg)}}@keyframes mergeRight{from{transform:translateX(52px) rotate(25deg)}}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}}
+@keyframes openWord{from{opacity:0;transform:translateY(16px) scale(.6) rotate(-4deg)}}
+@keyframes wiggle{0%{transform:scale(.8) rotate(-12deg)}35%,66%{transform:rotate(6deg)}50%,78%{transform:rotate(-5deg)}100%{transform:translateY(-10px)}}
+@keyframes flap{0%,77%{transform:scaleY(1)}100%{transform:scaleY(-.6)}}
+@keyframes float{to{transform:translateY(-45vh) rotate(18deg);opacity:0}}
+@keyframes fall{to{transform:translate(var(--drift),108vh) rotate(690deg)}}
+@media(max-height:720px){header{min-height:56px;padding:7px 14px}.home{min-height:0}.friends{height:24svh}.option{min-height:55px}.face{min-height:176px}.intro{padding:2px 0 10px}.sheet{padding:15px}.stack{gap:12px}.home .tag{margin-bottom:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.option,.word{word-break:auto-phrase;text-wrap:balance;min-width:0}
+.word{overflow-wrap:anywhere}
+.chord{top:12px;font-size:17px;border:2px solid #ffbcd2;box-shadow:0 3px 0 #60213c30}
+.paper{opacity:.78}
+.stage .face{grid-template-columns:minmax(0,1fr)}
+
+.home .friends{height:auto;max-height:29svh;margin:28px auto 19px}
+.home .tag{font-size:clamp(15px,4.3vw,18px)}
+.stage-timer{width:76%;height:5px;border-radius:10px;margin:10px auto 0;background:#f8cfde;overflow:hidden}
+.stage-timer i{display:block;background:#d43471;width:100%;height:100%;transform-origin:left;animation:remaining 4.5s linear both}
+@keyframes remaining{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.stage-timer{visibility:hidden}}
+@media(max-height:680px){.home .friends{max-height:22svh;margin:16px auto 12px}}
+@media(max-height:620px){
+  .sheet:has(#profile),#profile,dialog:has(#qr) .stack{gap:8px}
+  .sheet:has(#profile) .intro{padding:0}
+  dialog:has(#qr){padding:12px}
+  dialog:has(#qr) .link{padding:4px}
+}
+</style>
+</head>
+<body>
+<div id="sprinkles" aria-hidden="true"></div>
+<header id="bar"></header>
+<main id="app"></main>
+<dialog id="modal"></dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const app=$('app'), modal=$('modal');
+const colors=['#ff7f9e','#ffc15c','#ec649d','#9abff8','#c58adb'];
+for(let i=0;i<52;i++){
+  const piece=document.createElement('i');
+  piece.style.cssText='left:'+(i*37.734%100)+'%;top:'+(i*19.375%100)+'%;background:'+colors[i%5]+';transform:rotate('+i*47+'deg)';
+  $('sprinkles').append(piece);
+}
+const firebaseConfig={apiKey:"AIzaSyBmzPmehSaV--mn0Hd0S-fd97nf5RX4Dvg",authDomain:"membertoiro.firebaseapp.com",databaseURL:"https://membertoiro-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"membertoiro",storageBucket:"membertoiro.firebasestorage.app",messagingSenderId:"858132874746",appId:"1:858132874746:web:9d6e1156a350dd396b9043"};
+
+const wordDict={
+  "male": [
+    "かっこいい",
+    "イケメン",
+    "頼もしい",
+    "優しい",
+    "面白い",
+    "賢い",
+    "センスがいい",
+    "男らしい",
+    "ダンディ",
+    "スタイリッシュ",
+    "魅力的",
+    "素敵",
+    "クール",
+    "ワイルド",
+    "紳士的",
+    "器が大きい",
+    "包容力がある",
+    "責任感が強い",
+    "決断力がある",
+    "行動力がある",
+    "リーダーシップがある",
+    "信頼できる",
+    "誠実",
+    "正義感が強い",
+    "努力家",
+    "向上心がある",
+    "ポジティブ",
+    "明るい",
+    "ユーモアがある",
+    "気配りができる",
+    "思いやりがある",
+    "温和",
+    "穏やか",
+    "知的",
+    "博学",
+    "独創的",
+    "アイデアが豊富",
+    "センスがある",
+    "おしゃれ",
+    "洗練されている",
+    "品がある",
+    "エレガント",
+    "シャープ",
+    "スマート",
+    "有能",
+    "才能がある",
+    "技術力がある",
+    "専門性が高い",
+    "経験豊富",
+    "知識が豊富",
+    "教養がある",
+    "視野が広い",
+    "先進的",
+    "革新的",
+    "チャレンジ精神がある",
+    "冒険心がある",
+    "パワフル",
+    "エネルギッシュ",
+    "アクティブ",
+    "スポーティ",
+    "健康的",
+    "力強い",
+    "たくましい",
+    "安心感がある",
+    "頼れる",
+    "支えになる",
+    "心強い",
+    "話し上手",
+    "コミュ力が高い",
+    "聞き上手",
+    "相談しやすい",
+    "親しみやすい",
+    "フレンドリー",
+    "社交的",
+    "人望がある",
+    "人気者",
+    "カリスマ性がある",
+    "存在感がある",
+    "印象にのこる",
+    "記憶に残る",
+    "個性的",
+    "ユニーク",
+    "オリジナリティ",
+    "自分らしい",
+    "自然体",
+    "等身大",
+    "飾らない",
+    "素直",
+    "純粋",
+    "真面目",
+    "一生懸命",
+    "熱心",
+    "集中力がある",
+    "継続力がある",
+    "忍耐強い",
+    "粘り強い",
+    "最後までやり抜く",
+    "完璧主義",
+    "丁寧",
+    "几帳面",
+    "整理整頓が得意",
+    "時間を守る",
+    "ルールを守る",
+    "協調性がある",
+    "チームワークを大切にする",
+    "仲間思い",
+    "家族思い",
+    "愛情深い",
+    "ロマンチック",
+    "かわいい",
+    "情熱がある",
+    "熱い",
+    "夢がある",
+    "目標がある",
+    "先見の明がある",
+    "フェミニン",
+    "落ち着きがある",
+    "度胸がある",
+    "ストイック",
+    "自分に厳しい",
+    "懐が深い",
+    "義理堅い",
+    "筋が通っている",
+    "裏表がない",
+    "謙虚",
+    "機転が利く",
+    "要領がいい",
+    "多才",
+    "勉強熱心",
+    "論理的",
+    "冷静沈着",
+    "公平",
+    "柔軟な思考",
+    "おおらか",
+    "物腰が柔らかい",
+    "愛嬌がある",
+    "チャーミング",
+    "生命力がある",
+    "憎めない",
+    "癒し系",
+    "包容力がすごい",
+    "面倒見がいい",
+    "アニキ肌",
+    "情に厚い",
+    "信念を持っている",
+    "志が高い",
+    "不屈の精神",
+    "タフ",
+    "我慢強い",
+    "自立している",
+    "余裕がある",
+    "堂々としている",
+    "威風堂々",
+    "声がいい",
+    "オーラがある",
+    "都会的",
+    "ミステリアス",
+    "芯が強い",
+    "一途",
+    "マナーが良い",
+    "決断が速い",
+    "物知り",
+    "話し方が丁寧",
+    "男気がある",
+    "魅惑的",
+    "接しやすい",
+    "説明が上手",
+    "話題が豊富",
+    "よく気がつく",
+    "親分肌",
+    "相づちの達人",
+    "笑いのツボが合う",
+    "話の拾い方がうまい",
+    "間の取り方が絶妙",
+    "乾杯の声がいい",
+    "初対面でも話が弾む",
+    "小さな変化に気づく",
+    "おいしそうに食べる",
+    "話のオチがうまい",
+    "さりげなく席をゆずる",
+    "隣にいるとほっとする",
+    "写真を撮るのがうまい",
+    "人の好きなものを覚えてる",
+    "失敗談まで楽しい",
+    "笑い声がうつる",
+    "みんなに話を振れる",
+    "静かな人にも気づく",
+    "帰り道まで楽しい",
+    "たとえ話がうまい",
+    "誘ってくれるのがうれしい",
+    "注文の相談が楽しい",
+    "小さなことでも喜べる",
+    "好きなものを語る顔がいい",
+    "また集まりたくなる",
+    "ひとりにしない",
+    "冗談の後のフォローがうまい",
+    "沈黙も心地いい",
+    "人の成功を一緒に喜ぶ",
+    "一緒に迷子になっても楽しそう",
+    "誰かの「好き」を大事にする",
+    "話すと元気が戻る",
+    "店選びを任せたい",
+    "ツッコミがやさしい",
+    "人のいいところを見つける名人",
+    "つい近況を話したくなる",
+    "知らない世界を教えてくれる",
+    "ピンチのときほど頼れる",
+    "小さな約束も覚えている",
+    "笑うと周りまで笑顔になる",
+    "写真に残したい笑顔",
+    "その場をちょうどよくほぐす",
+    "人の名前をすぐ覚える",
+    "しんどい日に会いたい",
+    "無茶ぶりの返しが絶妙",
+    "みんなのペースを見てる",
+    "楽しい予定を作る天才",
+    "一緒にいると素でいられる",
+    "また明日も会いたくなる"
+  ],
+  "female": [
+    "美しい",
+    "かわいい",
+    "素敵",
+    "きれい",
+    "上品",
+    "エレガント",
+    "おしゃれ",
+    "優しい",
+    "思いやりがある",
+    "温かい",
+    "包容力がある",
+    "母性的",
+    "癒し系",
+    "天使みたい",
+    "笑顔が素敵",
+    "明るい",
+    "ポジティブ",
+    "元気",
+    "パワフル",
+    "エネルギッシュ",
+    "ハツラツとしている",
+    "賢い",
+    "知的",
+    "教養がある",
+    "博学",
+    "洞察力がある",
+    "判断力がある",
+    "冷静",
+    "気配りができる",
+    "細やかな心遣い",
+    "もてなし上手",
+    "親切",
+    "世話好き",
+    "センスがいい",
+    "センス抜群",
+    "ファッションセンス",
+    "コーディネート上手",
+    "スタイルがいい",
+    "女性らしい",
+    "フェミニン",
+    "品がある",
+    "洗練されている",
+    "今っぽい",
+    "魅力的",
+    "チャーミング",
+    "キュート",
+    "ラブリー",
+    "プリティ",
+    "ゴージャス",
+    "グラマラス",
+    "クール",
+    "かっこいい",
+    "スタイリッシュ",
+    "シャープ",
+    "スマート",
+    "聡明",
+    "独創的",
+    "発想がゆたか",
+    "芸術的センスがある",
+    "感性豊か",
+    "想像力豊か",
+    "ロマンチック",
+    "努力家",
+    "向上心がある",
+    "チャレンジ精神がある",
+    "積極的",
+    "前向き",
+    "頑張り屋",
+    "一生懸命",
+    "才能がある",
+    "能力が高い",
+    "技術力がある",
+    "職人気質",
+    "経験豊富",
+    "話し上手",
+    "コミュ力が高い",
+    "聞き上手",
+    "相談しやすい",
+    "親しみやすい",
+    "フレンドリー",
+    "社交的",
+    "人気者",
+    "愛されキャラ",
+    "ムードメーカー",
+    "場を盛り上げる",
+    "個性的",
+    "ユニーク",
+    "オリジナリティ",
+    "自分らしい",
+    "自然体",
+    "飾らない",
+    "素直",
+    "純粋",
+    "真面目",
+    "誠実",
+    "正直",
+    "裏表がない",
+    "ストレート",
+    "まっすぐ",
+    "協調性がある",
+    "チームワーク",
+    "仲間思い",
+    "友達思い",
+    "家族思い",
+    "健康的",
+    "フレッシュ",
+    "若々しい",
+    "穏やか",
+    "落ち着いている",
+    "安らぎを与える",
+    "心の支え",
+    "精神的支柱",
+    "頼りになる",
+    "完璧主義",
+    "丁寧",
+    "几帳面",
+    "整理整頓が得意",
+    "マナーがいい",
+    "愛情深い",
+    "情熱がある",
+    "熱心",
+    "集中力がある",
+    "継続力がある",
+    "忍耐強い",
+    "粘り強い",
+    "凛としている",
+    "奥ゆかしい",
+    "しとやか",
+    "可憐",
+    "華やか",
+    "透明感がある",
+    "肌がきれい",
+    "髪がきれい",
+    "姿勢がいい",
+    "所作が美しい",
+    "寛容",
+    "心が広い",
+    "安心感がある",
+    "芯が強い",
+    "自分を持っている",
+    "自立している",
+    "感受性が豊か",
+    "共感力が高い",
+    "品格がある",
+    "高潔",
+    "ピュア",
+    "一途",
+    "愛情が豊か",
+    "要領がいい",
+    "手際がいい",
+    "料理上手",
+    "家庭的",
+    "美意識が高い",
+    "生き生きしている",
+    "輝いている",
+    "愛嬌たっぷり",
+    "表情が豊か",
+    "声がかわいい",
+    "話し方が丁寧",
+    "言葉遣いがきれい",
+    "所作に品がある",
+    "誰にでも公平",
+    "正義感がある",
+    "接しやすい",
+    "説明が上手",
+    "物腰がやわらかい",
+    "話題が豊富",
+    "よく気がつく",
+    "姉御肌",
+    "相づちの達人",
+    "笑いのツボが合う",
+    "話の拾い方がうまい",
+    "間の取り方が絶妙",
+    "乾杯の声がいい",
+    "初対面でも話が弾む",
+    "小さな変化に気づく",
+    "おいしそうに食べる",
+    "話のオチがうまい",
+    "さりげなく席をゆずる",
+    "隣にいるとほっとする",
+    "写真を撮るのがうまい",
+    "人の好きなものを覚えてる",
+    "失敗談まで楽しい",
+    "笑い声がうつる",
+    "みんなに話を振れる",
+    "静かな人にも気づく",
+    "帰り道まで楽しい",
+    "たとえ話がうまい",
+    "誘ってくれるのがうれしい",
+    "注文の相談が楽しい",
+    "小さなことでも喜べる",
+    "好きなものを語る顔がいい",
+    "また集まりたくなる",
+    "ひとりにしない",
+    "冗談の後のフォローがうまい",
+    "沈黙も心地いい",
+    "人の成功を一緒に喜ぶ",
+    "一緒に迷子になっても楽しそう",
+    "誰かの「好き」を大事にする",
+    "話すと元気が戻る",
+    "店選びを任せたい",
+    "ツッコミがやさしい",
+    "人のいいところを見つける名人",
+    "つい近況を話したくなる",
+    "知らない世界を教えてくれる",
+    "ピンチのときほど頼れる",
+    "小さな約束も覚えている",
+    "笑うと周りまで笑顔になる",
+    "写真に残したい笑顔",
+    "その場をちょうどよくほぐす",
+    "人の名前をすぐ覚える",
+    "しんどい日に会いたい",
+    "無茶ぶりの返しが絶妙",
+    "みんなのペースを見てる",
+    "楽しい予定を作る天才",
+    "一緒にいると素でいられる",
+    "また明日も会いたくなる"
+  ],
+  "other": [
+    "相づちの達人",
+    "笑いのツボが合う",
+    "話の拾い方がうまい",
+    "間の取り方が絶妙",
+    "乾杯の声がいい",
+    "初対面でも話が弾む",
+    "小さな変化に気づく",
+    "おいしそうに食べる",
+    "話のオチがうまい",
+    "さりげなく席をゆずる",
+    "隣にいるとほっとする",
+    "写真を撮るのがうまい",
+    "人の好きなものを覚えてる",
+    "失敗談まで楽しい",
+    "笑い声がうつる",
+    "みんなに話を振れる",
+    "静かな人にも気づく",
+    "帰り道まで楽しい",
+    "たとえ話がうまい",
+    "誘ってくれるのがうれしい",
+    "注文の相談が楽しい",
+    "小さなことでも喜べる",
+    "好きなものを語る顔がいい",
+    "また集まりたくなる",
+    "ひとりにしない",
+    "冗談の後のフォローがうまい",
+    "沈黙も心地いい",
+    "人の成功を一緒に喜ぶ",
+    "一緒に迷子になっても楽しそう",
+    "誰かの「好き」を大事にする",
+    "話すと元気が戻る",
+    "店選びを任せたい",
+    "ツッコミがやさしい",
+    "人のいいところを見つける名人",
+    "つい近況を話したくなる",
+    "知らない世界を教えてくれる",
+    "ピンチのときほど頼れる",
+    "小さな約束も覚えている",
+    "笑うと周りまで笑顔になる",
+    "写真に残したい笑顔",
+    "その場をちょうどよくほぐす",
+    "人の名前をすぐ覚える",
+    "しんどい日に会いたい",
+    "無茶ぶりの返しが絶妙",
+    "みんなのペースを見てる",
+    "楽しい予定を作る天才",
+    "一緒にいると素でいられる",
+    "また明日も会いたくなる"
+  ]
+};
+const FALLBACK_WORDS={
+ male:['頼れる','聞き上手','やさしい','場を明るくする','努力家','センスがいい','安心感がある','行動力がある','おもしろい','まじめ','面倒見がいい','自然体','芯がある','空気が読める','反応がいい','一緒にいて楽'],
+ female:['やさしい','かわいい','聞き上手','気が利く','明るい','センスがいい','安心感がある','努力家','笑顔がいい','芯がある','自然体','話しやすい','空気がやわらぐ','おしゃれ','前向き','一緒にいて楽'],
+ other:['やさしい','聞き上手','センスがいい','安心感がある','場がなごむ','努力家','自然体','芯がある','反応がいい','一緒にいて楽','空気が読める','おもしろい','前向き','頼れる','気が利く','話しやすい']
+};
+
+let audioCtx=null;
+let audioUnlocked=false;
+function getAudioCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  if(!audioCtx)audioCtx=new AC();
+  return audioCtx;
+}
+function unlockAudio(){
+  if(!soundOn)return;
+  const ctx=getAudioCtx();
+  if(!ctx)return;
+  if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  if(!audioUnlocked){
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.type='sine';
+    o.frequency.value=880;
+    g.gain.setValueAtTime(0.0001,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.04);
+    o.connect(g);g.connect(ctx.destination);
+    o.start(ctx.currentTime);o.stop(ctx.currentTime+0.05);
+    audioUnlocked=true;
+  }
+}
+document.addEventListener('pointerdown',unlockAudio,{once:true,passive:true});
+function tone(freq,start,dur,type='sine',vol=.08,music=false){
+  const ctx=getAudioCtx(); if(!ctx||!(music?musicOn:soundOn))return;
+  const t=ctx.currentTime+start;
+  const o=ctx.createOscillator();
+  const g=ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ctx.destination);
+  o.start(t);o.stop(t+dur+.02);
+}
+function noise(start,dur,vol=.06){
+  const ctx=getAudioCtx(); if(!ctx||!soundOn)return;
+  const len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  const buffer=ctx.createBuffer(1,len,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ctx.createBufferSource();src.buffer=buffer;
+  const g=ctx.createGain();const t=ctx.currentTime+start;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(g);g.connect(ctx.destination);src.start(t);src.stop(t+dur+.01);
+}
+// Render the alternating strokes together so the rhythm stays even on busy phones.
+const rollBuffers=new Map();
+let rollSource=null;
+function makeDrumRoll(ctx,ms){
+  const rate=ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,Math.ceil(rate*ms/1000),rate);
+  const samples=buffer.getChannelData(0);
+  const duration=ms/1000;
+  const strokes=Math.round(duration*15);
+  const start=duration*.08;
+  const span=duration*.79;
+  for(let beat=0;beat<strokes;beat++){
+    const fraction=beat/(strokes-1);
+    const time=start+span*(1.36*fraction-.36*fraction*fraction);
+    const offset=Math.floor(time*rate);
+    const accent=beat%4===0?1.2:beat%2===0?1:.83;
+    const volume=(.08+.14*fraction)*accent;
+    const fundamental=beat%2===0?192:206;
+    let low=0,high=0;
+    for(let j=0;j<rate*.115;j++){
+      const t=j/rate;
+      const white=Math.random()*2-1;
+      low+=.18*(white-low);
+      high+=.72*(white-high);
+      const wire=(high-low)*Math.exp(-t*36);
+      const phase=2*Math.PI*(fundamental*t+.55*(1-Math.exp(-t*130)));
+      const skin=(Math.sin(phase)+.34*Math.sin(phase*1.59))*Math.exp(-t*43);
+      samples[offset+j]+=volume*(wire+.56*skin)*Math.min(1,t*2300);
+    }
+  }
+  return buffer;
+}
+function stopRoll(){
+  if(!rollSource)return;
+  rollSource.stop();
+  rollSource=null;
+}
+function drumRoll(ms){
+  const ctx=getAudioCtx();
+  if(!ctx)return;
+  stopRoll();
+  if(!rollBuffers.has(ms))rollBuffers.set(ms,makeDrumRoll(ctx,ms));
+  rollSource=ctx.createBufferSource();
+  rollSource.buffer=rollBuffers.get(ms);
+  rollSource.connect(ctx.destination);
+  rollSource.start();
+}
+function play(k){
+  if(!soundOn)return;
+  unlockAudio();
+  if(k==='roll'){
+    drumRoll(rollMs(cardIndex()));
+  }else if(k==='tap'){
+    tone(740,0,.055,'triangle',.06);
+    tone(980,.045,.07,'triangle',.045);
+  }else if(k==='pop'){
+    tone(520,0,.08,'sine',.055);
+    tone(880,.055,.12,'sine',.075);
+    tone(1320,.13,.10,'triangle',.045);
+  }else if(k==='win'){
+    [523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.095,.18,'triangle',.075));
+    tone(1568,.52,.26,'sine',.06);
+  }else if(k==='spark'){
+    tone(262,0,.34,'triangle',.11);
+    [523,659,784,1047].forEach((f,i)=>tone(f,i*.04,.46,'sine',.065));
+    noise(0,.26,.052);
+  }
+}
+const stampNotes = {
+  '✨': [1047, 1568, 2093],
+  '🤝': [523, 659, 784],
+  '🔥': [330, 660, 990],
+};
+function playStamp(icon) {
+  if (!soundOn) return;
+  unlockAudio();
+  if (icon === '👏') {
+    noise(0,.09,.16);
+    noise(.10,.11,.12);
+    tone(440,0,.06,'triangle',.08);
+    return;
+  }
+  stampNotes[icon]?.forEach((note,index)=>tone(note,index*.063,.14,'triangle',.115-index*.02));
+}
+
+function makeCode(n=6){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+
+function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+
+function syncMusic() {
+  const shouldPlay=musicOn && isHost() && !document.hidden && ['setup','voting','ready','winner'].includes(gameState?.phase);
+  if(!shouldPlay) { clearInterval(beatTimer); beatTimer=null; return; }
+  if(beatTimer!==null) return;
+  let step=0;
+  const tune=[523.25,0,659.25,783.99,0,659.25,587.33,0,493.88,0,587.33,698.46,0,587.33,523.25,0];
+  const tick=()=>{
+    const beat=step++%tune.length;
+    if(beat%4===0) tone(beat<8?130.81:98,0,.24,'sine',.037,true);
+    if(tune[beat]) tone(tune[beat],0,.15,'triangle',.023,true);
+  };
+  tick();
+  beatTimer=setInterval(tick,268);
+}
+
+
+function shuffled(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function wordKey(word) {
+  return word.normalize('NFKC').replace(/\s+/gu, '');
+}
+
+function keywordList(value) {
+  return Array.isArray(value)
+    ? value.filter(word => typeof word === 'string' && word.trim()).map(word => word.trim())
+    : [];
+}
+
+function dealRound(voterIds, category, limit, dictionary) {
+  if (!voterIds.length) return null;
+
+  const male = keywordList(dictionary.male);
+  const female = keywordList(dictionary.female);
+  const femaleKeys = new Set(female.map(wordKey));
+  const common = [
+    ...keywordList(dictionary.other),
+    ...FALLBACK_WORDS.other,
+    ...male.filter(word => femaleKeys.has(wordKey(word))),
+  ];
+  const preferred = category === 'male' || category === 'female'
+    ? [...keywordList(dictionary[category]), ...FALLBACK_WORDS[category]]
+    : common;
+  const deck = [...new Map([...preferred, ...common].map(word => [wordKey(word), word])).values()];
+  const handSize = Math.min(8, Math.floor(deck.length / voterIds.length));
+  if (handSize < limit) return null;
+
+  const preferredKeys = new Set(preferred.map(wordKey));
+  const ordered = [
+    ...shuffled(deck.filter(word => preferredKeys.has(wordKey(word)))),
+    ...shuffled(deck.filter(word => !preferredKeys.has(wordKey(word)))),
+  ];
+  const reserveSize = Math.min(handSize, Math.floor((ordered.length - handSize * voterIds.length) / voterIds.length));
+  const reserveStart = handSize * voterIds.length;
+  return Object.fromEntries(shuffled(voterIds).map((id, index) => {
+    const hand = ordered.slice(index * handSize, (index + 1) * handSize);
+    const reserve = ordered.slice(reserveStart + index * reserveSize, reserveStart + (index + 1) * reserveSize);
+    return [id, reserve.length ? {hand: shuffled(hand), reserve: shuffled(reserve)} : {hand: shuffled(hand)}];
+  }));
+}
+
+
+function activeHand(deal) {
+  if(!deal.redrawn) return deal.hand;
+  const held=new Set(deal.held||[]);
+  let next=0;
+  return deal.hand.map(word=>{
+    if(held.has(word)||next>=deal.reserve.length) return word;
+    return deal.reserve[next++];
+  });
+}
+
+function voteCount(state = gameState) {
+  return state?.roundVoteLimit || state?.voteLimit || 1;
+}
+
+
+function castVote(state, roundId, voterId, words) {
+  if (state?.phase !== 'voting' || state.roundId !== roundId || voterId === state.parentId || !state.members?.[voterId]) return;
+  const votes = state.votes || {};
+  if (votes[voterId] || words.length !== voteCount(state) || new Set(words.map(wordKey)).size !== words.length) return;
+  const deals = state.roundDeals;
+  if (deals) {
+    const deal = deals[voterId];
+    if (!deal || words.some(word => !activeHand(deal).includes(word))) return;
+  }
+
+  votes[voterId] = words;
+  state.votes = votes;
+  const voters = deals ? Object.keys(deals) : Object.keys(state.members).filter(id => id !== state.parentId);
+  if (voters.every(id => votes[id])) {
+    state.phase = 'ready';
+    state.shuffledVotes = shuffled([...new Set(voters.flatMap(id => votes[id]))]);
+    state.revealIdx = 0;
+  }
+  return state;
+}
+
+async function sealReview(state,word) {
+  const recipient=await crypto.subtle.importKey('jwk',{kty:'RSA',n:state.reviewKey,e:'AQAB'}, {name:'RSA-OAEP',hash:'SHA-256'}, false,['wrapKey']);
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const record={roundId:state.roundId,subject:state.members[state.parentId].name,winner:word,
+    votes:Object.entries(state.votes).map(([id,words])=>({from:state.members[id]?.name||'参加者',words}))};
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(record)));
+  const wrapped=await crypto.subtle.wrapKey('raw',key,recipient,'RSA-OAEP');
+  const encode=buffer=>btoa(Array.from(new Uint8Array(buffer),byte=>String.fromCharCode(byte)).join(''));
+  return {data:encode(data),key:encode(wrapped),iv:encode(iv)};
+}
+
+
+function harmonyIcon(state) {
+  const recent=new Map();
+  const stamps=Object.values(state.stamps||{}).filter(s=>s.round===state.roundId && s.card===state.revealIdx && state.members?.[s.from] && ['🤝','👏','🔥','✨'].includes(s.icon)).sort((a,b)=>a.ts-b.ts);
+  for(const stamp of stamps) {
+    const last=recent.get(stamp.icon);
+    if(last && last.from!==stamp.from && stamp.ts-last.ts<=1500) return stamp.icon;
+    recent.set(stamp.icon,stamp);
+  }
+}
+
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const qs=new URLSearchParams(location.search);
+const candidateKey=new URLSearchParams(location.hash.slice(1)).get('review');
+const reviewKey=/^[A-Za-z0-9_-]{342}$/.test(candidateKey||'')?candidateKey:null;
+const uid=localStorage.getItem('gokigen-uid')||'u_'+crypto.randomUUID().replaceAll('-','');
+localStorage.setItem('gokigen-uid',uid);
+let roomId=(qs.get('room')||'').toUpperCase();
+let hostKey=qs.get('host')||'';
+let soundOn=localStorage.getItem('gokigen-sound')!=='off';
+let musicOn=false, beatTimer=null;
+let gameState=null, db, roomRef, demo=false, busy=false;
+let view=roomId?'loading':'home', draftName=localStorage.getItem('gokigen-name')||'';
+let gender='other', selection=[], favorite='', lastScene='', lastHarmony='', timer, toastTimer;
+let selectedHost='', noticeText='', lastStampIds=new Set(), autoToken='';
+let keep=new Set();
+const reactions=[['🤝','わかる'],['✨','それそれ'],['🔥','最高'],['👏','拍手']];
+const reviewNote='この部屋では、誰が誰に何を贈ったかを製作者があとで振り返れます。';
+const stateName=()=>gameState?.members?.[gameState.parentId]?.name||'';
+const isHost=()=>!!gameState&&(gameState.hostId===uid||!!hostKey&&hostKey===gameState.hostKey);
+const isStar=()=>gameState?.parentId===uid;
+const people=()=>Object.keys(gameState.members).sort((a,b)=>gameState.members[a].joinedAt-gameState.members[b].joinedAt);
+const person=id=>esc(gameState.members[id]?.name||'ゲスト');
+const iconLabels={male:'男性',female:'女性',other:'その他'};
+const iconColors={male:'#3985d1',female:'#e34383',other:'#e5a61d'};
+function profileIcon(value,decorative=false){
+  const kind=value==='male'||value==='female'?value:'other';
+  return `<svg class="profile-icon" viewBox="0 0 48 48" fill="${iconColors[kind]}" ${decorative?'aria-hidden="true"':'role="img" aria-label="'+iconLabels[kind]+'"'}>
+    <circle cx="24" cy="14" r="10"/><path d="M5 39C5 31 14 27 24 27S43 31 43 39Q43 43 39 43H9Q5 43 5 39Z"/></svg>`;
+}
+const nextStar=()=>people().find(id=>!gameState.played?.[id]);
+const allDone=()=>!nextStar();
+const cardIndex=()=>gameState.revealIdx||0;
+const rollMs=index=>index===0?2200:1650;
+const localFile=location.protocol==='file:';
+const inviteUrl=()=>{
+  const url=new URL(location.href);
+  url.search='?room='+roomId;
+  url.hash='';
+  return url.href;
+};
+function toast(message){
+  clearTimeout(toastTimer);
+  $('notice').textContent=message;
+  $('notice').hidden=false;
+  toastTimer=setTimeout(()=>$('notice').hidden=true,3000);
+}
+function art(css='mini'){
+  return `<img class="${css}" src="friends.png" alt="">`;
+}
+function button(label,action,css='btn primary',disabled=false){
+  return `<button type="button" class="${css}" data-action="${action}" ${disabled?'disabled':''}>${label}</button>`;
+}
+function intro(title,description=''){
+  return `<div class="intro"><h2>${title}</h2>${description?`<p>${description}</p>`:''}</div>`;
+}
+function panel(contents){
+  return '<section class="sheet stack">'+contents+'</section>';
+}
+function dialog(contents){
+  modal.innerHTML='<div class="stack">'+contents+button('閉じる','close','tiny')+'</div>';
+  if(!modal.open) modal.showModal();
+}
+function ask(label,action,description=''){
+  dialog(intro(label,description)+button('はい、進める',action));
+}
+function settings(){
+  dialog('<h2>音とお部屋</h2>'+
+    button('効果音　'+(soundOn?'オン':'オフ'),'sound','btn secondary')+
+    (isHost()?button('BGM　'+(musicOn?'オン':'オフ'),'music','btn secondary'):'')+
+    (isHost()&&gameState.phase==='revealing'?button(gameState.auto?'一枚ずつ手動で進める':'自動再生に切り替える','pause','btn secondary'):'')+
+    button('遊び方を見る','help','tiny')+
+    (isHost()&&['voting','result'].includes(gameState.phase)?hostRecovery():'')+
+    (demo?button('おためしを終わる','exit','link'):roomId?button('タイトルに戻る','exit','link'):'')+
+    (!demo&&isHost()?button('部屋をリセット','reset','link'):''));
+}
+function help(){
+  dialog(art()+'<h2>遊び方</h2><ol><li>主役をひとり決めます。ほかのみんなは、その人らしいことばを選んで贈ります。</li><li>誰が贈ったかは、まだ秘密。一枚ずつ開くので、共感したらスタンプを押そう！</li><li>主役が心に残った一枚を選ぶと、贈り主がわかります。次は別の人が主役に。</li></ol>'+
+    (view==='home'?button('ひとりで試す','demo'):''));
+}
+function renderBar(){
+  const inside=gameState?.members?.[uid];
+  const left=demo?button('× おためしを終了','exit','plain'):inside?button(roomId+'　招待','invite','code'):view==='home'?'':button('‹ 戻る','exit','plain');
+  $('bar').innerHTML=left+'<div class="tools">'+
+    (view==='home'?button('？ 遊び方','help','tiny'):'')+
+    button(inside?'設定':soundOn?'♪ 音あり':'♪ 消音',inside?'settings':'sound','tiny')+'</div>';
+}
+function home(){
+  return `<div class="home">
+    <h1><span>ごきげん</span>なかよしげーむ</h1>
+    ${art('friends')}
+    <p class="tag">みんなで贈る、ほめことばのゲーム</p>
+    <div class="home-actions">
+      ${button('部屋をつくる','create','btn primary next')}
+      ${button('コードで参加する','code','btn secondary next')}
+    </div>
+    ${button('▷ ひとりでおためし','demo','link demo')}
+    <small>2人から遊べます</small>
+  </div>`;
+}
+function profile(){
+  const joining=view==='join';
+  const review=joining?gameState.reviewKey:reviewKey;
+  return panel(art('mini profile-art')+intro(joining?roomId+' に参加':'部屋をつくる',joining?'みんなに見える名前を入れてね。':localFile?'6桁の参加コードで招待できます。':'QRコードや参加コードで招待できます。')+
+    `<form id="profile" class="stack">
+      <label>ニックネーム<input name="nickname" required maxlength="24" autocomplete="nickname" placeholder="例　はる" value="${esc(draftName)}"></label>
+      <fieldset><legend>自分のアイコン</legend><div class="segment icon-choices">
+      ${Object.entries(iconLabels).map(([id,label])=>`<button type="button" data-action="gender-${id}" aria-pressed="${id===gender}">${profileIcon(id,true)}${label}</button>`).join('')}
+      </div><p class="muted icon-note">みんなに見えるアイコンです。<br>「その他」は共通のことばです。</p></fieldset>
+      ${review?'<p class="muted">'+reviewNote+'</p>':''}
+      <button class="btn primary" ${busy?'disabled':''}>${busy?'接続中…':joining?'参加する':'部屋をつくる'}</button>
+    </form>`);
+}
+function entry(){
+  if(view==='home') return home();
+  if(view==='create'||view==='join') return profile();
+  if(view==='code') return panel(intro('コードで参加','ホストの画面にある6桁を入れてね。')+
+    '<form class="stack" id="code"><input name="code" aria-label="ルームコード" maxlength="6" pattern="[a-zA-Z0-9]{6}" autocapitalize="characters" placeholder="A7K9Q2" required><button class="btn primary">次へ</button></form>');
+  if(view==='loading') return panel('<p>部屋を探しています…</p>');
+  return panel(intro('入室できませんでした',esc(noticeText))+button('もう一度試す','retry')+button('タイトルに戻る','exit','link'));
+}
+function invite(){
+  dialog('<h2>みんなを招待</h2><div id="qr" hidden></div><p id="invite-note"></p><div>参加コード<br><b class="big-code">'+roomId+'</b></div>'+
+    (localFile?'<p class="muted">ファイルを直接開いているときは、QRコードは表示されません。</p>':button('参加リンクをコピー','copy'))+
+    (isHost()?button('ホスト引き継ぎ用リンクをコピー','hostlink','link'):''));
+  const note=$('invite-note');
+  if(localFile){
+    note.textContent='同じ版のゲームを開いて「コードで参加する」に入力してね。';
+    return;
+  }
+  note.textContent='QRコードを表示できませんでした。参加コードかリンクで招待してね。';
+  if(!window.QRCode)return;
+  try{
+    new QRCode($('qr'),{text:inviteUrl(),width:392,height:392,correctLevel:QRCode.CorrectLevel.M});
+    $('qr').hidden=false;
+    note.textContent='スマホのカメラで読み取ってね。';
+  }catch{ $('qr').hidden=true; }
+}
+function lobby(){
+  const ids=people();
+  const count=ids.length;
+  const host=isHost();
+  const chosen=ids.includes(selectedHost)?selectedHost:nextStar()||ids[0];
+  selectedHost=chosen;
+  const members=ids.map((id,index)=>{
+    const label=profileIcon(gameState.members[id].gender)+'<b>'+person(id)+(id===uid?'<small>（自分）</small>':'')+(gameState.played?.[id]?' ✓':'')+'</b>';
+    return host?`<button class="option member" data-action="star-${index}" aria-pressed="${chosen===id}">${label}</button>`:`<span class="member">${label}</span>`;
+  }).join('');
+  const controls=host?`<fieldset><legend>ひとりが贈る枚数</legend><div class="segment">${[1,2,3].map(n=>`<button data-action="limit-${n}" aria-pressed="${gameState.voteLimit===n}">${n}枚</button>`).join('')}</div></fieldset>
+    ${button(person(chosen)+'さんで始める','start','btn primary',count<2)}`:'';
+  const title=gameState.played?'次の主役はだれ？':'最初の主役はだれ？';
+  return panel(intro(host?title:'みんなの待合室',host?'主役以外のみんなが、ことばを贈ります。':'ホストが主役を選んでいます。')+
+    button(localFile?'参加コードを見せる':'QRコードで招待する','invite','btn accent')+
+    `<h3>参加中　${count}人</h3><div class="${host?'grid':'people'}">${members}</div>`+
+    (count<2?'<p>あとひとり参加すると始められます。</p>':'')+controls+
+    (host&&gameState.played?'<small>✓ は主役を終えた人です。</small>':''));
+}
+function hostRecovery(){
+  if(!isHost()||demo) return '';
+  const done=Object.keys(gameState.votes||{}).length;
+  return '<details><summary>進行に困ったら</summary><div class="stack">'+
+    (gameState.phase==='voting'&&done?button('集まった '+done+' 人分で発表','early','tiny'):'')+
+    button('この回をやり直す','cancel','tiny')+'</div></details>';
+}
+function voting(){
+  const s=gameState, deals=s.roundDeals, deal=deals[uid], ids=Object.keys(deals);
+  const done=Object.keys(s.votes||{}).length;
+  const total=ids.length, n=voteCount();
+  if(isStar()||!deal||s.votes?.[uid]){
+    const title=isStar()?'あなたが主役！':deal?'贈りました！':'次の回から参加できます';
+    return panel(art()+intro(title,isStar()?'どんな一面を見つけてくれたかな？':'みんなのことばが揃うと、発表です。')+
+      `<h3>${done} / ${total} 人が送りました</h3><div class="progress"><i style="width:${100*done/total}%"></i></div>
+      <div class="people">${ids.map(id=>s.votes?.[id]?`<span class="sent">✓ ${person(id)}</span>`:`<span>${person(id)}</span>`).join('')}</div>`);
+  }
+  const hand=activeHand(deal);
+  const replacements=Math.min(deal.reserve?.length||0,hand.length-selection.length);
+  const redrawLabel=selection.length?'選んだカードを残して'+replacements+'枚引き直す':replacements+'枚を引き直す（1回）';
+  const choices=hand.map((word,i)=>`<button class="option" data-action="word-${i}" aria-pressed="${selection.includes(word)}">${esc(word)}</button>`).join('');
+  return intro(person(s.parentId)+'さんに似合うのは？',demo?'ハルさんは、みんなを笑わせるのが好き。似合うことばを1枚選んでね。':`ぴったりのことばを${n}枚選ぼう。`)+
+    `<div class="grid">${choices}</div>`+
+    (deal.reserve?button(deal.redrawn?'引き直し済み':'↻ '+redrawLabel,'redraw','link',deal.redrawn||!replacements):'')+
+    '<div class="dock">'+button('ことばを贈る　'+selection.length+' / '+n,'send','btn primary',selection.length!==n||busy)+'</div>';
+}
+function envelope(extra=''){
+  return `<div class="letter ${extra}" aria-hidden="true"><b>♥</b></div>`;
+}
+function ready(){
+  const n=gameState.shuffledVotes.length;
+  return `<section class="sheet stack delivery">
+    ${envelope('fan')}
+    <h2>ことばが集まりました！</h2>
+    <p>${person(gameState.parentId)}さんに、全部で <b class="count">${n}</b>枚</p>
+    <p>${isStar()?'最後に心に残った一枚を選んでね。':'共感したらスタンプを押そう！'}</p>
+    ${isHost()?button('ドラムロールで発表開始','reveal'):'<small>ホストの合図で発表が始まります</small>'}
+  </section>`;
+}
+function reveal(){
+  const s=gameState, i=cardIndex(), word=s.shuffledVotes[i], count=s.shuffledVotes.length;
+  const rolling=s.phase==='drumroll';
+  const stamped=Object.values(s.stamps||{}).filter(x=>x.from===uid).length;
+  const buttons=reactions.map(([icon,label],index)=>button('<b>'+icon+'</b>'+label,'stamp-'+index,'stamp',stamped>=4)).join('');
+  const receiver=isStar()?button(keep.has(word)?'♥ 気になる一枚に追加済み':'♡ あとで選びたい','keep','tiny'):`<div class="stamps">${buttons}</div><small>スタンプはあと${4-stamped}回</small>`;
+  const last=i===count-1;
+  const nextLabel=last?(isStar()?'心に残った一枚を選ぶ':'主役に選んでもらう'):'次のことばを発表する →';
+  const control=isHost()?button(nextLabel,'next')+(s.auto?button('自動再生を止める','pause','link'):'')
+    :'<small>'+(s.auto?'自動で次へ進みます':'ホストの合図で次へ進みます')+'</small>';
+  const face=rolling?envelope()+'<div class="roll-track" aria-hidden="true"></div>':
+    `<span class="seal" aria-hidden="true">♥</span><h2 class="word">${esc(word)}</h2>`;
+  return `<div class="stack"><section class="sheet stage ${rolling?'rolling':''}" style="--roll:${rollMs(i)}ms">
+    <div class="card-meta"><p class="name">${person(s.parentId)}さんは…</p><small>${i+1} / ${count}</small></div>
+    <div class="face" aria-live="polite">${face}</div>
+    ${rolling?'':'<div class="tear"></div>'+control}
+    ${!rolling&&s.auto?'<div class="stage-timer"><i></i></div>':''}
+    </section>${rolling?'':'<div class="stamp-bar">'+receiver+'</div>'}</div>`;
+}
+function choosing(){
+  const words=gameState.shuffledVotes;
+  if(!isStar()) return panel(intro(person(gameState.parentId)+'さんが選んでいます','どのことばが心に残ったかな？')+
+    '<div class="collection">'+words.map(w=>'<span>'+esc(w)+'</span>').join('')+'</div>');
+  return intro('心に残った一枚は？','ひとつ選んで、贈ってくれた人に返事をしよう。')+
+    '<div class="grid">'+words.map((word,i)=>`<button class="option" data-action="pick-${i}" aria-pressed="${favorite===word}">${keep.has(word)?'♥ ':''}${esc(word)}</button>`).join('')+'</div>'+
+    '<div class="dock stack">'+button('いちばんうれしい！','thanks','btn primary',!favorite||busy)+button('初めて言われた！','surprise','btn secondary',!favorite||busy)+'</div>';
+}
+function result(){
+  const s=gameState;
+  const sender=s.winnerId===uid?'あなた':person(s.winnerId)+'さん';
+  const more=allDone()?'みんなの一枚を見る':person(nextStar())+'さんを主役にする';
+  const others=s.shuffledVotes.filter(w=>w!==s.winnerWord);
+  return `<div class="stack"><section class="sheet stack keepsake"><h2>${person(s.parentId)}さんに届いたことば</h2>
+    <div class="dedication"><p>「${s.reply==='surprise'?'初めて言われた！':'いちばんうれしい！'}」</p>
+    <div class="word">${esc(s.winnerWord)}</div><p class="by">${sender}からの一枚</p></div>
+    ${others.length?'<div class="collection">'+others.map(w=>'<span>'+esc(w)+'</span>').join('')+'</div>':''}</section>
+    ${demo?button('今度はみんなで遊ぶ','exit'):isHost()?button(more,'continue')+button('主役を選び直す','lobby','link'):'<p>次の回を待っています。</p>'}</div>`;
+}
+function finale(){
+  const cards=people().filter(id=>gameState.played?.[id]).map(id=>`<span><b>${person(id)}さん</b>${esc(gameState.played[id])}</span>`);
+  return `<div class="stack"><section class="sheet stack keepsake"><h2>みんなの一枚</h2><div class="collection">${cards.join('')}</div></section>
+    ${isHost()?button('もう一周する','again'):''}${button('タイトルに戻る','exit','link')}</div>`;
+}
+
+function fitKeepsake(){
+  const sheet=app.querySelector('.keepsake');
+  if(!sheet) return;
+  const available=(window.visualViewport?.height||innerHeight)-app.offsetTop-22;
+  sheet.classList.remove('compact','dense','tight');
+  sheet.style.removeProperty('--size');
+  if(sheet.offsetHeight<=available) return;
+  sheet.classList.add('compact');
+  for(let size=18;size>=14;size--){
+    sheet.style.setProperty('--size',size+'px');
+    if(sheet.offsetHeight<=available) return;
+  }
+  sheet.classList.add('dense');
+  for(let size=16;size>=13;size--){
+    sheet.style.setProperty('--size',size+'px');
+    if(sheet.offsetHeight<=available) return;
+  }
+  sheet.classList.add('tight');
+  if(sheet.offsetHeight>available)sheet.style.setProperty('--size','12px');
+}
+window.addEventListener('resize',fitKeepsake);
+window.visualViewport?.addEventListener('resize',fitKeepsake);
+document.fonts.addEventListener('loadingdone',fitKeepsake);
+function newRoom(name){
+  const now=Date.now();
+  return {version:3,hostId:uid,hostKey:crypto.randomUUID(),phase:'setup',roundId:now,createdAt:now,voteLimit:1,
+    members:{[uid]:{name,gender,joinedAt:now}},...(reviewKey&&!demo?{reviewKey}:{})};
+}
+function startRound(state,star){
+  const voters=Object.keys(state.members).filter(id=>id!==star);
+  if(!state.members[star]||!voters.length) return;
+  const deals=dealRound(voters,state.members[star].gender,state.voteLimit,wordDict);
+  if(!deals) throw Error('ことばが足りません。贈る枚数を減らしてください。');
+  return {...state,phase:'voting',roundId:Math.max(Date.now(),state.roundId+1),parentId:star,roundDeals:deals,
+    roundVoteLimit:state.voteLimit,auto:false,votes:null,shuffledVotes:null,revealIdx:0,stamps:null,winnerId:null,winnerWord:null,reply:null};
+}
+function beginDemo(){
+  demo=true;
+  const s=newRoom('あなた');
+  for(const [id,name] of [['haru','ハル'],['umi','うみ'],['sora','そら']]){
+    s.members[id]={name,gender:'other',joinedAt:Date.now()};
+  }
+  const room=startRound(s,'haru');
+  const deck=['話の拾い方がうまい','笑い声がうつる','場を明るくする','笑顔がいい','自然体','ユーモアがある','元気をくれる','話しやすい'];
+  const extra=['盛り上げ上手','話のオチがうまい','笑顔がまぶしい','気が利く','たとえ話がうまい','おちゃめ','気持ちを軽くしてくれる','みんなをつなぐ'];
+  room.roundDeals[uid]={hand:deck,reserve:extra};
+  room.roundDeals.umi={hand:['楽しいことを見つける天才']};
+  room.roundDeals.sora={hand:['一緒にいるとほっとする']};
+  room.votes={umi:room.roundDeals.umi.hand,sora:room.roundDeals.sora.hand};
+  receive(room);
+}
+function sceneKey(s){
+  return s?[s.roundId,s.phase,s.revealIdx||0].join('/'):'';
+}
+function receive(state){
+  const previous=gameState;
+  gameState=state;
+  if(!state||state.version!==3){
+    view='error';
+    noticeText=state?'このコードは別のバージョンの部屋です。':'部屋が見つかりません。コードを確認してください。';
+    gameState=null;
+    clearTimeout(timer);
+    syncMusic();
+    if(modal.open)modal.close();
+    render();
+    return;
+  }
+  if(!state.members?.[uid]){
+    if(view!=='join'){view='join';render();}
+    return;
+  }
+  view='game';
+  const key=sceneKey(state);
+  const changed=key!==lastScene;
+  if(changed){
+    lastScene=key;
+    if(modal.open) modal.close();
+    window.scrollTo(0,0);
+    selection=[];favorite='';
+    lastStampIds.clear();
+    document.querySelectorAll('.chord,.reaction').forEach(el=>el.remove());
+    if(state.phase==='setup') selectedHost='';
+    if(state.phase==='voting') keep.clear();
+    if(state.phase==='drumroll')play('roll');
+    else stopRoll();
+    if(state.phase==='ready') play('pop');
+    if(state.phase==='revealing'){play('spark');celebrate(18);}
+    if(state.phase==='winner'||state.phase==='finale'){play('win');celebrate(74);}
+    if(state.phase==='winner'&&state.winnerId===uid&&navigator.vibrate&&!reducedMotion.matches) navigator.vibrate([40,50,60]);
+  }
+  const deal=state.roundDeals?.[uid];
+  if(state.phase==='voting'&&deal?.redrawn&&(changed||!previous?.roundDeals?.[uid]?.redrawn)){
+    selection=[...(deal.held||[])];
+  }
+  if(state.phase==='revealing') showStamps(state);
+  render();
+  syncMusic();
+  schedule();
+}
+function render(){
+  renderBar();
+  const screens={setup:lobby,voting,ready,drumroll:reveal,revealing:reveal,result:choosing,winner:result,finale};
+  const html=view==='game'?screens[gameState.phase]():entry();
+  if(app.dataset.view!==view||html!==currentMarkup){
+    app.dataset.view=view;
+    currentMarkup=html;
+    const sameCard=view==='game'&&gameState.phase==='revealing'&&app.dataset.card===sceneKey(gameState);
+    const stage=sameCard?app.querySelector('.stage'):null;
+    const fragment=document.createElement('template');
+    fragment.innerHTML=html;
+    const replacement=fragment.content.querySelector('.stage');
+    if(stage&&replacement&&stage.innerHTML===replacement.innerHTML){
+      while(stage.nextSibling) stage.nextSibling.remove();
+      while(replacement.nextSibling) stage.parentNode.append(replacement.nextSibling);
+    }else{
+      app.replaceChildren(fragment.content);
+    }
+    app.dataset.card=view==='game'?sceneKey(gameState):'';
+    fitKeepsake();
+  }
+}
+let currentMarkup='';
+function showStamps(state){
+  for(const [id,stamp] of Object.entries(state.stamps||{})){
+    if(lastStampIds.has(id))continue;
+    lastStampIds.add(id);
+    if(!reactions.some(([icon])=>stamp.icon===icon)||reducedMotion.matches) continue;
+    const el=document.createElement('div');
+    el.className='reaction';el.textContent=stamp.icon;
+    el.style.left=(Math.random()<.5?4:79)+Math.random()*7+'%';
+    document.body.append(el);
+    setTimeout(()=>el.remove(),1500);
+  }
+  const key=sceneKey(state);
+  if(lastHarmony===key) return;
+  const icon=harmonyIcon(state);
+  if(!icon) return;
+  lastHarmony=key;
+  const tag=document.createElement('div');
+  tag.className='chord';
+  tag.innerHTML=`<i>${icon}</i> ハモった！ <i>${icon}</i>`;
+  document.body.append(tag);
+  setTimeout(()=>tag.remove(),1450);
+  if(soundOn) [523,659,784].forEach((f,i)=>tone(f,i*.044,.37,'sine',.07));
+}
+function celebrate(count){
+  if(reducedMotion.matches) return;
+  for(let i=0;i<count;i++){
+    const el=document.createElement('i');
+    el.className='paper';
+    el.style.cssText=`left:${Math.random()*98}%;background:${colors[i%5]};--drift:${Math.random()*130-65}px;animation-delay:${Math.random()*.42}s`;
+    document.body.append(el);
+    setTimeout(()=>el.remove(),2400);
+  }
+}
+function connect(){
+  if(!db) return fail('接続できません。通信環境を確認して再読み込みしてください。');
+  if(!/^[A-Z0-9]{6}$/.test(roomId)) return fail('6桁のルームコードを確認してください。');
+  roomRef=db.ref('praise_rooms/'+roomId);
+  roomRef.on('value',snap=>receive(snap.val()),()=>fail('部屋を読み込めませんでした。'));
+}
+function fail(message){
+  view='error';noticeText=message;render();
+}
+async function enter(name){
+  if(!db) return fail('通信を確認して再読み込みしてください。');
+  const joining=view==='join';
+  if(joining){
+    const member={name,gender,joinedAt:Date.now()};
+    const joined=await roomRef.transaction(s=>{
+      if(s?.version!==3||!s.members) return;
+      if(Object.values(s.members).some(m=>m.name===name)) return;
+      s.members[uid]=member;
+      return s;
+    },undefined,false);
+    if(!joined.committed) throw Error('同じ名前の人がいます。別の名前でお試しください。');
+  }else{
+    const room=newRoom(name);
+    let created=false;
+    for(let retry=0;retry<4&&!created;retry++){
+      roomId=makeCode();
+      const target=db.ref('praise_rooms/'+roomId);
+      created=(await target.transaction(s=>s?undefined:room,undefined,false)).committed;
+    }
+    if(!created) throw Error('部屋を作れませんでした。もう一度お試しください。');
+    hostKey=room.hostKey;
+    history.replaceState(null,'','?room='+roomId+'&host='+hostKey);
+    connect();
+  }
+  localStorage.setItem('gokigen-name',name);
+  play('pop');
+}
+async function change(update,expected=sceneKey(gameState)){
+  const guarded=state=>{
+    if(!state||sceneKey(state)!==expected) return;
+    return update(state);
+  };
+  if(demo){
+    const next=guarded(structuredClone(gameState));
+    if(next) receive(next);
+    return !!next;
+  }
+  return (await roomRef.transaction(guarded,undefined,false)).committed;
+}
+function moveForward(state){
+  const i=state.revealIdx||0;
+  if(state.phase==='drumroll') return {...state,phase:'revealing'};
+  const index=state.phase==='ready'?0:i+1;
+  if(index>=state.shuffledVotes.length) return {...state,phase:'result',stamps:null};
+  return {...state,phase:'drumroll',revealIdx:index,stamps:null};
+}
+function schedule(){
+  const s=gameState;
+  const token=sceneKey(s)+'/'+s.auto+'/'+isHost();
+  if(token===autoToken) return;
+  autoToken=token;
+  clearTimeout(timer);
+  if(!isHost())return;
+  if(demo&&s.phase==='result'){
+    timer=setTimeout(()=>finish(s.votes[uid][0],'thanks').catch(()=>toast('もう一度お試しください')),1650);
+    return;
+  }
+  let wait=0;
+  if(s.phase==='drumroll') wait=rollMs(cardIndex());
+  if(s.phase==='revealing'&&s.auto) wait=4500;
+  if(!wait) return;
+  const expect=sceneKey(s);
+  timer=setTimeout(async()=>{
+    if(autoToken!==token) return;
+    try{
+      await change(current=>current.phase==='revealing'&&!current.auto?undefined:moveForward(current),expect);
+    }catch{
+      toast('接続を確認しています');
+      if(autoToken===token){autoToken='';schedule();}
+    }
+  },wait);
+}
+async function finish(word,reply){
+  const s=gameState;
+  if(s.phase!=='result'||(!isStar()&&!demo)||!word)return;
+  const id=Object.keys(s.votes).find(voter=>s.votes[voter].includes(word));
+  if(!id) return;
+  const log=s.reviewKey?await sealReview(s,word):null;
+  await change(current=>{
+    if(log)current.reviewLog={...current.reviewLog,[s.roundId]:log};
+    return {...current,phase:'winner',winnerWord:word,winnerId:id,reply,played:{...current.played,[current.parentId]:word}};
+  },sceneKey(s));
+}
+function backToSetup(s){
+  return {...s,phase:'setup',parentId:null,roundDeals:null,roundVoteLimit:null,votes:null,stamps:null,shuffledVotes:null,revealIdx:0,winnerId:null,winnerWord:null,reply:null};
+}
+async function stamp(index){
+  const s=gameState;
+  if(s.phase!=='revealing'||isStar())return;
+  const icon=reactions[index][0];
+  playStamp(icon);
+  const timestamp=demo?Date.now():firebase.database.ServerValue.TIMESTAMP;
+  const id=crypto.randomUUID();
+  await change(current=>{
+    const stamps=current.stamps||{};
+    if(Object.values(stamps).filter(x=>x.from===uid).length>=4)return;
+    const data={round:s.roundId,card:cardIndex(),from:uid,icon,ts:timestamp};
+    stamps[id]=data;
+    if(demo)stamps['bot'+id]={...data,from:'umi'};
+    return {...current,stamps};
+  });
+}
+async function action(key){
+  const [cmd,arg]=key.split('-');
+  const index=Number(arg);
+  const s=gameState;
+  if(cmd==='close')return modal.close();
+  if(cmd==='exit'){location.href=location.pathname;return;}
+  if(cmd==='retry'){location.reload();return;}
+  if(cmd==='settings')return settings();
+  if(cmd==='help')return help();
+  if(cmd==='sound'){
+    soundOn=!soundOn;
+    localStorage.setItem('gokigen-sound',soundOn?'on':'off');
+    if(soundOn)play('pop');
+    else stopRoll();
+    renderBar();
+    if(modal.open)settings();
+    return;
+  }
+  if(cmd==='music'){
+    musicOn=!musicOn;
+    if(musicOn)getAudioCtx()?.resume().catch(()=>{});
+    syncMusic();settings();return;
+  }
+  if(cmd==='gender'){gender=arg;render();return;}
+  if(cmd==='create'||cmd==='code'){view=cmd;play('tap');render();return;}
+  if(cmd==='demo'){modal.close();beginDemo();return;}
+  if(cmd==='invite')return invite();
+  if(cmd==='copy'||cmd==='hostlink'){
+    const link=inviteUrl()+(cmd==='hostlink'?'&host='+s.hostKey:'');
+    try{await navigator.clipboard.writeText(link);modal.close();toast('リンクをコピーしました');}
+    catch{prompt('このリンクをコピーしてください',link);}
+    return;
+  }
+  if(cmd==='stamp')return stamp(index);
+  if(cmd==='word'){
+    const word=activeHand(s.roundDeals[uid])[index];
+    if(selection.includes(word))selection=selection.filter(w=>w!==word);
+    else if(voteCount()===1)selection=[word];
+    else if(selection.length<voteCount())selection.push(word);
+    else return toast('選んだカードを押すと外せます');
+    play('tap');render();return;
+  }
+  if(cmd==='redraw'){
+    const held=[...selection];
+    await change(current=>{
+      const deal=current.roundDeals[uid];
+      if(deal.redrawn||!deal.reserve||current.votes?.[uid])return;
+      if(held.length>=deal.hand.length||held.some(word=>!deal.hand.includes(word)))return;
+      deal.held=held;
+      deal.redrawn=true;
+      return current;
+    });
+    play('pop');return;
+  }
+  if(cmd==='send'){
+    const words=[...selection];
+    if(await change(current=>castVote(current,s.roundId,uid,words)))play('pop');
+    return;
+  }
+  if(cmd==='keep'){
+    const word=s.shuffledVotes[cardIndex()];
+    if(keep.has(word))keep.delete(word);else keep.add(word);
+    play('tap');render();return;
+  }
+  if(cmd==='pick'){favorite=s.shuffledVotes[index];play('tap');render();return;}
+  if(cmd==='thanks'||cmd==='surprise')return finish(favorite,cmd);
+  if(!isHost())return;
+  if(cmd==='star'){selectedHost=people()[index];play('tap');render();return;}
+  if(cmd==='limit')return change(current=>({...current,voteLimit:index}));
+  if(cmd==='start')return change(current=>startRound(current,selectedHost));
+  if(cmd==='reveal'||cmd==='next')return change(moveForward);
+  if(cmd==='pause'&&s.phase==='revealing'){
+    modal.close();
+    return change(current=>({...current,auto:!current.auto}));
+  }
+  if(cmd==='early')return ask('ここまでのことばを発表しますか？','shorten','まだ贈っていない人は次の回から参加できます。');
+  if(cmd==='cancel')return ask('今回の投票を取り消しますか？','lobby','主役を選ぶ画面に戻ります。');
+  if(cmd==='reset')return ask('部屋と記録を消しますか？','delete','全員のゲームが終了します。');
+  if(cmd==='delete'){modal.close();await roomRef.remove();location.href=location.pathname;return;}
+  if(cmd==='shorten')return change(current=>({...current,phase:'ready',shuffledVotes:shuffled(Object.values(current.votes).flat())}));
+  if(cmd==='lobby')return change(backToSetup);
+  if(cmd==='again')return change(current=>({...backToSetup(current),played:null}));
+  if(cmd==='continue'){
+    const next=nextStar();
+    return change(current=>next?startRound(current,next):{...current,phase:'finale'});
+  }
+}
+async function run(work){
+  if(busy)return;
+  busy=true;
+  try{await work();}
+  catch(error){
+    console.error(error);
+    if(modal.open)modal.close();
+    toast(error.message?.match(/[ぁ-んァ-ン一-龥]/)?error.message:'通信を確認して、もう一度お試しください。');
+  }finally{
+    busy=false;
+    render();
+  }
+}
+document.addEventListener('click',event=>{
+  const key=event.target.closest('button')?.dataset.action;
+  if(!key)return;
+  if(key.startsWith('stamp-'))action(key).catch(()=>toast('送信できませんでした'));
+  else run(()=>action(key));
+});
+document.addEventListener('input',event=>{
+  if(event.target.name==='nickname')draftName=event.target.value;
+});
+document.addEventListener('submit',event=>{
+  event.preventDefault();
+  const form=event.target;
+  if(form.id==='code'){
+    const code=form.elements.code.value.trim().toUpperCase();
+    location.href=location.pathname+'?room='+code;
+    return;
+  }
+  draftName=form.elements.nickname.value.trim();
+  if(!draftName)return toast('ニックネームを入力してください');
+  run(()=>{render();return enter(draftName);});
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.firebase){
+    firebase.initializeApp(firebaseConfig);
+    db=firebase.database();
+  }
+  render();
+  if(roomId)connect();
+});
+
+</script>
+</body>
+</html>
