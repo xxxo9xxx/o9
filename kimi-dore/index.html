@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3bb">
+<title>キミの本音は？｜みんなで質問するYES・NOゲーム</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<script defer src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--ink:#24203c;--purple:#6741e8;--a:#ff857a;--b:#ffdc52;--c:#6ce3c6;--line:2.5px solid var(--ink);--shadow:0 5px 0 var(--ink);--round:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;--display:'Dela Gothic One',var(--round)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff4be radial-gradient(#efda893f 1.7px,transparent 2px) center/18px 18px;color:var(--ink);font:700 16px/1.55 var(--round);-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit;min-width:0;touch-action:manipulation}
+button{font-weight:900;cursor:pointer;background:white;border:var(--line);border-radius:15px;box-shadow:0 3px var(--ink);padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.4;transition:transform .12s,box-shadow .12s}
+button:active:enabled{transform:translateY(3px);box-shadow:none}
+button:disabled{cursor:default;opacity:.52;box-shadow:none}
+:focus-visible{outline:3px solid #ab86ff;outline-offset:3px}
+input{display:block;width:100%;border:2px solid var(--ink);border-radius:13px;padding:11px 14px;background:#faf9ff;font-weight:900;line-height:1.5;height:51px}
+input::placeholder{color:#817e92;font-weight:700}
+input:focus{background:white}
+h1,h2,h3,p{margin:0}
+h2{font-size:23px;font-weight:900;line-height:1.4}
+h3{font-size:18px;font-weight:900}
+small,.sub{font-size:14px;color:#605c78}
+b,strong{font-weight:900}
+svg{display:block;flex:none}
+nav{width:min(100%,1020px);margin:auto;display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),16px) 18px 6px}
+nav button,.mini{border-radius:30px;min-height:42px;padding:7px 13px;font-size:14px;border-width:2px;box-shadow:0 2px var(--ink)}
+nav .sound{width:42px;padding:0}
+.spacer{flex:1}
+main{width:min(100%,514px);padding:18px 17px max(36px,env(safe-area-inset-bottom));margin:auto;text-align:center}
+main.home{width:min(100%,458px);padding-top:5px}
+.logo{font-family:var(--display);letter-spacing:-.06em;white-space:nowrap;font-weight:400;transform:rotate(-3deg);font-size:clamp(32px,11.1vw,50px);line-height:1.35;text-shadow:0 4px white,2px 3px white,-2px 3px white}
+.logo span{color:var(--purple)}
+body.group{background-color:#d6f8ed}
+.home-links{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;margin-top:10px;font-size:14px}
+.home-links a{color:var(--ink);padding:8px 0;text-underline-offset:4px}
+.group-result strong{font-family:var(--display);font-weight:400}
+.group-result .count{margin-left:auto}
+.tag{font-size:clamp(14px,4vw,18px);font-weight:900;letter-spacing:.065em;display:flex;align-items:center;justify-content:center;gap:10px;transform:rotate(-3deg);margin-bottom:1px}
+.tag:before,.tag:after{content:"";height:17px;border-left:3px solid;border-radius:4px;transform:rotate(-27deg)}
+.tag:after{transform:rotate(27deg)}
+.art{width:96%;margin:3px auto 13px;overflow:visible}
+.wiggle{transform-origin:center bottom;animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.panel,dialog{background:white;border:var(--line);box-shadow:var(--shadow);border-radius:24px;padding:20px}
+.home .panel{text-align:left}
+label{display:block;font-weight:900;font-size:15px;margin-bottom:6px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.col{display:grid;gap:13px}
+.stack{display:grid;gap:19px}
+.wide{width:100%;font-size:18px;min-height:54px}
+.primary{background:var(--purple);color:white;box-shadow:0 4px var(--ink)}
+.gold{background:var(--b)}
+.join{padding-inline:20px;min-height:50px;font-size:17px;white-space:nowrap}
+#code{letter-spacing:.12em;text-transform:uppercase;font-family:var(--round);font-size:18px}
+#code::placeholder{letter-spacing:.03em;font-size:16px}
+.sep{font-size:13px;color:#6b667f;display:flex;gap:11px;align-items:center;justify-content:center;margin:17px 0 10px}
+.sep:before,.sep:after{content:"";border-bottom:1.5px dashed #bcb8c9;flex:1}
+.flat{border:0;box-shadow:none;background:none;text-decoration:underline;text-underline-offset:4px;font-size:14px;min-height:42px;padding:8px}
+.demo{margin-top:13px;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:900;border-radius:99px;background:#eee8ff;color:#5132ba;padding:4px 11px}
+.roomcode{font:900 30px/1.2 var(--round);letter-spacing:.12em}
+#qr{width:178px;background:#fff;padding:12px;margin:0 auto}
+#qr img,#qr canvas{width:100%!important;height:auto!important;border-radius:0;image-rendering:pixelated}
+.people{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.person{padding:5px 11px;background:#efedf8;border-radius:99px;font-size:14px;font-weight:900}
+.person.me{background:#e7dfff;color:#542bc7}
+.person.done{background:#cefaed;color:#174d42}
+.tabs{display:flex;background:#eeecf8;border-radius:14px;padding:4px;gap:4px}
+.tabs button{flex:1;border:0;box-shadow:none;border-radius:11px;padding:10px 2px;background:transparent;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.categories button{padding:11px 4px;font-size:15px;border-width:2px;gap:5px}
+.categories button[aria-pressed=true]{background:#efeaff;color:#5126c1;border-color:#6038d9;box-shadow:0 3px #6038d9}
+.check{width:18px;height:18px;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;font-size:12px}
+[aria-pressed=true] .check{background:var(--purple);border-color:transparent;color:white}
+.qhead{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:900}
+.track{height:10px;border:2px solid var(--ink);border-radius:15px;overflow:hidden;background:white;flex:1}
+.track i{display:block;background:var(--purple);height:100%}
+.question{position:relative;padding:18px}
+.question h2{font-size:clamp(20px,5.9vw,26px);margin:10px auto 16px;text-wrap:balance}
+.role{background:var(--ink);color:white;display:inline-block;border-radius:12px;padding:6px 15px;max-width:100%;font-weight:900}
+.choice{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:var(--line);border-radius:16px;padding:10px 12px;min-height:62px;font-weight:900;font-size:17px;line-height:1.35;justify-content:start;position:relative;isolation:isolate;overflow:hidden}
+.winner{background:var(--color)}
+.yn{display:flex;gap:12px}
+.yn button{flex:1;min-height:86px;background:var(--color);font:400 clamp(22px,7vw,32px) var(--display)}
+.yn button:disabled{opacity:.4}
+.yn [aria-pressed=true]:disabled{opacity:1;box-shadow:0 0 0 3px white,0 0 0 6px var(--purple)}
+.roulette{min-height:69px;font:400 clamp(24px,7vw,34px) var(--display);color:var(--b)}
+.drum h2{max-width:430px;font-size:clamp(23px,6vw,30px)}
+.picked{animation:flip .28s ease-out}
+.answer-badge{font:400 24px var(--display);padding:10px;border-radius:12px;background:var(--color)}
+.choice .bar{position:absolute;z-index:-1;background:var(--color);inset:0 auto 0 0;opacity:.36;animation:fill .65s ease-out;transform-origin:left}
+.choice .count{font-size:15px;flex:none}
+.choice .answer{flex:1}
+.winner{animation:flip .55s ease-out}
+.drum{position:fixed;inset:0;background:var(--ink);color:white;z-index:5;display:grid;place-content:center;gap:22px;text-align:center;font-size:24px;font-weight:900;padding:18px}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes flip{from{transform:perspective(550px) rotateX(90deg)}}
+.talk{padding:14px;border-radius:16px;background:#fff4c8}
+.talk b{font-size:13px}
+.reactions{display:flex;justify-content:center;gap:10px}
+.reactions button{font-size:24px;padding:5px;background:white;border-radius:50%;width:49px;height:49px;border-width:2px}
+.float{position:fixed;bottom:0;pointer-events:none;font-size:42px;animation:fly 1.9s ease-out forwards;z-index:3}
+@keyframes fly{to{transform:translate(var(--drift),-80vh) rotate(25deg);opacity:0}}
+.confetti{position:fixed;top:-16px;width:10px;height:15px;pointer-events:none;animation:rain 2s linear forwards;z-index:3}
+@keyframes rain{to{transform:translate(var(--drift),110vh) rotate(730deg)}}
+.rank{border-radius:13px;background:#f3f1fa;padding:12px;text-align:left;font-weight:900}
+.rank.first{background:var(--b);border:2px solid}
+.rank strong{margin-left:auto;white-space:nowrap}
+.rank em{font-style:normal;min-width:32px}
+dialog{width:min(92%,440px);max-height:88dvh;color:var(--ink);text-align:left}
+dialog::backdrop{background:#20173f88}
+dialog h2{font-size:21px}
+dialog h3{font-size:17px;color:#5530c9;margin-bottom:3px}
+dialog p{font-size:15px}
+#notice{position:fixed;z-index:10;bottom:28px;background:var(--ink);color:white;font-size:15px;border-radius:14px;max-width:90%;width:max-content;left:50%;transform:translateX(-50%);padding:12px 18px;text-align:center;pointer-events:none}
+#notice:empty,#status:empty{display:none}
+#status{background:#41277c;color:white;text-align:center;font-size:14px;padding:6px}
+@media(min-width:850px){
+nav{padding-top:26px}
+main.home{width:min(95%,1030px);display:grid;grid-template-columns:1.28fr 1fr;align-items:center;gap:5%;min-height:calc(94svh - 90px);padding-bottom:70px}
+.logo{font-size:clamp(55px,6.2vw,68px)}
+.tag{font-size:22px}
+.art{width:100%;margin:20px auto 0}
+.home .panel{padding:30px}
+.home input,.home .wide{height:59px}
+.join{height:58px}
+.sep{margin:24px 0 15px}
+}
+@media(max-height:750px) and (max-width:849px){
+nav{padding-top:10px}
+.art{width:78%;max-width:290px;margin-bottom:7px}
+.home .panel{padding:15px}
+.sep{margin:12px 0 6px}
+.demo{margin-top:7px}
+}
+@media(max-width:360px){.panel{padding:14px}.categories button{font-size:13px}.join{padding-inline:12px}.choice{font-size:16px;gap:8px}.reactions{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.float,.confetti{display:none}}
+
+/* キミの本音は？ */
+.night{
+  --a:#42e2be;--b:#ffcf69;--c:#ff7391;--purple:#bea8ff;
+  --paper:#fff7e9;--dim:#c6bcd9;--hair:1px solid #ffffff25;
+  --surface:linear-gradient(140deg,#332645eb,#211931f5);
+  --shadow:0 16px 45px #0903154d;
+  --back:radial-gradient(ellipse at 85% -8%,#79294f66,transparent 50%),
+    radial-gradient(ellipse at 0 35%,#12686052,transparent 46%),
+    radial-gradient(ellipse at 94% 95%,#513b9560,transparent 48%),#161126;
+  background:var(--back);background-attachment:fixed;
+  color:#fff9f3;min-height:100svh;color-scheme:dark;
+}
+.night button{border:var(--hair);box-shadow:none;background:#ffffff0b;color:#fff9f3}
+.night button:active:enabled{transform:scale(.98)}
+.night button.flat{border:0;background:none;text-decoration:none;color:var(--dim)}
+.night button.primary,.night button.gold{
+  background:linear-gradient(110deg,#ffdd82,#ffbc54);color:#321c27;border:0;
+  box-shadow:0 5px 24px #ffac3317;
+}
+.night button.join{background:#4b385f;color:#fff;border:var(--hair)}
+.night input{background:#110f2099;border:var(--hair);color:white}
+.night input::placeholder{color:#a89cbe}
+.night .panel,.night dialog{background:var(--surface);border:var(--hair);box-shadow:var(--shadow);color:inherit}
+.night dialog{background:#281f3b;color:#fff9f3}
+.night dialog::backdrop{background:#090616bf;backdrop-filter:blur(5px)}
+.night dialog h3,.night .roomcode{color:var(--b)}
+.night .sep,.night small,.night .sub{color:var(--dim)}
+.night .sep:before,.night .sep:after{border-bottom:var(--hair)}
+.night .demo{color:#fff9f3!important}
+.night .badge,.night .person{background:#ffffff12;color:#e4dafa}
+.night .person.me{color:#ffe29a;background:#ffcb511c}
+.night .person.done{background:#28d4a51c;color:#92ffe1}
+.night .talk{background:#ffffff0b;color:#fff9f3;border:var(--hair)}
+.night .talk b{color:var(--b)}
+.night .rank{background:#ffffff0e}
+.night .rank.first{background:#ffcf6917;color:var(--b);border:1px solid #ffc96061}
+.night #notice{color:var(--ink);background:var(--paper)}
+.night #qr{border-radius:9px}
+.night nav{padding-bottom:10px}
+.night .hero{margin:8px 0 22px}
+.night .hero h1{font:900 clamp(35px,11.3vw,55px)/1.35 var(--round);letter-spacing:-.055em;white-space:nowrap}
+.night .hero h1 span{color:var(--a)}
+.night .hero h1 em{color:var(--c);font-style:normal}
+.night .hero p{color:#e2daed;letter-spacing:.04em;font-size:15px;margin-top:5px}
+.fan{width:270px;height:164px;margin:0 auto;position:relative;font-family:Georgia,serif;pointer-events:none}
+.suit-card{
+  position:absolute;top:14%;left:17%;width:40%;height:80%;border-radius:10%;
+  color:var(--shade);background:linear-gradient(135deg,#ffffff16,transparent 48%),var(--face);
+  border:1.5px solid;transform:rotate(var(--tilt));box-shadow:0 9px 18px #0c041c59,0 0 42px var(--glow);
+  display:grid;place-content:center;
+}
+.suit-card:before{content:"";position:absolute;inset:5px;border:1px solid;border-radius:8%;opacity:.52}
+.suit-card i{font:normal 60px/1 Georgia,serif;text-shadow:0 0 20px var(--glow)}
+.suit-card b{position:absolute;top:10px;left:12px;font:900 13px/1 var(--round);letter-spacing:.05em}
+.suit-card b:last-child{transform:rotate(180deg);inset:auto 12px 10px auto}
+.suit-card.yes{--face:#0d4146;--shade:var(--a);--glow:#2ce5c137;--tilt:-18deg}
+.suit-card.no{--face:#571e40;--shade:var(--c);--glow:#ff547c3b;--tilt:15deg;left:44%;top:10%}
+.glint{position:absolute;font:24px Georgia;color:var(--b);animation:twinkle 2.6s ease-in-out infinite}
+.glint:nth-last-child(3){left:4%;top:20%;font-size:30px}
+.glint:nth-last-child(2){right:3%;top:44%;animation-delay:-1s}
+.glint:last-child{left:56%;top:-5%;font-size:16px}
+@keyframes twinkle{50%{transform:scale(.7);opacity:.55}}
+.night .tabs{background:#160f26aa}
+.night .tabs button{border:0;background:none}
+.night .tabs button[aria-pressed=true]{background:#594273;color:white}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.night .levels button{position:relative;padding:13px 11px;display:block;text-align:left;border-radius:16px;background:#17112180}
+.night .levels button[aria-pressed=true]{background:#ffce6412;border-color:var(--b);box-shadow:inset 0 0 0 1px var(--b)}
+.night .levels button[aria-pressed=true]:after{content:"✓";color:var(--b);position:absolute;top:12px;right:10px}
+.levels b{font-size:18px}
+.levels small{display:block;margin-top:6px;font-size:13px;line-height:1.5}
+.lvl0{--level:#58e7c8;--wash:#c7f3e5}
+.lvl1{--level:#cbb3ff;--wash:#e6d9ff}
+.lvl2{--level:#ff86a0;--wash:#ffd6e0}
+.lvl3{--level:#ffd780}
+.levels b,.night .level-name{color:var(--level)}
+.night .qhead{color:#d9cce7}
+.night .track{background:#ffffff20;height:5px;border:none}
+.night .track i{background:var(--b)}
+.night .stack{gap:15px}
+.night .qcard{
+  position:relative;background:var(--paper);color:#2c1b39;box-shadow:var(--shadow);
+  border-radius:22px;padding:19px 20px 26px;text-align:left;
+}
+.night .qcard .row{margin-bottom:19px}
+.night .qcard .badge{background:var(--wash);color:#34203e}
+.night .qcard .who{font-size:16px;line-height:1.3;color:#754b88;font-weight:900}
+.night .qcard h2{font-size:clamp(23px,6.35vw,29px);line-height:1.52;letter-spacing:-.02em;text-wrap:pretty}
+.night .qcard.compact{padding:14px 18px 17px}
+.night .qcard.compact .row{margin-bottom:9px}
+.night .qcard.compact h2{font-size:20px}
+.night .yn button{color:#0d292d;background:var(--color);border:0;flex-direction:column;gap:0;border-radius:19px;font:900 36px/1.25 var(--round);box-shadow:inset 0 -4px #00000022}
+.night .yn button:last-child{color:#3d1225}
+.night .yn button:disabled{opacity:.25}
+.night .yn button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px white}
+.night .yn small{font-size:14px;color:inherit}
+.night .status-line{font-size:17px;font-weight:900}
+.night .choice{border:var(--hair);background:#211832;min-height:50px;color:var(--color)}
+.night .choice .bar{opacity:.14}
+.night .choice .answer{color:#f5f0ff;font-size:14px}
+.night .answer-badge{border-radius:20px;color:#221530;font:900 18px/1.35 var(--round);padding:13px}
+.night .answer-badge strong{display:block;font:900 46px/1.1 var(--round);letter-spacing:.02em}
+.night .drum{background:var(--back);grid-template-columns:min(100%,440px);gap:25px}
+.night .drum h2{margin:auto;font-size:clamp(24px,7vw,32px);line-height:1.55}
+.night .drum .role{background:transparent;color:var(--dim);font-size:17px}
+.night .roulette{font:900 36px/1.2 var(--round)}
+.night .winner{animation:flip .5s ease-out}
+.night .reactions button{padding:4px;background:#ffffff0b}
+.night .confetti{height:10px;width:6px}
+.night .next-hint{font-size:14px;color:var(--b);font-weight:900;letter-spacing:.04em}
+.night .again{color:var(--a)!important}
+@media(max-width:360px){
+  .night .levels button{padding:11px 8px}
+  .night .levels b{font-size:16px}
+  .night .levels small{font-size:12px}
+  .night .qcard{padding:15px}
+  .night .yn button{font-size:30px}
+}
+@media(max-height:760px) and (max-width:849px){
+  .night .hero{margin:4px 0 14px}
+  .fan{height:122px;width:202px}
+  .suit-card i{font-size:43px}
+  .suit-card b{font-size:10px}
+}
+@media(min-width:850px){
+  .night .hero h1{font-size:clamp(48px,5.6vw,70px)}
+  .night .hero p{font-size:18px}
+  .fan{width:345px;height:217px;margin-bottom:12px}
+  .suit-card i{font-size:79px}
+  .suit-card b{font-size:17px}
+}
+
+.night .levels button:disabled{opacity:1;cursor:default}
+.limits{border-top:var(--hair);padding:14px 0}
+.limits .tabs button[aria-pressed=true],.night .toggle[aria-pressed=true]{background:#124b46;color:#94f4dc}
+.saved,.manage-link{color:#94f4dc;font-size:14px}
+.library{width:min(100%,920px);text-align:left}
+.library h1{font-size:26px}
+.library [hidden]{display:none}
+.library .filters{position:sticky;top:0;background:#191328;padding:14px;border-radius:16px;z-index:1;gap:9px}
+.library select,#editor select,#editor textarea{width:100%;min-width:0;border:var(--hair);padding:11px;border-radius:12px;background:#241c37;color:white;font:inherit}
+#editor textarea,#editor select{margin-top:6px;display:block;font-size:16px}
+#editor input{width:22px;height:22px}
+.entry{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:var(--hair);padding:4px 6px 15px}
+.entry h3{font-size:17px;margin:4px 0}
+.entry .row{flex:none}
+@media(max-width:600px){.entry{display:grid}.library select{font-size:14px;padding:10px 4px}}
+</style>
+</head>
+<body>
+<div id="status" role="status"></div>
+<nav></nav>
+<main></main>
+<dialog id="sheet"></dialog>
+<div id="notice" role="status"></div>
+<template id="after-dark">
+  <div class="hero">
+    <div class="fan" aria-hidden="true">
+      <div class="suit-card yes"><b>YES</b><i>♠︎</i><b>YES</b></div>
+      <div class="suit-card no"><b>NO</b><i>♥︎</i><b>NO</b></div>
+      <span class="glint">✦</span><span class="glint">✦</span><span class="glint">✦</span>
+    </div>
+    <h1>キミの<span>本音</span>は<em>？</em></h1>
+    <p>あの人の答え、どこまで読める？</p>
+  </div>
+</template>
+<template id="hero">
+<div class="hero">
+<div class="tag">あの人の本音を当てよう！</div>
+<h1 class="logo">キミの<span>本音は？</span></h1>
+<svg class="art" viewBox="0 0 430 194" aria-hidden="true">
+<defs>
+<path id="spark" d="M0 -14 Q1 -2 11 0 Q1 2 0 14 Q-2 2 -11 0 Q-2 -2 0 -14Z"/>
+<g id="shoe" stroke="#24203c" stroke-width="5" stroke-linejoin="round"><path d="M0 0v19" fill="none"/><path d="M2 16q-14 -6 -18 6h20Z" fill="#24203c"/></g>
+<g id="eye"><ellipse rx="6" ry="11" fill="#24203c" stroke="none"/><circle cx="1" cy="-4" r="2" fill="white" stroke="none"/></g>
+<g id="hand" stroke-width="3.5" fill="white"><path d="M-5 9Q-21 4 -15 -2Q-12 -5 -8 -2Q-16 -14 -10 -16Q-6 -18 -3 -11Q-4 -23 2 -21Q7 -21 6 -10Q11 -18 15 -13Q18 -10 11 0Q13 9 4 11Z"/></g>
+</defs>
+<ellipse cx="216" cy="181" rx="155" ry="8" fill="#ecd17b" opacity=".6"/>
+<g stroke="#24203c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<g stroke-width="3"><use href="#spark" x="63" y="30" fill="#ff857a"/><use href="#spark" x="380" y="39" fill="white"/><use href="#spark" x="28" y="149" fill="#6ce3c6"/><use href="#spark" x="400" y="140" fill="#ffdc52"/></g>
+<path d="m115 15 5 11m13 -17 -1 11m172 5 7 -13m4 21 13 -6" stroke="#6741e8" stroke-width="6"/>
+<path d="M73 120Q38 123 29 87M354 110Q388 122 400 90" stroke-width="6"/>
+<use href="#hand" transform="translate(26 83) rotate(-35)"/><use href="#hand" transform="translate(402 81) rotate(32)"/>
+<use href="#shoe" transform="translate(103 154) rotate(12)"/><use href="#shoe" transform="translate(146 152) scale(-1 1)"/>
+<use href="#shoe" transform="translate(291 151)"/><use href="#shoe" transform="translate(333 153) scale(-1 1) rotate(16)"/>
+<g transform="translate(110 104) rotate(-13)">
+<rect x="-57" y="-58" width="115" height="119" rx="23" fill="#ff857a"/>
+<text x="-40" y="-23" font-family="var(--display)" font-size="18" stroke="none" fill="#24203c">YES</text>
+<use href="#eye" x="-13" y="-2"/><use href="#eye" x="21" y="-2"/>
+<path d="M-12 17Q5 25 21 16Q16 35 4 35Q-7 35 -12 17Z" fill="white"/>
+<path d="M-37 10h10m57 0h10" stroke="#eb4f58" stroke-width="7"/>
+</g>
+<g transform="translate(321 104) rotate(13)">
+<rect x="-57" y="-58" width="115" height="119" rx="23" fill="#6ce3c6"/>
+<text x="-35" y="-23" font-family="var(--display)" font-size="18" stroke="none" fill="#24203c">NO</text>
+<use href="#eye" x="-23" y="-1"/><path d="M25 -11 11 -3l14 5" stroke-width="6"/>
+<path d="M-24 18Q-7 34 13 17" stroke-width="5"/>
+<path d="M-43 11h9m54 0h10" stroke="#29bea7" stroke-width="7"/>
+</g>
+<use href="#shoe" transform="translate(194 158)"/><use href="#shoe" transform="translate(240 158) scale(-1 1)"/>
+<g class="wiggle">
+<rect x="150" y="24" width="132" height="135" rx="26" fill="#ffdc52"/>
+<path d="M170 50c0 -12 17 -12 17 -2c0 6 -9 5 -9 11m0 7v.5" stroke-width="5"/>
+<use href="#eye" x="197" y="85"/><use href="#eye" x="236" y="85"/>
+<path d="M195 105Q216 110 237 105Q236 132 216 132T195 105" fill="#24203c"/>
+<path d="M202 123Q215 111 231 123Q216 140 202 123" fill="#ff857a" stroke="none"/>
+<path d="M173 96h10m66 0h10" stroke="#ff9959" stroke-width="8"/>
+<path d="M151 108q-16 6 -10 25m141 -25q16 6 10 25" stroke-width="6"/>
+<use href="#hand" transform="translate(143 137) rotate(168) scale(.8)"/><use href="#hand" transform="translate(291 137) rotate(-168) scale(.8)"/>
+</g>
+</g>
+</svg>
+</div>
+</template>
+<script src="./wareru-questions.js"></script>
+<script>
+'use strict';
+const firebaseConfig={apiKey:"AIzaSyBmzPmehSaV--mn0Hd0S-fd97nf5RX4Dvg",authDomain:"membertoiro.firebaseapp.com",databaseURL:"https://membertoiro-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"membertoiro",storageBucket:"membertoiro.firebasestorage.app",messagingSenderId:"858132874746",appId:"1:858132874746:web:9d6e1156a350dd396b9043"};
+// 各行は質問と、答え合わせの後の話題。
+const personalDecks = [
+  ['ライト', `
+明日急に休みになったら、今夜は夜更かしする？|休みが決まった瞬間、まず何をする？
+旅館の朝ごはんなら、ご飯をおかわりする？|最強のご飯のお供は？
+初めて入ったお店の人と、世間話で盛り上がったことがある？|どんなきっかけだった？
+メニュー選びで隣の席の料理をまねしたことがある？|人のを見て頼みたくなるのは何？
+待ち合わせには10分以上早く着くことが多い？|待っている間は何してる？
+大人になってから始めた趣味がある？|何にハマってみたい？
+旅行中、景色より食べ物の写真の方が多い？|旅先で一番おいしかったものは？
+旅行の予定は自分で仕切りたい？|旅の相棒に求めるのは？
+福引や懸賞で人に自慢できるものが当たったことがある？|当たったら何が一番うれしい？
+結婚式で余興を頼まれたら引き受ける？|どんな出し物ならできそう？
+駅近より、広いお風呂がある家に住みたい？|家選びで絶対に譲れない条件は？
+道を聞かれやすいほうだと思う？|この中なら誰に道を聞く？
+予定のない休日はお昼まで寝ていられる？|最長で何時間寝た？
+人に渡すお土産を自分用にも買う？|また買いたいお土産は？
+レシピを見ずに人に出せる得意料理がある？|急に友達が来たら何を作る？
+ひとりでライブやフェスに行ったことがある？|生で見てみたい人は誰？
+遊園地では絶叫マシンに真っ先に乗りたい？|一番テンションが上がる乗り物は？
+手にスマホを持ったままスマホを探したことがある？|他にはどんな探し物をした？
+片付け中に漫画を読み始めて一日が終わったことがある？|今でも読み返す作品は？
+起床用のアラームを3つ以上セットしている？|寝坊した朝の最短支度記録は？
+通販のカートに一か月以上入れたままの物がある？|迷っている買い物は何？
+同じ曲を一日で10回以上リピートしたことがある？|最近の脳内リピート曲は？
+お菓子の袋を一度閉じて、5分以内に開け直すことがある？|止まらなくなるお菓子は？
+荷物の配達状況を一日に何度も確認する？|届くのが待ち遠しかったものは？
+映画を観たあと、すぐ他人の感想を検索する？|誰かと語りたい映画は？
+説明書を読まずに家具を組み立て始める？|組み立てでやらかしたことは？
+地図アプリの向きに合わせて自分が回ることがある？|一番盛大に迷った場所は？
+冷蔵庫の食べ物に名前を書いたことがある？|絶対に譲りたくない一品は？
+家電の音声案内に返事をすることがある？|つい何て返しちゃう？
+好きなドラマが終わるのが嫌で最終回だけ残したことがある？|記憶を消してもう一度観たい作品は？
+家にビニール傘が今3本以上ある？|傘を忘れがちなのはどこ？
+カレーの最後のひと口まで、ご飯とルーの割合を計算する？|自分だけの食べ方ってある？
+頭の上に今の気分が出る世界で、一日だけ暮らしてみたい？|今は何て表示されそう？
+10年後の自分から手紙が届いたら、すぐ開ける？|どんな一言が来たら安心する？
+賞金100万円なら無人島で一週間暮らしてみたい？|何をひとつ持っていく？
+動物と話せるなら、人間の評判を聞いてみたい？|最初にどの動物と話す？
+部屋に入るたびに自分のテーマ曲が流れてほしい？|入場曲は何にする？
+一生無料になるなら外食より交通費を選ぶ？|最初にどこへ行く？
+一日だけ飼い猫になれるならなってみたい？|どこで昼寝する？
+自宅から実家へ一瞬で行けるドアが欲しい？|どこにつながるドアなら最高？
+宇宙人から突然電話が来たら、誰にも言わず会いに行く？|最初に何を聞く？
+閉館後の水族館で、一人で一泊できる？|どの水槽の前で寝たい？
+一夜で有名人になれるなら、なってみたい？|何で有名になりたい？
+過去より未来にタイムスリップしたい？|何年くらい移動する？
+手のひらサイズの恐竜がいたら飼いたい？|どんな名前にする？
+一生のうち一度だけ空を飛べるなら、今夜使う？|どこまで飛んでいく？
+乾杯の前に料理を注文しきっておきたい？|最初に頼む定番は？
+飲み会の沈黙は自分から破るほう？|場が温まった話題は？
+カラオケで一曲目を任されるのはうれしい？|今夜の一曲目を選ぶなら？
+満腹でも締めのラーメンは別腹？|忘れられない締めの店は？
+お会計で、気づくと自分が計算係になってる？|幹事を任せるなら誰？
+話が盛り上がると、身ぶりが大きくなる？|誰か気づいている口ぐせは？
+飲み会では真ん中より端の席を選びがち？|今の席は狙ってた？
+大皿に残った最後の一個、自分から取りにいける？|どの料理なら絶対に譲れない？
+急な乾杯のあいさつでも笑いを狙う？|今の気分で一言どうぞ！
+飲み会の集合写真は自分から撮ろうと言う？|どんなポーズで撮る？
+帰り道のコンビニでついアイスを買う？|深夜に食べたくなるものは？
+自宅で飲み会を開くのが好き？|次に集まるならどんな会にする？
+隣の席で誕生日祝いが始まったら一緒に拍手する？|自分が祝われるならどんな演出がいい？
+解散する前に、次の集まりの日を決めたい？|このメンバーで次に何をしたい？
+`],
+  ['ふつう', `
+子どもの頃に想像した大人に近づいてる？|どんな大人になりたかった？
+エレベーターで一人になると鏡で顔をチェックする？|鏡の前でついやることは？
+道を間違えて、スマホに呼び戻されたふりをしたことがある？|自然に引き返すコツは？
+寝る前に昔の失敗を思い出して声が出たことがある？|眠れない夜はどうする？
+美容室で話しかけられないように寝たふりをしたことがある？|理想の美容師さんとの距離感は？
+写真を撮るとき、いつも決めている顔の角度がある？|どっち側から撮ってほしい？
+10秒だけ時を戻せるなら、今日すでに使ってる？|その魔法をいつ使う？
+記憶を持ったまま中学生に戻れるなら戻る？|何をやり直す？
+自分の分身がいたら、仲良くなれると思う？|何でケンカしそう？
+宝くじで一億円当たったら、今の生活をすぐ変える？|最初の買い物は？
+自分の人生の映画化、全部実名でも許可する？|自分役は誰にお願いする？
+思い出の一日をもう一度体験するなら、学生時代を選ぶ？|どんな場面が浮かんだ？
+明日が早くても「あと一軒！」に弱い？|理想の二軒目は？
+飲み会の翌朝、覚えのない写真が残っていたことがある？|カメラロールに残る珍事件は？
+店員さんに「いつもの？」と聞かれる店がある？|何度でも通いたい店の条件は？
+同窓会で誰かわからないまま話し続けたことがある？|昔と印象が違った人は？
+飲み会のお店探しに一時間以上かけたことがある？|決め手は何？
+同じ人から同じ話を聞いても、初めてのふりができる？|自分がつい何度もしちゃう話は？
+初デートで遊園地はアリ？|理想の場所は？
+「一緒にいると落ち着く」は最高の褒め言葉だと思う？|ずっと覚えている褒め言葉は？
+一緒に暮らすなら自分専用の部屋がほしい？|家のルールを一つだけ作るなら？
+記念日にはプレゼントより手紙がほしい？|贈る側なら何にする？
+恋人同士でも休日は別々に過ごす日がほしい？|一人の時間は何をしたい？
+食の好みより笑いのツボが合うほうが大事？|正反対でも平気なところは？
+ケンカしたら自分から謝れるほう？|仲直りのきっかけは？
+恋人とはおじいちゃんおばあちゃんになっても手をつなぎたい？|憧れる二人組はいる？
+知ったかぶりをして、あとで慌てて検索したことがある？|最近やっと意味がわかった言葉は？
+実は、人のウソを見抜くのが得意だと思う？|どんなところで気づく？
+昔の自分の投稿をまとめて消したことがある？|当時の自分に何て言いたい？
+行列に並んだ直後に後ろが長くなると、ちょっと勝った気がする？|最近の小さな勝利は？
+相手の名前を思い出せず、会話中にこっそり確認したことがある？|名前を覚えるコツは？
+初対面で誰とでも仲良くなれる人がうらやましい？|この中でその才能がありそうなのは？
+まだ電車の中なのに「もう着く！」と送ったことがある？|どこからが「もう着く」？
+趣味に使った金額を実際より安く言ったことがある？|今なら何に奮発したい？
+真剣な顔で話を聞きながら、晩ごはんのことを考えることがある？|集中が切れた時の復活方法は？
+怖い映画が平気なふりをしたことがある？|本当は何が一番怖い？
+深夜に送った文章を翌朝読み返して後悔したことがある？|深夜の自分に禁止令を出すなら？
+予定がキャンセルになって、内心ガッツポーズしたことがある？|急に空いた時間は何に使う？
+来客直前、散らかった物を全部ひと部屋に隠したことがある？|あと5分あったらどこを片付ける？
+人に見せるために鏡の前で表情を練習したことがある？|練習の成果は出た？
+ウケた話を次に話すとき、ちょっと盛ることがある？|まわりに訂正されたことはある？
+遊びでも負けると家に帰ってから悔しくなる？|最近本気になったゲームは？
+引っ越す予定がないのに物件情報を一時間以上見たことがある？|夢の間取りは？
+褒められると否定するけど、内心もっと言ってほしい？|どこを褒められると弱い？
+実は今日、ここに来る前にちょっと緊張してた？|今夜いちばん印象が変わった人は？
+今ここで披露できる特技がある？|いつ覚えたの？
+学生時代、部活やサークルで役職についたことがある？|当時はどんなポジションだった？
+寝坊で、大事な予定に遅れたことがある？|その朝、まず誰に連絡した？
+送る相手を間違えて、冷や汗をかいたことがある？|送った直後に気づいた？
+飲み会で座ったまま寝たことがある？|目が覚めたらどうなってた？
+終電を逃して、1時間以上歩いて帰ったことがある？|帰り道で覚えている景色は？
+昔の写真で、一番恥ずかしいのは髪形？|どんな髪形が流行ってた？
+学生時代、親に内緒で出かけたことがある？|あの頃の自分にはどこが大冒険だった？
+バイトを初日で辞めたくなったことがある？|最初にした仕事は何だった？
+勢いで買ったまま、箱も開けていない物が家にある？|最後に衝動買いしたのは？
+ジムに通わず、会費だけ払っていた時期がある？|一番長く続いた習い事は？
+約束をダブルブッキングしたことがある？|予定は何で管理してる？
+クレジットカードの請求額を見て固まったことがある？|何に使った月だった？
+本当は元気なのに、体調を理由に誘いを断ったことがある？|気が乗らないとき、普段はどう断る？
+一度は本気で、今と全然違う職業を目指したことがある？|どんな自分になりたかった？
+`],
+  ['際どい', `
+好きな人の前では普段より口数が減る？|好意が出ちゃうのはどんな時？
+何気なく話した好物を覚えていてくれたら意識する？|覚えてもらえてうれしかったことは？
+気になる人への返信をわざと少し遅らせたことがある？|返信を考えるのにどれくらいかかる？
+友達だと思っていた人を急に好きになったことがある？|印象が変わる瞬間は？
+告白されるなら特別な場所よりいつもの帰り道がいい？|どんな演出までならうれしい？
+食べ方を見て、相手への気持ちが変わったことがある？|好感度が上がるしぐさは？
+遠距離恋愛でもやっていける自信がある？|理想の連絡ペースは？
+旅先で出会った人にときめいたことがある？|映画みたいな出会いを選べるなら？
+普段クールな人が大笑いすると弱い？|好きなギャップは？
+好きな人ができたら、すぐ友達に相談する？|人に話すタイミングは？
+席替えで好きな人の近くを狙ったことがある？|緊張すると出るクセは？
+デートの帰り際、自分から「もう少し一緒にいたい」と言える？|言われたい一言は？
+スマホのメモ帳、検索履歴より見られると恥ずかしい？|メモにはどんなことを書く？
+会ったその日に、本気で好きになったことがある？|第一印象でどこに目がいく？
+過去に付き合った人の連絡先、今も残してる？|思い出の品は残すほう？
+恋人のスマホの通知が気になったことがある？|つい気になるのはどんな瞬間？
+実は、追いかける恋のほうが燃える？|どんな人に惹かれがち？
+飲み会で気になる人に、自分から連絡先を聞いたことがある？|自然な聞き方ってある？
+友達の恋人を、ちょっといいなと思ったことがある？|人のどんなしぐさに弱い？
+まだ誰にも話していない恋の話がある？|恋の話を最初にする相手は？
+深夜に、別れた人に連絡したくなったことがある？|思い出すきっかけは曲？ 場所？
+実は今、気になる人がいる？|誰かを意識し始めるきっかけは？
+好きな人にだけ見てほしくて投稿したことがある？|見てくれたか確かめるほう？
+酔った勢いで、好きな人に連絡したことがある？|翌朝まず何を確認する？
+マッチングアプリに登録したことがある？|自分の紹介文、最初の一行はどう書く？
+恋人の前では、友達の前と声が変わる？|周りの人に言われたことは？
+嫉妬してるのに「全然平気」と言ったことがある？|顔には出るほう？
+告白されそうだと気づいて、先に話を変えたことがある？|空気の変化には敏感？
+好きな人に会うために、偶然を装ったことがある？|偶然の出会いって信じる？
+付き合う前に、相手のSNSを何年分もさかのぼったことがある？|気になるのは写真？ 文章？
+今でも忘れられない告白の言葉がある？|言葉と場所、どっちが記憶に残る？
+別れた相手と、もう一度付き合ったことがある？|復縁に必要なものって何だと思う？
+恋人がいても、別の人にときめいたことがある？|ときめくのはどこからが恋？
+「好き」と言われてから好きになったことがある？|意識するまでに時間がかかる？
+誰かの恋愛相談に乗っているうちに、その人を好きになったことがある？|相談する側と聞く側、どちらが多い？
+同時に二人を好きになったことがある？|決め手になりそうなのは何？
+好きな人の好みに合わせて見た目を変えたことがある？|今まで一番変えたのはどこ？
+失恋したあと、相手に見返してほしくて頑張ったことがある？|そのとき始めたことは今も続いてる？
+デート中に「早く帰りたい」と思ったことがある？|一緒にいて時間を忘れるのはどんな人？
+大事な人に「寝てた」とウソをついたことがある？|一人になりたいときはどう伝える？
+一度は結婚まで想像したのに、何も始まらなかった恋がある？|どの段階で先のことを考える？
+友達には見せられないくらい、二人きりだと甘える？|どんなときに素が出る？
+今の自分、人生で一番モテてると思う？|自分の魅力、今なら何と答える？
+別の人に見られたくなくて、通知を非表示にしたことがある？|自分だけの時間をどう作ってる？
+今夜ここで、検索履歴を見られたらちょっと困る？|最近の検索で一番変わったものは？
+身近な人にも教えていないSNSアカウントがある？|見る専門のアカウントも使う？
+人に言っている貯金額と、実際の金額に差がある？|貯めたい目標はある？
+周りに内緒で、ひと月の給料を超える買い物をしたことがある？|お金をかける価値があると思うものは？
+友達の成功を素直に喜べなくて、落ち込んだことがある？|誰かに刺激を受けて始めたことは？
+今日の服、誰かの反応をちょっと意識して選んだ？|今夜のこだわりポイントは？
+ここにいる誰かへの第一印象、実はよくなかった？|印象が変わるのはどんな瞬間？
+一度だけ、誰かと立場を交換できるなら、この中に交換したい人がいる？|体験してみたいのはどんな一日？
+この場に、二人きりでじっくり話してみたい人がいる？|どんな話をしてみたい？
+今日、会うのを特に楽しみにしていた人がいる？|会う前に何か準備した？
+今夜、誰かに聞いてみたいのに聞けずにいることがある？|聞かれる側ならどんな質問がいい？
+実は、長いこと片思いしていた相手がいる？|気持ちを伝えようと思ったきっかけは？
+友達にもまだ打ち明けていない、大きな計画がある？|夢は口に出すと叶うと思う？
+過去の自分の発言で、今でも謝りたいことがある？|謝るときは会って話したい？
+本当は気づいていた好意に、気づかないふりをしたことがある？|気持ちって言葉にしなくても伝わる？
+「ここだけの話」を、一人だけに話してしまったことがある？|秘密を守れそうな人の特徴は？
+`]
+];
+const params=new URL(location.href).searchParams;
+const groupPlay=params.get('mode')==='group';
+const decks=groupPlay?groupDecks:personalDecks;
+const questions = decks.flatMap(([category, lines], group) =>
+  lines.trim().split('\n').map(line => {
+    const [title,talk]=line.split('|');
+    return {group,category,title,talk};
+  })
+);
+const presets = {
+  '初対面':[0,1,3], '顔なじみ':[0,2,3], '全部入り':[0,1,2,3]
+};
+const levels=[
+  {name:'ライト',detail:'好みや小さなクセ。初対面でも気軽に',groups:[0]},
+  {name:'ふつう',detail:'昔の失敗やお金の話。意外な一面も',groups:[1]},
+  {name:'際どい',detail:'恋愛、嫉妬、誰にも言ってない秘密',groups:[2]},
+  {name:'ミックス',detail:'軽い話から始めて、少しずつ大胆に',groups:[0,1,2]}
+];
+if(!groupPlay){
+  document.body.classList.add('night');
+  document.querySelector('meta[name="theme-color"]').content='#161126';
+}
+const stamps = ['😂','👏','😳','💜','🤝'];
+const pick = n => Math.floor(Math.random()*n);
+const token = () => 'p'+Array.from(crypto.getRandomValues(new Uint32Array(4)), n=>n.toString(36)).join('');
+const uid = localStorage.getItem('kd-player') || token();
+localStorage.setItem('kd-player',uid);
+const $ = selector => document.querySelector(selector);
+const esc = str => String(str).replace(/[<>&"']/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+const main = $('main'), sheet = $('#sheet');
+let room, code='', ref, db, demo=false, busy=false, online=false;
+let muted=localStorage.getItem('kd-muted')==='yes', audio;
+let toastTimer, botTimer, lastStamp=0, connectionTimer, drumTimer;
+const gameTitle=groupPlay?'割れるかな？':'キミの本音は？';
+const gameType=groupPlay?'hanhan2':'kimi6';
+const initialCode=params.get('room')||'';
+document.title=gameTitle+'｜YES・NOで遊ぶ飲み会ゲーム';
+const valid = value => /^[A-Z2-9]{6}$/.test(value);
+const memberIds = s => Object.keys(s.people).sort((a,b)=>s.people[a].seat-s.people[b].seat);
+const total = s => s.schedule?.length ?? (groupPlay?s.rounds:s.laps*memberIds(s).length);
+const star = s => s.schedule[s.turn].id;
+const host = () => room.host===uid;
+const nameOf = id => esc(room.people[id].name);
+const isReady = s => memberIds(s).every(id => s.votes?.[id] != null);
+const homeQuery=groupPlay?'?mode=group':'';
+const invite = () => location.href.split(/[?#]/)[0]+homeQuery+(groupPlay?'&':'?')+'room='+code;
+const roomRef = id => db.ref('praise_rooms/kd_'+id);
+function shuffle(list){
+  const copy = [...list];
+  for(let i=copy.length-1;i>0;i--){
+    const j=pick(i+1);
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+function newRoom(name){
+  return {
+    game:gameType, session:token(), phase:'lobby', host:uid, run:0, laps:1, rounds:8,
+    groups:groupPlay?presets['初対面']:levels[1].groups, people:{[uid]:{name,seat:0,score:0}}
+  };
+}
+const labels=['YES','NO'];
+const questionIds=s=>questions.map((_,i)=>i).filter(i=>s.groups.includes(questions[i].group));
+
+function toLobby(s){
+  s.phase='lobby';
+  for(const key of ['turn','schedule','votes','stamp','closeCalls']) delete s[key];
+  for(const p of Object.values(s.people)) p.score=0;
+}
+const libraryKey='kd-library-v1';
+const defaults=questions.map(({title,talk,group})=>({title,talk,group,enabled:true}));
+function parseLibrary(raw){
+  const list=JSON.parse(raw);
+  if(!Array.isArray(list)||!list.length||list.length>2000) throw Error('質問は1〜2000件で指定してください。');
+  const seen=new Set();
+  return list.map(({title,talk,group,enabled},i)=>{
+    if(typeof title!=='string'||!title.trim()||title.length>120||
+       typeof talk!=='string'||!talk.trim()||talk.length>120||
+       ![0,1,2].includes(group)||typeof enabled!=='boolean') throw Error((i+1)+'件目の質問データを確認してください。');
+    const key=title.normalize('NFKC').replace(/[\s?]/g,'');
+    if(!key||seen.has(key)) throw Error('質問文が空か、同じ質問がすでにあります。');
+    seen.add(key);
+    return {title:title.trim(),talk:talk.trim(),group,enabled};
+  });
+}
+function readLibrary(){
+  const raw=localStorage.getItem(libraryKey);
+  return raw===null?defaults:parseLibrary(raw);
+}
+function currentQuestion(){
+  const slot=room.schedule[room.turn];
+  if(!slot.card) return questions[slot.q];
+  const {title,talk,group}=slot.card;
+  return {title:esc(title),talk:esc(talk),group,category:levels[group].name};
+}
+function personalSchedule(s){
+  const library=readLibrary();
+  const ids=memberIds(s);
+  const schedule=[];
+  for(let lap=0;lap<s.laps;lap++){
+    const order=shuffle(ids);
+    if(order[0]===schedule.at(-1)?.id) order.push(order.shift());
+    for(const id of order) schedule.push({id});
+  }
+  const piles=[0,1,2].map(level=>shuffle(library.flatMap((q,i)=>q.enabled&&q.group===level?[i]:[])));
+  const mixed=s.groups.length===3;
+  const limit=slot=>Math.min(s.people[slot.id].limit??2,mixed?2:s.groups[0]);
+  // 先に上限の低い人の分を確保。出番の順はシャッフルしたままにする。
+  const slots=[...schedule].sort((a,b)=>limit(a)-limit(b));
+  for(const slot of slots){
+    const cap=limit(slot);
+    const target=mixed?Math.min(cap,Math.floor(schedule.indexOf(slot)*3/schedule.length)):cap;
+    const choices=mixed?[0,1,2].filter(n=>n<=cap):[cap];
+    choices.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
+    const group=choices.find(n=>piles[n].length);
+    if(group==null) throw Error('出題できる質問が不足しています。周数を減らすか、管理画面で質問を有効にしてください。');
+    slot.q=piles[group].pop();
+    slot.card=library[slot.q];
+  }
+  // 予備も開始時に固定し、ゲスト端末の質問集に依存しない。
+  for(const slot of shuffle(schedule)){
+    const q=piles[slot.card.group].pop();
+    if(q!=null) slot.reserve={q,card:library[q]};
+  }
+  return schedule;
+}
+function startGame(s){
+  let schedule;
+  if(groupPlay){
+    const deck=shuffle(questionIds(s));
+    if(deck.length<s.rounds) return false;
+    schedule=deck.slice(0,s.rounds).map(q=>({q}));
+  }else schedule=personalSchedule(s);
+  toLobby(s);
+  s.run++;
+  s.turn=0;
+  s.phase='vote';
+  s.schedule=schedule;
+  if(groupPlay) s.closeCalls=0;
+}
+function replaceQuestion(s,id){
+  if(groupPlay||s.phase!=='vote'||id!==star(s)||s.votes?.[id]!=null) return false;
+  const slot=s.schedule[s.turn];
+  if(!slot.reserve) return false;
+  s.schedule[s.turn]={id,...slot.reserve,replaced:true};
+  delete s.votes;
+}
+function tally(s){
+  const answer=s.votes[star(s)];
+  const lists=labels.map((_,i)=>memberIds(s).filter(id=>id!==star(s)&&s.votes[id]===i));
+  return {answer,lists};
+}
+function groupCounts(s){
+  const votes=Object.values(s.votes);
+  const yes=votes.filter(answer=>answer===0).length;
+  return [yes,votes.length-yes];
+}
+function isClose(s){
+  const [yes,no]=groupCounts(s);
+  return Math.abs(yes-no)<=1;
+}
+function vote(s,id,answer){
+  if(s.phase!=='vote'||s.votes?.[id]!=null) return false;
+  if(answer!==0 && answer!==1 && !(answer===2 && !groupPlay && id===star(s))) return false;
+  s.votes ||= {};
+  s.votes[id]=answer;
+  if(isReady(s)){
+    if(groupPlay){
+      if(isClose(s)) s.closeCalls++;
+    }else{
+      const result=tally(s);
+      for(const winner of result.lists[result.answer]||[]) s.people[winner].score++;
+    }
+    s.phase='reveal';
+  }
+}
+function nextCard(s){
+  delete s.stamp;
+  delete s.votes;
+  s.turn++;
+  s.phase=s.turn===total(s)?'end':'vote';
+}
+function toast(message){
+  const target=sheet.open ? $('#feedback') : $('#notice');
+  target.textContent=message;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>target.textContent='',3400);
+}
+function sound(notes=[523],length=.19){
+  if(muted || !audio || audio.state!=='running') return;
+  notes.forEach((freq,i)=>{
+    const osc=audio.createOscillator(), gain=audio.createGain();
+    const time=audio.currentTime+i*.07;
+    osc.frequency.value=freq;
+    gain.gain.setValueAtTime(.0001,time);
+    gain.gain.exponentialRampToValueAtTime(.075,time+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,time+length);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(time);
+    osc.stop(time+length);
+  });
+}
+function enableAudio(){
+  const Context=window.AudioContext || window.webkitAudioContext;
+  if(!Context || muted) return;
+  audio ||= new Context();
+  if(audio.state==='suspended') audio.resume().catch(()=>{});
+}
+document.addEventListener('pointerdown',enableAudio);
+function animate(type,icon){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const confetti=type==='confetti';
+  for(let i=0;i<(confetti?52:1);i++){
+    const piece=document.createElement('i');
+    piece.className=type;
+    piece.style.left=(confetti?pick(100):10+pick(76))+'%';
+    piece.style.setProperty('--drift',(pick(120)-60)+'px');
+    if(confetti){
+      piece.style.background=['var(--purple)','var(--a)','var(--b)','var(--c)'][i%4];
+      piece.style.animationDelay=pick(650)+'ms';
+    }else piece.textContent=icon;
+    document.body.append(piece);
+    setTimeout(()=>piece.remove(),2900);
+  }
+}
+const version = s => s && [s.session,s.run,s.phase,s.turn,s.schedule?.[s.turn]?.q].join('/');
+function stopDrum(){
+  clearTimeout(drumTimer);
+  $('.drum')?.remove();
+  main.inert=false;
+  $('nav').inert=false;
+}
+function intro(){
+  const question=currentQuestion();
+  main.inert=true;
+  $('nav').inert=true;
+  const cover=document.createElement('div');
+  cover.className='drum';
+  cover.innerHTML=`<div><span class="badge">第${room.turn+1}問 / 全${total(room)}問</span></div>
+    <h2>${question.title}</h2>
+    <div class="role">今夜の回答者は…</div><div class="roulette"></div>`;
+  document.body.append(cover);
+  const names=cover.querySelector('.roulette');
+  const ids=shuffle(memberIds(room)).filter(id=>id!==star(room));
+  let step=0;
+  function spin(){
+    const done=step===5;
+    const winner=star(room)===uid?'あなた':room.people[star(room)].name+' さん';
+    names.textContent=done?winner+'！':room.people[ids[step%ids.length]].name;
+    if(done){
+      names.classList.add('picked');
+      sound([523,659,784],.32);
+      drumTimer=setTimeout(()=>{stopDrum();render()},540);
+    }else{
+      sound([280+step*32],.075);
+      drumTimer=setTimeout(spin,65+step*15);
+      step++;
+    }
+  }
+  drumTimer=setTimeout(spin,740);
+}
+function showPredictions(){
+  main.inert=true;
+  $('nav').inert=true;
+  main.innerHTML=reveal(false);
+  sound([196,220,247,262,294,330,392,440,494,523,587,659],.11);
+  drumTimer=setTimeout(()=>{
+    stopDrum();
+    render();
+    celebrate();
+  },2550);
+}
+function celebrate(){
+  sound([392,523,659,784,1047],.58);
+  if(groupPlay || room.phase==='end') animate('confetti');
+}
+function accept(s){
+  if(!s?.people?.[uid]){
+    reset(s?'退室しました':'部屋が終了しました');
+    return;
+  }
+  const changed=version(room)!==version(s);
+  const newStamp=s.stamp && room && s.stamp.key!==room.stamp?.key;
+  const sameScreen=!changed && s.host===room.host && s.phase!=='lobby' && memberIds(s).length===memberIds(room).length;
+  const animateEntry=changed && room && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const showDraw=!groupPlay && animateEntry && s.phase==='vote' && room.phase!=='vote';
+  const roll=!groupPlay && changed && room?.phase==='vote' && s.phase==='reveal' && s.votes[star(s)]!==2;
+  room=s;
+  if(newStamp && stamps.includes(s.stamp.icon)) animate('float',s.stamp.icon);
+  if(sameScreen && s.phase!=='vote') return;
+  if(changed){
+    stopDrum();
+    sheet.close();
+    document.querySelectorAll('.confetti,.float').forEach(piece=>piece.remove());
+    window.scrollTo(0,0);
+    if(roll) return showPredictions();
+    if(showDraw){
+      intro();
+      if(demo) bots();
+      return;
+    }
+  }
+  if(!changed && $('.drum')) return;
+  render();
+  if(changed){
+    if((s.phase==='reveal' && (groupPlay?isClose(s):s.votes[star(s)]!==2))||s.phase==='end'){
+      celebrate();
+    }else sound([523,659]);
+  }
+  if(demo && changed && s.phase==='vote') bots();
+}
+function bots(){
+  clearTimeout(botTimer);
+  const current=version(room);
+  botTimer=setTimeout(()=>{
+    if(!demo || current!==version(room)) return;
+    const updated=structuredClone(room);
+    for(const id of memberIds(updated)) if(id!==uid) vote(updated,id,pick(2));
+    accept(updated);
+  },1050);
+}
+function reset(message){
+  stopDrum();
+  clearTimeout(botTimer);
+  clearTimeout(connectionTimer);
+  ref?.off();
+  ref=null;
+  code='';
+  room=null;
+  demo=false;
+  sheet.close();
+  $('#status').textContent='';
+  if(location.protocol!=='file:') history.replaceState(null,'',location.pathname+homeQuery);
+  home('');
+  window.scrollTo(0,0);
+  if(message) toast(message);
+}
+function status(){
+  clearTimeout(connectionTimer);
+  $('#status').textContent='';
+  if(ref && !online) connectionTimer=setTimeout(()=>{
+    if(ref && !online) $('#status').textContent='通信が切れました。再接続しています…';
+  },1400);
+}
+async function connect(){
+  if(!window.firebase?.database) throw Error('Firebaseを読み込めません。通信を確認して再読み込みしてください。');
+  if(!db){
+    firebase.initializeApp(firebaseConfig);
+    db=firebase.database();
+    db.ref('.info/connected').on('value',snap=>{
+      online=snap.val()===true;
+      status();
+    });
+  }
+  if(online) return;
+  await new Promise((resolve,reject)=>{
+    const timer=setInterval(()=>{
+      if(online){
+        clearInterval(timer);
+        clearTimeout(timeout);
+        resolve();
+      }
+    },100);
+    const timeout=setTimeout(()=>{
+      clearInterval(timer);
+      reject(Error('Firebaseに接続できません。通信を確認してもう一度お試しください。'));
+    },9000);
+  });
+}
+function watch(id){
+  code=id;
+  ref=roomRef(id);
+  if(location.protocol!=='file:') history.replaceState(null,'',invite());
+  ref.on('value',snap=>accept(snap.val()),()=>reset('部屋に接続できません。もう一度お試しください。'));
+  status();
+}
+async function enter(id,name){
+  await connect();
+  const target=roomRef(id);
+  // 入室処理が終わるまで初回読み込みのスナップショットをSDKのキャッシュに保持する。
+  const keepAlive=target.on('value',()=>{});
+  try{
+    await joinExisting(target,id,name);
+  }finally{
+    target.off('value',keepAlive);
+  }
+}
+async function joinExisting(target,id,name){
+  const previous=(await target.once('value')).val();
+  if(previous?.game!==gameType) throw Error('部屋が見つかりません。コードを確認してください。');
+  if(previous.people[uid]) return watch(id);
+  if(!name) return;
+  let reason;
+  const joined=await target.transaction(s=>{
+    if(!s || s.session!==previous.session) return;
+    if(s.people[uid]) return s;
+    if(s.phase!=='lobby'){
+      reason='ゲーム中です。ホストが待合室に戻ると参加できます。';
+      return;
+    }
+    const people=Object.values(s.people);
+    if(people.length>=12){reason='この部屋は満員です。';return}
+    if(people.some(p=>p.name===name)){reason='同じ名前の人がいます。別の名前を入れてください。';return}
+    s.people[uid]={name,score:0,seat:Math.max(...people.map(p=>p.seat))+1};
+    return s;
+  },undefined,false);
+  if(!joined.committed) throw Error(reason||'入室できませんでした。もう一度お試しください。');
+  watch(id);
+}
+async function create(name){
+  await connect();
+  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const initial=newRoom(name);
+  for(let i=0;i<5;i++){
+    const id=Array.from({length:6},()=>alphabet[pick(alphabet.length)]).join('');
+    const result=await roomRef(id).transaction(s=>s?undefined:initial,undefined,false);
+    if(result.committed) return watch(id);
+  }
+  throw Error('部屋を作れませんでした。もう一度お試しください。');
+}
+// 送信した時点のゲーム・お題・段階が一致するときだけ反映する。
+async function update(change,hostOnly=true){
+  const expected=version(room);
+  function apply(s){
+    if(!s?.people[uid] || version(s)!==expected || (hostOnly && s.host!==uid)) return;
+    if(change(s)===false) return;
+    return s;
+  }
+  if(demo){
+    const next=apply(structuredClone(room));
+    if(next) accept(next);
+    return;
+  }
+  if(!online) throw Error('再接続後にもう一度押してください。');
+  const result=await ref.transaction(apply,undefined,false);
+  if(!result.committed) toast('状況が変わりました。画面をご確認ください。');
+}
+
+const paths={
+  sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
+  mute:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 1.7m0 3v.2"/>',
+  plus:'<path d="M12 4v16M4 12h16"/>',
+  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor"/>',
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>'
+};
+function icon(key,size=20){
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`;
+}
+function button(action,text,cls='',disabled=false){
+  return `<button data-do="${action}" class="${cls}" ${disabled?'disabled':''}>${text}</button>`;
+}
+function nav(){
+  $('nav').innerHTML=`${button('help',icon('help')+'遊び方')}
+    <div class="spacer"></div>
+    ${room?button('menu',icon('menu',17)+(demo?'おためし':code)):''}
+    <button class="sound" aria-label="${muted?'音をオン':'音をオフ'}" data-do="sound">${icon(muted?'mute':'sound')}</button>`;
+}
+function home(id){
+  nav();
+  main.className='home';
+  main.innerHTML=$(groupPlay?'#hero':'#after-dark').innerHTML+`
+    <div><div class="panel">
+      <label for="name">ニックネーム</label>
+      <input id="name" maxlength="10" autocomplete="nickname" value="${esc(localStorage.getItem('kd-name')||'')}" placeholder="なまえを入力（10文字まで）">
+      ${id?`<div style="margin-top:16px" class="col"><div class="row between"><b>ルームコード</b><b class="roomcode">${id}</b></div>
+      ${button('join','この部屋に入る'+icon('arrow'),'wide primary')}
+      ${button('back','ほかの部屋を選ぶ','flat')}</div>`:`
+      <div style="margin-top:15px">${button('create',icon('plus',22)+'部屋をつくる','wide primary')}</div>
+      <div class="sep">または、コードで参加</div>
+      <div class="row"><input id="code" maxlength="6" placeholder="6桁のコード" aria-label="6桁のルームコード" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      ${button('join','入る'+icon('arrow',17),'gold join')}</div>`}
+      <div class="sub" role="status" id="loading"></div>
+    </div>
+    ${id?'':button('demo',icon('play',19)+'ひとりでおためし','flat demo')}
+    ${groupPlay && !id?`<div class="home-links"><a href="index.html">キミの本音は？</a>
+      <a href="../home-party/index.html">ごきげんなかよしげーむ</a></div>`:''}</div>`;
+  if(groupPlay){
+    document.body.classList.add('group');
+    $('.tag').textContent='全員で答えるYES／NOゲーム';
+    $('.logo').innerHTML='割れる<span>かな？</span>';
+  }
+}
+function popup(title,content){
+  sheet.innerHTML=`<div class="col"><div class="row between"><h2>${title}</h2>${button('close','閉じる','mini')}</div>${content}<small id="feedback" role="status"></small></div>`;
+  if(!sheet.open) sheet.showModal();
+}
+function rules(){
+  const instructions=groupPlay?`
+    <div><h3>全員でYES／NO</h3><p>ランダムに出る質問に、自分の答えをタップ。そろったら人数を公開します。</p></div>
+    <div><h3>票が近いと全員で1点</h3><p>YESとNOが同数か1票差なら、全員で1点。7人なら4対3、8人なら4対4で成功。</p></div>
+    <p class="talk">結果を見ながら、気が向いたら理由を話してみよう。ホストが次の質問へ進めます。</p>`:`
+    <div><h3>① 質問のレベルを決める</h3><p>ライト・ふつう・際どい・ミックスから選択。1周で全員に1回ずつ、ランダムな順番で質問が回ります。</p></div>
+    <p>待合室で「際どいNG」や「ライトのみ」を選ぶと、自分への質問はその範囲内になります。設定はこの部屋で有効です。</p>
+    <div><h3>② 自分のスマホでこっそり選ぶ</h3><p>回答者は本音を、ほかの人はその人の答えを予想してYESかNOをタップ。回答者は送信前に1回だけ質問を引き直せます。パスも自由です。</p></div>
+    <div><h3>③ 予想を見てから、本音を公開</h3><p>全員がそろうと、みんなの予想に続いて本人の答えが出ます。正解は1点、パスは得点なし。最後に一番得点が高い人が優勝です。</p></div>
+    <p class="talk">話が弾んだら、そのままごゆっくり。次の質問にはホストが進めます。</p>`;
+  popup('遊び方',`<p>2〜12人で遊べます。ホストのQRか6桁のコードで参加してください。</p>
+    ${instructions}${groupPlay?'':'<a class="manage-link" href="?manage=1" target="_blank" rel="noopener">質問管理を開く</a>'}${button('close','わかった！','wide primary')}`);
+}
+function menu(){
+  const others=memberIds(room).filter(id=>id!==uid);
+  const canLeave=room.phase==='lobby'||room.phase==='end';
+  popup(demo?'おためしプレイ':'部屋 '+code,`
+    <p>${demo?'仲間の2人は自動で回答します。':'ホストは '+nameOf(room.host)+' さんです。'}</p>
+    ${host() && !demo && others.length ? `<h3>ホストを交代する</h3>
+       ${others.map(id=>button('pass:'+id,nameOf(id)+' さんに任せる')).join('')}`:''}
+    ${host() && room.phase!=='lobby'?button('cancel','ゲームをやめて待合室へ','gold'):''}
+    ${!host() && !canLeave?'<p>途中で抜けるときは、ホストに待合室へ戻ってもらってください。</p>':''}
+    ${demo?button('back','おためしを終了'):host()?button('endRoom','部屋を解散する','flat'):canLeave?button('leave','部屋を出る','flat'):''}`);
+}
+function people(){
+  return `<div class="people">${memberIds(room).map(id=>{
+    const voted=room.phase==='vote' && room.votes?.[id]!=null;
+    return `<span class="person ${voted?'done':id===uid?'me':''}">${voted?'✓ ':id===room.host?'♛ ':''}${nameOf(id)}${id===uid?'（自分）':''}</span>`;
+  }).join('')}</div>`;
+}
+function tabs(items,selected,action){
+  return `<div class="tabs">${items.map(([value,label])=>`<button aria-pressed="${value===selected}" data-do="${action}:${value}">${label}</button>`).join('')}</div>`;
+}
+function levelButtons(){
+  return `<h3>質問レベル</h3>
+    <div class="levels">${levels.map(({name,detail,groups},i)=>`
+      <button class="lvl${i}" ${host()?`data-do="level:${i}"`:'disabled'} aria-pressed="${String(groups)===String(room.groups)}">
+        <b>${name}</b><small>${detail}</small>
+      </button>`).join('')}</div>`;
+}
+function personalLimit(){
+  const cap=room.people[uid].limit??2;
+  return `<div class="col limits">
+    <h3>自分のNG設定</h3>
+    ${tabs([[2,'NGなし'],[1,'際どいNG'],[0,'ライトのみ']],cap,'limit')}
+    <p class="sub">自分が答える質問だけに適用。ほかの人の質問は全員に表示されます。</p>
+    ${cap<2?`<p class="saved">✓ ${cap===0?'ライトのみ':'ライト・ふつうまで'}で参加</p>`:''}
+  </div>`;
+}
+function lobby(){
+  const count=memberIds(room).length;
+  const selected=Object.keys(presets).find(k=>String(presets[k])===String(room.groups));
+  return `<div class="stack">
+    <section class="panel col">
+    ${demo?'<h2>おためしプレイ</h2><p class="sub">自動で答える2人と遊べます</p>':host()?`
+      <h2>みんなを招待しよう</h2>
+      ${location.protocol==='file:'?'<p class="sub">このファイルを同じように開いてコードで参加。Web公開時にはQRも表示されます。</p>':`<div id="qr"></div>`}
+      <div class="row" style="justify-content:center"><strong class="roomcode">${code}</strong>${button('copy','コードをコピー','mini')}</div>
+      ${location.protocol==='file:'?'':button('share','招待リンクを送る','flat')}`:`<h2>待合室　${code}</h2>`}
+    <h3>参加メンバー　${count} / 12人</h3>${people()}
+    ${host() && !demo && count>1?button('manage','メンバーを整理','flat'):''}
+    </section>
+    <section class="panel col">
+    ${host()?`${groupPlay?`<h3>どんなメンバー？</h3>
+    ${tabs(Object.keys(presets).map(p=>[p,p]),selected,'preset')}
+    <p class="sub">遊びたいカテゴリーを自由に選べます</p>
+    <div class="categories">${decks.map(([label],i)=>{
+      const on=room.groups.includes(i);
+      return `<button aria-pressed="${on}" data-do="group:${i}"><span class="check">${on?'✓':''}</span>${label}</button>`;
+    }).join('')}</div>
+    <h3>質問の数</h3>
+    ${tabs([6,8,10].map(n=>[n,n+'問']),room.rounds,'rounds')}`:`${levelButtons()}${personalLimit()}<h3>全員に何周まわす？</h3>
+    ${tabs([[1,'1周'],[2,'2周']],room.laps,'laps')}
+    <p class="sub">全${total(room)}問 ・ 1問ずつ交代</p>`}
+    ${questionIds(room).length<total(room)?'<p class="sub">カテゴリーを増やすか、1周を選んでください。</p>':''}
+    ${button('start',count<2?'あと1人でスタート':'ゲームスタート！'+icon('arrow'),'wide primary',count<2||questionIds(room).length<total(room))}`:`
+    <h3>${groupPlay?'全員で答える '+room.rounds+'問':'一人'+room.laps+'回ずつ回答者'}</h3>
+    ${groupPlay?`<p>${room.groups.map(i=>decks[i][0]).join('・')}</p>`:levelButtons()+personalLimit()}<p class="talk">ホストがゲームを始めるのを待っています</p>`}
+    </section></div>`;
+}
+function drawQR(){
+  const el=$('#qr');
+  if(!el) return;
+  try{
+    new QRCode(el,{text:invite(),width:256,height:256,correctLevel:QRCode.CorrectLevel.M});
+  }catch{el.hidden=true}
+}
+function progress(action,label){
+  return host()?button(action,label,'wide primary'):'<p class="sub">ホストの進行を待っています</p>';
+}
+function questionCard(compact=false){
+  const q=currentQuestion();
+  const who=star(room)===uid?'あなた':nameOf(star(room))+'さん';
+  return `<div class="qcard lvl${q.group} ${compact?'compact':''}">
+    <div class="row between"><span class="who">${who}への質問</span>
+      <span class="badge">${q.category}</span></div>
+    <h2>${q.title}</h2></div>`;
+}
+function voting(){
+  const me=!groupPlay && star(room)===uid;
+  const slot=room.schedule[room.turn];
+  const q=currentQuestion();
+  const saved=room.votes?.[uid];
+  const remaining=memberIds(room).length-Object.keys(room.votes||{}).length;
+  const prompt=groupPlay||me?'自分の答えをタップして送信':'本人が選びそうな答えをタップして送信';
+  const choices=`<div class="yn">${labels.map((label,i)=>`
+    <button style="--color:var(--${'ac'[i]})" data-do="answer:${i}" aria-pressed="${saved===i}" ${saved!=null?'disabled':''}>${label}${groupPlay?'':`<small>${i===0?'はい':'いいえ'}</small>`}</button>`).join('')}</div>`;
+  const status=`${people()}<p class="sub">あと${remaining}人 ・ 全員そろうと自動で発表</p>`;
+  if(groupPlay) return `<section class="panel question col">
+    <div><span class="role">全員で答えよう！</span></div>
+    <div><span class="badge">${q.category}</span></div>
+    <h2 style="margin:0">${q.title}</h2>
+    <p class="sub">${saved!=null?'✓ '+labels[saved]+' で送信しました':prompt}</p>
+    ${choices}${saved!=null?button('revise','選び直す','flat'):''}${status}</section>`;
+  return `<section class="stack">
+    ${questionCard()}
+    ${saved!=null?`<div class="panel col"><h3>✓ ${me?'回答':'予想'}を送りました</h3>
+      <p class="sub">みんなの予想がそろうまで、答えは秘密。</p>
+      ${button('revise','選び直す','mini')}</div>`:`
+      <p class="status-line">${me?'あなたの本音は？':nameOf(star(room))+'さんの答えを予想'}</p>
+      ${choices}
+      ${me?`<div class="row between">${!slot.reserve?`<small>${slot.replaced?'引き直し済み':'予備の質問なし'}</small>`:button('redraw','↻ 質問を引き直す','mini again')}
+        ${button('answer:2','パスする','flat')}</div>`:''}`}
+    ${status}</section>`;
+}
+function reactions(){
+  return `<div class="reactions">${stamps.map((s,i)=>button('stamp:'+i,s)).join('')}</div>`;
+}
+function groupReveal(){
+  const q=questions[room.schedule[room.turn].q];
+  const counts=groupCounts(room);
+  const headline=counts[0]===counts[1]?'ぴったり半々！':isClose(room)?'1票差で成功！':'今回は偏った！';
+  const next=room.turn+1===total(room)?'最終結果を見る':'次の質問へ';
+  return `<section class="panel question col group-result">
+    <div><span class="badge">${q.category}</span></div>
+    <h2 style="margin:0">${q.title}</h2>
+    <div class="answer-badge winner" style="--color:var(--${isClose(room)?'b':'c'})">${headline}</div>
+    ${labels.map((label,i)=>`<div class="choice" style="--color:var(--${'ac'[i]})">
+      <span class="bar" style="width:${counts[i]*100/memberIds(room).length}%"></span>
+      <strong>${label}</strong><span class="count">${counts[i]}人</span></div>`).join('')}
+    <p>${isClose(room)?'チームに +1点！ ':''}合計 ${room.closeCalls}点</p>
+    <div class="talk"><b>もうちょっと聞かせて！</b><p>${q.talk}</p></div>
+    ${reactions()}${progress('next',next+icon('arrow'))}
+  </section>`;
+}
+function predictions(lists,answer){
+  const voters=memberIds(room).length-1;
+  return `<div class="col">${labels.map((label,i)=>`
+    <div class="choice" style="--color:var(--${'ac'[i]})">
+      <span class="bar" style="width:${lists[i].length*100/voters}%"></span>
+      <strong>${label}</strong>
+      <div class="answer">${lists[i].map(nameOf).join('・')}</div>
+      <span class="count">${answer===i?'✓ ':''}${lists[i].length}人</span>
+    </div>`).join('')}</div>`;
+}
+function reveal(open=true){
+  const q=currentQuestion();
+  const {answer,lists}=tally(room);
+  const next=room.turn+1===total(room)?'最終結果を見る':'次の質問へ';
+  const who=star(room)===uid?'あなた':nameOf(star(room))+'さん';
+  const proceed=progress('next',next+icon('arrow'));
+  if(answer===2) return `<section class="panel stack"><h2>この質問はパス</h2><p>今回は得点なしです。</p>${proceed}</section>`;
+  if(!open) return `<section class="stack">
+    ${questionCard(true)}<h2>みんなの予想</h2>${predictions(lists)}
+    <p class="next-hint">${who}の答えは…</p></section>`;
+  const hits=lists[answer].length;
+  const result=hits===0?'全員ハズレ！':hits===memberIds(room).length-1?'全員正解！':hits+'人が正解！';
+  return `<section class="col">
+    ${questionCard(true)}
+    <div class="answer-badge winner" style="--color:var(--${'ac'[answer]})">
+      ${who}の本音は<strong>${labels[answer]}</strong>
+    </div>
+    <h3>${result} ${lists[answer].includes(uid)?'あなたに +1点':''}</h3>
+    ${predictions(lists,answer)}
+    <div class="talk"><b>もう少し聞かせて</b><p>${q.talk}</p></div>
+    ${reactions()}${proceed}
+  </section>`;
+}
+function play(){
+  const round=room.turn+1;
+  return `<div class="stack">
+    <div class="qhead">第${round}問 / 全${total(room)}問<div class="track"><i style="width:${round*100/total(room)}%"></i></div>${groupPlay?`<span>${room.closeCalls}点</span>`:button('scores','得点表','mini')}</div>
+    ${room.phase==='vote'?voting():groupPlay?groupReveal():reveal()}
+  </div>`;
+}
+function ranking(){
+  const byScore=memberIds(room).sort((a,b)=>room.people[b].score-room.people[a].score);
+  let rank=1;
+  return `<div class="col">${byScore.map((id,i)=>{
+    const score=room.people[id].score;
+    if(i && score!==room.people[byScore[i-1]].score) rank=i+1;
+    return `<div class="rank row ${rank===1?'first':''}"><em>${rank}位</em>${nameOf(id)}${uid===id?'（自分）':''}<strong>${score}点</strong></div>`;
+  }).join('')}</div>`;
+}
+function render(){
+  nav();
+  main.className='';
+  if(room.phase==='lobby'){
+    main.innerHTML=lobby();
+    drawQR();
+  }else if(room.phase==='end'){
+    main.innerHTML=`<div class="panel stack"><h2>${groupPlay?'みんなの結果':'🏆 最終ランキング'}</h2>
+      ${groupPlay?`<p class="answer-badge" style="--color:var(--b)">${room.closeCalls} / ${total(room)}点</p><p>票が同数か1票差になった回数</p>`:ranking()}${reactions()}${progress('again','もう一度遊ぶ')}
+      ${host()?button('lobby','待合室で設定を変える'):button('leave','部屋を出る')}</div>`;
+    if(host() && memberIds(room).length<2) $('[data-do="again"]').remove();
+  }else main.innerHTML=play();
+}
+
+async function share(link){
+  const text=link?invite():code;
+  if(link && navigator.share){
+    try{await navigator.share({title:gameTitle,text:'みんなで質問して本音を当てよう！ 部屋 '+code,url:text});return}
+    catch(error){if(error.name==='AbortError') return}
+  }
+  try{await navigator.clipboard.writeText(text);toast('コピーしました！')}
+  catch{prompt('コピーしてください',text)}
+}
+async function act(action,arg,value){
+  const num=Number(arg);
+  switch(action){
+    case 'sound':
+      muted=!muted;
+      localStorage.setItem('kd-muted',muted?'yes':'no');
+      enableAudio();
+      nav();
+      sound([523,784]);
+      return;
+    case 'help':return rules();
+    case 'close':return sheet.close();
+    case 'back':return reset();
+    case 'menu':return menu();
+    case 'copy':return share(false);
+    case 'share':return share(true);
+    case 'scores':return popup('いまの得点',ranking());
+    case 'create':
+    case 'join':{
+      const name=$('#name').value.trim();
+      if(!name){$('#name').focus();return toast('ニックネームを入れてください')}
+      const id=($('#code')?.value??initialCode).normalize('NFKC').trim().toUpperCase();
+      if(action==='join'&&!valid(id)){$('#code')?.focus();return toast('6桁の英数字を確認してください')}
+      localStorage.setItem('kd-name',name);
+      $('#loading').textContent='接続しています…';
+      return action==='join'?enter(id,name):create(name);
+    }
+    case 'demo':{
+      demo=true;
+      const s=newRoom($('#name').value.trim()||'あなた');
+      s.people.bot1={name:'ハル',score:0,seat:1};
+      s.people.bot2={name:'リン',score:0,seat:2};
+      accept(s);
+      return;
+    }
+    case 'manage':
+      return popup('待合室から外す',memberIds(room).filter(id=>id!==uid).map(id=>button('remove:'+id,nameOf(id)+' さんを外す')).join(''));
+    case 'remove':
+      if(room.phase==='lobby' && room.people[arg] && arg!==uid && confirm('この人を待合室から外しますか？')){
+        sheet.close();
+        return update(s=>{delete s.people[arg]});
+      }
+      return;
+    case 'pass':
+      if(room.people[arg] && confirm('ホストを交代しますか？')){
+        sheet.close();
+        return update(s=>{if(!s.people[arg]) return false; s.host=arg});
+      }
+      return;
+    case 'leave':
+      if(!host() && ['end','lobby'].includes(room.phase)) return update(s=>{
+        if(s.host===uid) return false;
+        delete s.people[uid];
+      },false);
+      return;
+    case 'endRoom':
+      if(!confirm('全員のゲームを終了して、部屋を削除しますか？')) return;
+      if(!online) return toast('再接続を待ってください');
+      const session=room.session;
+      return ref.transaction(s=>s?.session===session && s.host===uid?null:undefined,undefined,false);
+    case 'cancel':
+      if(!confirm('今回の得点をリセットして待合室に戻りますか？')) return;
+      return update(toLobby);
+    case 'lobby':return update(toLobby);
+    case 'limit':
+      return update(s=>{
+        if(groupPlay||s.phase!=='lobby'||![0,1,2].includes(num)) return false;
+        s.people[uid].limit=num;
+      },false);
+    case 'level':return update(s=>{
+      if(groupPlay||s.phase!=='lobby'||!levels[num]) return false;
+      s.groups=levels[num].groups;
+    });
+    case 'preset':return update(s=>{s.groups=presets[arg]});
+    case 'laps':return update(s=>{s.laps=num});
+    case 'rounds':return update(s=>{s.rounds=num});
+    case 'group':
+      if(room.groups.length===1 && room.groups.includes(num)) return toast('1つ以上選んでください');
+      return update(s=>{
+        s.groups=s.groups.includes(num)?s.groups.filter(i=>i!==num):[...s.groups,num].sort();
+        if(!s.groups.length) return false;
+      });
+    case 'start':
+    case 'again':
+      return update(s=>{
+        if(memberIds(s).length<2) return false;
+        return startGame(s);
+      });
+    case 'redraw':
+      if(confirm('質問を引き直しますか？ この質問への予想もリセットされます。')){
+        return update(s=>replaceQuestion(s,uid),false);
+      }
+      return;
+    case 'answer':
+      if(num===2 && !confirm('この質問をパスしますか？ この問題は得点なしになります。')) return;
+      sound([num===0?659:494]);
+      return update(s=>vote(s,uid,num),false);
+    case 'revise':
+      return update(s=>{
+        if(s.phase!=='vote'||s.votes?.[uid]==null) return false;
+        delete s.votes[uid];
+      },false);
+    case 'next':
+      return update(s=>{
+        if(s.phase!=='reveal') return false;
+        nextCard(s);
+      });
+    case 'stamp':
+      if(Date.now()-lastStamp<350) return;
+      lastStamp=Date.now();
+      sound([659,880]);
+      const stamp={icon:stamps[num],key:token()};
+      return update(s=>{s.stamp=stamp},false);
+  }
+}
+async function run(task){
+  if(busy) return;
+  busy=true;
+  try{await task()}
+  catch(error){
+    console.error(error);
+    toast(/[ぁ-んァ-ヶ一-龠]/.test(error.message)?error.message:'通信に失敗しました。接続を確認してもう一度お試しください。');
+  }finally{
+    if($('#loading')) $('#loading').textContent='';
+    busy=false;
+  }
+}
+document.addEventListener('click',event=>{
+  const target=event.target.closest('button[data-do]');
+  if(!target || target.disabled) return;
+  const [action,arg,value]=target.dataset.do.split(':');
+  run(()=>act(action,arg,value));
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && !event.isComposing && event.target.matches('#name,#code')){
+    const join=event.target.id==='code'||!$('#code')||$('#code').value;
+    run(()=>act(join?'join':'create'));
+  }
+});
+function libraryPage(){
+  document.title='質問管理｜キミの本音は？';
+  $('nav').innerHTML='<a class="manage-link" href="./index.html">← ゲームへ</a>';
+  main.className='library stack';
+  main.innerHTML=`<div class="row between"><h1>質問管理</h1>
+    <button class="primary" id="add">＋ 質問を追加</button></div>
+    <div class="panel col">
+      <p class="sub">このブラウザに保存され、あなたがホストとして次に始めるゲームに反映されます。別の端末へはファイルで移せます。</p>
+      <div class="row"><button id="export">書き出し</button><button id="import">読み込み</button>
+      <input type="file" id="upload" accept=".json,application/json" hidden></div>
+    </div>
+    <div class="col filters">
+      <input id="search" type="search" placeholder="質問や会話のきっかけを検索" aria-label="質問検索">
+      <div class="row"><select id="level-filter" aria-label="質問レベル"><option value="">すべてのレベル</option></select>
+        <select id="status-filter" aria-label="出題設定"><option value="">すべての状態</option><option value="on">出題中</option><option value="off">休止中</option></select>
+      </div><small id="stats" role="status"></small>
+    </div><div class="col" id="entries"></div>`;
+  const options=levels.slice(0,3).map((l,i)=>`<option value="${i}">${l.name}</option>`).join('');
+  $('#level-filter').insertAdjacentHTML('beforeend',options);
+  let list=readLibrary();
+  let revision=localStorage.getItem(libraryKey);
+  function paint(){
+    const phrase=$('#search').value.trim().normalize('NFKC').toLowerCase();
+    const level=$('#level-filter').value;
+    const state=$('#status-filter').value;
+    const items=[];
+    list.forEach((q,i)=>{
+      if(level!=='' && q.group!==Number(level)) return;
+      if(state && (state==='on')!==q.enabled) return;
+      if(!(q.title+q.talk).normalize('NFKC').toLowerCase().includes(phrase)) return;
+      items.push(`<article class="entry lvl${q.group}">
+        <div><small class="level-name">${levels[q.group].name}</small>
+        <h3>${esc(q.title)}</h3><p class="sub">${esc(q.talk)}</p></div>
+        <div class="row"><button class="mini" data-edit="${i}">編集</button>
+        <button class="mini toggle" data-toggle="${i}" aria-pressed="${q.enabled}" aria-label="出題の切り替え">${q.enabled?'出題中':'休止中'}</button></div>
+      </article>`);
+    });
+    $('#stats').textContent=`${items.length}件を表示 ／ 全${list.length}問中 ${list.filter(q=>q.enabled).length}問が出題中`;
+    $('#entries').innerHTML=items.join('')||'<p>条件に合う質問がありません。</p>';
+  }
+  function save(next){
+    if(localStorage.getItem(libraryKey)!==revision) throw Error('別の画面で更新されています。再読み込みしてください。');
+    const checked=parseLibrary(JSON.stringify(next));
+    const data=JSON.stringify(checked);
+    localStorage.setItem(libraryKey,data);
+    revision=data;
+    list=checked;
+    paint();
+  }
+  function edit(i){
+    const q=list[i]||{group:1,title:'',talk:'',enabled:true};
+    popup(list[i]?'質問を編集':'質問を追加',`<form class="col" id="editor">
+      <label>質問レベル<select name="group">${options}</select></label>
+      <label>質問文<textarea name="title" required maxlength="120" rows="3">${esc(q.title)}</textarea></label>
+      <label>答え合わせ後の一言<textarea name="talk" required maxlength="120" rows="2">${esc(q.talk)}</textarea></label>
+      <label class="row"><input type="checkbox" name="enabled" ${q.enabled?'checked':''}>ゲームに出題する</label>
+      <button class="primary wide" type="submit">保存する</button></form>`);
+    const form=$('#editor');
+    form.elements.group.value=q.group;
+    form.onsubmit=event=>{
+      event.preventDefault();
+      run(()=>{
+        const fields=new FormData(form);
+        const next=list.slice();
+        const item={title:fields.get('title'),talk:fields.get('talk'),group:Number(fields.get('group')),enabled:fields.has('enabled')};
+        if(i==null) next.unshift(item);
+        else next[i]=item;
+        save(next);
+        sheet.close();
+        toast('保存しました');
+      });
+    };
+  }
+  $('#search').oninput=paint;
+  $('#level-filter').onchange=$('#status-filter').onchange=paint;
+  $('#add').onclick=()=>edit(null);
+  $('#entries').onclick=event=>{
+    const {edit:index,toggle}=event.target.dataset;
+    if(index!=null) edit(Number(index));
+    if(toggle!=null) run(()=>{
+      const next=list.slice();
+      next[toggle]={...list[toggle],enabled:!list[toggle].enabled};
+      save(next);
+    });
+  };
+  $('#export').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,2)],{type:'application/json'}));
+    link.download='kimi-questions.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  };
+  $('#import').onclick=()=>$('#upload').click();
+  $('#upload').onchange=event=>run(async()=>{
+    const file=event.target.files[0];
+    event.target.value='';
+    if(!file) return;
+    let next;
+    try{next=parseLibrary(await file.text())}
+    catch{throw Error('質問ファイルを読み込めません。書き出したJSONを確認してください。')}
+    if(confirm(`現在の${list.length}問を、読み込んだ${next.length}問に置き換えますか？`)){
+      save(next);
+      toast('読み込みました');
+    }
+  });
+  paint();
+}
+const managing=!groupPlay && params.has('manage');
+if(managing) libraryPage();
+else home(valid(initialCode)?initialCode:'');
+window.addEventListener('DOMContentLoaded',()=>{
+  if(!managing && valid(initialCode) && !room){
+    $('#loading').textContent='部屋を確認しています…';
+    run(()=>enter(initialCode));
+  }
+});
+</script>
+</body>
+</html>
