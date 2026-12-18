@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Previous releases
+    match /rocket_scores/{scoreId} {
+      allow read: if true;
+
+      allow create: if request.auth != null && isValidScore(request.resource.data);
+      allow update: if request.auth != null
+                    && isValidScore(request.resource.data)
+                    && request.resource.data.nameKey == resource.data.nameKey
+                    && request.resource.data.score >= resource.data.score;
+      allow delete: if false;
+
+      function isValidScore(d) {
+        return d.keys().hasOnly([
+            'name', 'nameKey', 'score', 'maxCombo', 'launch', 'aerial',
+            'createdAt', 'updatedAt', 'version'
+          ])
+          && d.keys().hasAll([
+            'name', 'nameKey', 'score', 'maxCombo', 'launch', 'aerial',
+            'updatedAt', 'version'
+          ])
+          && d.name is string
+          && d.name.size() > 0
+          && d.name.size() <= 14
+          && d.nameKey is string
+          && d.nameKey.size() > 0
+          && d.nameKey.size() <= 260
+          && d.score is number
+          && d.score >= 0
+          && d.score <= 999999999
+          && d.maxCombo is number
+          && d.maxCombo >= 0
+          && d.maxCombo <= 9999
+          && d.launch is number
+          && d.launch >= 0
+          && d.launch <= 999999
+          && d.aerial is number
+          && d.aerial >= 0
+          && d.aerial <= 999999
+          && d.updatedAt is timestamp
+          && (!d.keys().hasAny(['createdAt']) || d.createdAt is timestamp)
+          && d.version is string
+          && d.version.size() <= 60;
+      }
+    }
+
+    // v11 and later
+    match /rocket_scores_v11/{mode}/players/{uid} {
+      function board() {
+        return mode in ['endless','sprint'];
+      }
+      function owner() {
+        return board() && request.auth != null && request.auth.uid == uid;
+      }
+      function valid(r) {
+        return r.keys().hasOnly(['name','score','biggest','combo','launch','updatedAt'])
+          && r.keys().hasAll(['name','score','biggest','combo','launch','updatedAt'])
+          && r.name is string && r.name.size() >= 1 && r.name.size() <= 14
+          && r.name.matches('.*[^\\s　].*')
+          && !r.name.matches('.*[\\p{Cc}\\p{Cf}].*')
+          && r.score is int && r.score > 0 && r.score <= 999999999
+          && r.biggest is int && r.biggest >= 0 && r.biggest <= 160
+          && r.combo is int && r.combo >= 0 && r.combo <= 99999
+          && r.launch is int && r.launch >= r.biggest && r.launch <= 999999
+          && r.updatedAt == request.time;
+      }
+      function keepsBest(r, old) {
+        return r.score >= old.score && r.combo >= old.combo
+          && r.biggest >= old.biggest && r.launch >= old.launch;
+      }
+      allow list: if board() && request.query.limit != null && request.query.limit <= 10;
+      allow get: if owner();
+      allow create: if owner() && valid(request.resource.data);
+      allow update: if owner() && valid(request.resource.data)
+                    && keepsBest(request.resource.data, resource.data);
+    }
+
+    // v12 and later
+    match /rocket_scores_v12/{mode}/players/{uid} {
+      function board() {
+        return mode == 'voyage';
+      }
+      function owner() {
+        return board() && request.auth != null && request.auth.uid == uid;
+      }
+      function valid(r) {
+        return r.keys().hasOnly(['name','score','biggest','combo','height','updatedAt'])
+          && r.keys().hasAll(['name','score','biggest','combo','height','updatedAt'])
+          && r.name is string && r.name.size() >= 1 && r.name.size() <= 14
+          && r.name.matches('.*[^\\s　].*')
+          && !r.name.matches('.*[\\p{Cc}\\p{Cf}].*')
+          && r.score is int && r.score > 0 && r.score <= 999999999
+          && r.biggest is int && r.biggest >= 0 && r.biggest <= 160
+          && r.combo is int && r.combo >= 0 && r.combo <= 99999
+          && r.height is int && r.height >= 0 && r.height <= 16300
+          && r.updatedAt == request.time;
+      }
+      function keepsBest(r, old) {
+        return r.score >= old.score && r.combo >= old.combo
+          && r.biggest >= old.biggest && r.height >= old.height;
+      }
+      allow list: if board() && request.query.limit != null && request.query.limit <= 10;
+      allow get: if owner();
+      allow create: if owner() && valid(request.resource.data);
+      allow update: if owner() && valid(request.resource.data)
+                    && keepsBest(request.resource.data, resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

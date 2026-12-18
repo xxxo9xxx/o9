@@ -1,0 +1,12 @@
+{
+  "name": "さんさんロケットパズル 深宇宙への旅",
+  "short_name": "深宇宙への旅",
+  "description": "そろえて、浮かせて、空中で大発射。コンボが気持ちいいロケットパズルゲーム。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b19",
+  "theme_color": "#0d1738"
+}

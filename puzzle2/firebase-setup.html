@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>オンラインランキングの設定 ｜ さんさんロケットパズル v12</title>
+<style>
+*{box-sizing:border-box}body{background:#0e223c;color:#fdf8e8;margin:0;font:16px/1.8 'Yu Gothic UI',Meiryo,sans-serif}
+main{max-width:800px;padding:32px 18px 64px;margin:auto}
+img{width:min(355px,90%);display:block;margin:0 auto 32px}
+section{border-radius:20px;background:#193551;margin:20px 0;padding:clamp(16px,4vw,30px)}
+h1,h2{line-height:1.4;margin:0 0 1rem}h1{font-size:clamp(21px,5.8vw,29px)}h2{font-size:20px}
+b,h2{color:#ffd373}p{margin:.7rem 0}a{color:#9df6e9;text-underline-offset:4px}li{margin:9px 0}
+code{color:#b6f9ee;word-wrap:break-word}
+textarea{font:13px/1.45 Consolas,monospace;display:block;width:100%;height:290px;resize:vertical;color:#e1eefc;background:#091e32;padding:12px;border-radius:12px;border:1px solid #506b83;margin:1em 0}
+button,a.go{display:inline-block;font:inherit;font-weight:700;padding:10px 20px;color:#122740;background:#ffd373;text-decoration:none;border:0;border-radius:12px;cursor:pointer}small{color:#b7cbdf}summary{cursor:pointer}#status{margin-left:.7rem}
+</style><main>
+<img alt="さんさんロケットパズル" src="logo.png">
+<small>v12 深宇宙への旅　｜　旧版と共通の設定</small>
+<h1>Firestore ルールを全文貼り替える</h1>
+<p>接続先は <code>sansan-rocket-puzzle</code> です。ゲームには接続情報が入っています。このページを開いたりルールをコピーしたりしても、Firebase は変更されません。</p>
+<section><h2>1　匿名ログインを確認</h2>
+<p><a href="https://console.firebase.google.com/project/sansan-rocket-puzzle/authentication/providers" target="_blank" rel="noopener">Firebase の Authentication を開く</a></p>
+<p>「ログイン方法」で「匿名」を有効にして保存します。すでに有効なら次に進めます。順位の閲覧はログイン不要です。記録の公開時に匿名の利用者 ID を使います。</p>
+</section>
+<section><h2>2　下の全文を貼り付けて公開</h2>
+<p><a href="https://console.firebase.google.com/project/sansan-rocket-puzzle/firestore/rules" target="_blank" rel="noopener">Cloud Firestore のルールを開く</a></p>
+<p>旧版の <code>rocket_scores</code> 、v11 系の <code>rocket_scores_v11</code>、深宇宙への旅の <code>rocket_scores_v12</code> を含むルール全文です。貼り替え前に、現在のルールを控えてください。</p><p><button id="copy">ルール全文をコピー</button><span role="status" id="status"></span></p><textarea aria-label="Firestore のルール全文" readonly spellcheck="false" id="block">rules_version = &#x27;2&#x27;;
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Previous releases
+    match /rocket_scores/{scoreId} {
+      allow read: if true;
+
+      allow create: if request.auth != null &amp;&amp; isValidScore(request.resource.data);
+      allow update: if request.auth != null
+                    &amp;&amp; isValidScore(request.resource.data)
+                    &amp;&amp; request.resource.data.nameKey == resource.data.nameKey
+                    &amp;&amp; request.resource.data.score &gt;= resource.data.score;
+      allow delete: if false;
+
+      function isValidScore(d) {
+        return d.keys().hasOnly([
+            &#x27;name&#x27;, &#x27;nameKey&#x27;, &#x27;score&#x27;, &#x27;maxCombo&#x27;, &#x27;launch&#x27;, &#x27;aerial&#x27;,
+            &#x27;createdAt&#x27;, &#x27;updatedAt&#x27;, &#x27;version&#x27;
+          ])
+          &amp;&amp; d.keys().hasAll([
+            &#x27;name&#x27;, &#x27;nameKey&#x27;, &#x27;score&#x27;, &#x27;maxCombo&#x27;, &#x27;launch&#x27;, &#x27;aerial&#x27;,
+            &#x27;updatedAt&#x27;, &#x27;version&#x27;
+          ])
+          &amp;&amp; d.name is string
+          &amp;&amp; d.name.size() &gt; 0
+          &amp;&amp; d.name.size() &lt;= 14
+          &amp;&amp; d.nameKey is string
+          &amp;&amp; d.nameKey.size() &gt; 0
+          &amp;&amp; d.nameKey.size() &lt;= 260
+          &amp;&amp; d.score is number
+          &amp;&amp; d.score &gt;= 0
+          &amp;&amp; d.score &lt;= 999999999
+          &amp;&amp; d.maxCombo is number
+          &amp;&amp; d.maxCombo &gt;= 0
+          &amp;&amp; d.maxCombo &lt;= 9999
+          &amp;&amp; d.launch is number
+          &amp;&amp; d.launch &gt;= 0
+          &amp;&amp; d.launch &lt;= 999999
+          &amp;&amp; d.aerial is number
+          &amp;&amp; d.aerial &gt;= 0
+          &amp;&amp; d.aerial &lt;= 999999
+          &amp;&amp; d.updatedAt is timestamp
+          &amp;&amp; (!d.keys().hasAny([&#x27;createdAt&#x27;]) || d.createdAt is timestamp)
+          &amp;&amp; d.version is string
+          &amp;&amp; d.version.size() &lt;= 60;
+      }
+    }
+
+    // v11 and later
+    match /rocket_scores_v11/{mode}/players/{uid} {
+      function board() {
+        return mode in [&#x27;endless&#x27;,&#x27;sprint&#x27;];
+      }
+      function owner() {
+        return board() &amp;&amp; request.auth != null &amp;&amp; request.auth.uid == uid;
+      }
+      function valid(r) {
+        return r.keys().hasOnly([&#x27;name&#x27;,&#x27;score&#x27;,&#x27;biggest&#x27;,&#x27;combo&#x27;,&#x27;launch&#x27;,&#x27;updatedAt&#x27;])
+          &amp;&amp; r.keys().hasAll([&#x27;name&#x27;,&#x27;score&#x27;,&#x27;biggest&#x27;,&#x27;combo&#x27;,&#x27;launch&#x27;,&#x27;updatedAt&#x27;])
+          &amp;&amp; r.name is string &amp;&amp; r.name.size() &gt;= 1 &amp;&amp; r.name.size() &lt;= 14
+          &amp;&amp; r.name.matches(&#x27;.*[^\\s　].*&#x27;)
+          &amp;&amp; !r.name.matches(&#x27;.*[\\p{Cc}\\p{Cf}].*&#x27;)
+          &amp;&amp; r.score is int &amp;&amp; r.score &gt; 0 &amp;&amp; r.score &lt;= 999999999
+          &amp;&amp; r.biggest is int &amp;&amp; r.biggest &gt;= 0 &amp;&amp; r.biggest &lt;= 160
+          &amp;&amp; r.combo is int &amp;&amp; r.combo &gt;= 0 &amp;&amp; r.combo &lt;= 99999
+          &amp;&amp; r.launch is int &amp;&amp; r.launch &gt;= r.biggest &amp;&amp; r.launch &lt;= 999999
+          &amp;&amp; r.updatedAt == request.time;
+      }
+      function keepsBest(r, old) {
+        return r.score &gt;= old.score &amp;&amp; r.combo &gt;= old.combo
+          &amp;&amp; r.biggest &gt;= old.biggest &amp;&amp; r.launch &gt;= old.launch;
+      }
+      allow list: if board() &amp;&amp; request.query.limit != null &amp;&amp; request.query.limit &lt;= 10;
+      allow get: if owner();
+      allow create: if owner() &amp;&amp; valid(request.resource.data);
+      allow update: if owner() &amp;&amp; valid(request.resource.data)
+                    &amp;&amp; keepsBest(request.resource.data, resource.data);
+    }
+
+    // v12 and later
+    match /rocket_scores_v12/{mode}/players/{uid} {
+      function board() {
+        return mode == &#x27;voyage&#x27;;
+      }
+      function owner() {
+        return board() &amp;&amp; request.auth != null &amp;&amp; request.auth.uid == uid;
+      }
+      function valid(r) {
+        return r.keys().hasOnly([&#x27;name&#x27;,&#x27;score&#x27;,&#x27;biggest&#x27;,&#x27;combo&#x27;,&#x27;height&#x27;,&#x27;updatedAt&#x27;])
+          &amp;&amp; r.keys().hasAll([&#x27;name&#x27;,&#x27;score&#x27;,&#x27;biggest&#x27;,&#x27;combo&#x27;,&#x27;height&#x27;,&#x27;updatedAt&#x27;])
+          &amp;&amp; r.name is string &amp;&amp; r.name.size() &gt;= 1 &amp;&amp; r.name.size() &lt;= 14
+          &amp;&amp; r.name.matches(&#x27;.*[^\\s　].*&#x27;)
+          &amp;&amp; !r.name.matches(&#x27;.*[\\p{Cc}\\p{Cf}].*&#x27;)
+          &amp;&amp; r.score is int &amp;&amp; r.score &gt; 0 &amp;&amp; r.score &lt;= 999999999
+          &amp;&amp; r.biggest is int &amp;&amp; r.biggest &gt;= 0 &amp;&amp; r.biggest &lt;= 160
+          &amp;&amp; r.combo is int &amp;&amp; r.combo &gt;= 0 &amp;&amp; r.combo &lt;= 99999
+          &amp;&amp; r.height is int &amp;&amp; r.height &gt;= 0 &amp;&amp; r.height &lt;= 16300
+          &amp;&amp; r.updatedAt == request.time;
+      }
+      function keepsBest(r, old) {
+        return r.score &gt;= old.score &amp;&amp; r.combo &gt;= old.combo
+          &amp;&amp; r.biggest &gt;= old.biggest &amp;&amp; r.height &gt;= old.height;
+      }
+      allow list: if board() &amp;&amp; request.query.limit != null &amp;&amp; request.query.limit &lt;= 10;
+      allow get: if owner();
+      allow create: if owner() &amp;&amp; valid(request.resource.data);
+      allow update: if owner() &amp;&amp; valid(request.resource.data)
+                    &amp;&amp; keepsBest(request.resource.data, resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}</textarea><p>コピー後、<a href="https://console.firebase.google.com/project/sansan-rocket-puzzle/firestore/rules" target="_blank" rel="noopener">Firestore のルール画面</a>で既定のデータベースを開き、エディタ内を全選択して貼り付け、「公開」を選びます。データや過去の得点の移行は不要です。</p><p><small>この全文は、共有いただいた旧版のルールに v11 と v12 の順位表を加えたものです。ほかに追加したルールがある場合は、そちらも残してください。旧版の更新条件は従来どおり、認証済みで名前キーが同じ、かつ現在の得点以上であることです。旧版では投稿者本人かどうかは判定しません。</small></p></section>
+<section><h2>3　ゲームで確認</h2>
+<p>タイトルの「ランキング」から「オンライン」を選びます。「まだ記録がありません」または順位表が表示されれば読み取り成功です。「準備中」はアクセス権限を確認してください。</p>
+<p>正の得点でプレイを終え、「オンラインに登録」から本名を含まないニックネームで公開します。基準版と「深宇宙への旅」の順位は別々に集計されます。</p>
+<a class="go" href="play.html">深宇宙への旅を開く</a>
+</section>
+<section><h2>v12 の記録の扱い</h2>
+<ul><li>匿名 ID とモードごとに、ニックネーム、得点、最大コンボ、最大一手消去、飛距離、更新時刻を保存します。4項目の最高値は別々に更新されます。名前を変えると、その ID の当該モードの表示名も変わります。</li>
+<li>同じ名前でもブラウザーや端末が異なると別の記録です。ブラウザーのデータを消すと、その匿名 ID を引き継げなくなることがあります。</li>
+<li>クエリは1回10件までです。記録の内容とドキュメントの匿名 ID は公開されるため、個人情報は入力しないでください。</li>
+<li>ルールは本人の書き込み、入力範囲、記録の低下を検査します。プレイ内容はサーバーで再計算していません。賞品を伴う競技などで厳密な検証が必要な場合は、別途サーバー側の判定が必要です。</li></ul>
+<small>Firebase 公式ガイド　<a href="https://firebase.google.com/docs/auth/web/anonymous-auth?hl=ja">匿名認証</a>　<a href="https://firebase.google.com/docs/firestore/security/rules-structure?hl=ja">ルールの構造</a>　<a href="https://firebase.google.com/docs/firestore/security/get-started?hl=ja">ルールの公開</a></small></section>
+</main>
+<script>
+const t=document.getElementById('block'),note=document.getElementById('status');
+document.getElementById('copy').onclick=async()=>{
+ let ok=false;
+ try{await navigator.clipboard.writeText(t.value);ok=true}
+ catch{t.focus();t.select();try{ok=document.execCommand('copy')}catch{}}
+ note.textContent=ok?'全文をコピーしました':'選択した部分をコピーしてください';
+};
+</script></html>
