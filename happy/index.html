@@ -165,6 +165,7 @@ summary{cursor:pointer;padding:10px}details .people{padding:10px 0}
 <main id="app"></main>
 <dialog id="modal"></dialog>
 <div id="notice" role="status" hidden></div>
+<script src="words.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const app=$('app'), modal=$('modal');
@@ -176,502 +177,7 @@ for(let i=0;i<52;i++){
 }
 const firebaseConfig={apiKey:"AIzaSyBmzPmehSaV--mn0Hd0S-fd97nf5RX4Dvg",authDomain:"membertoiro.firebaseapp.com",databaseURL:"https://membertoiro-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"membertoiro",storageBucket:"membertoiro.firebasestorage.app",messagingSenderId:"858132874746",appId:"1:858132874746:web:9d6e1156a350dd396b9043"};
 
-const wordDict={
-  "male": [
-    "かっこいい",
-    "イケメン",
-    "頼もしい",
-    "優しい",
-    "面白い",
-    "賢い",
-    "センスがいい",
-    "男らしい",
-    "ダンディ",
-    "スタイリッシュ",
-    "魅力的",
-    "素敵",
-    "クール",
-    "ワイルド",
-    "紳士的",
-    "器が大きい",
-    "包容力がある",
-    "責任感が強い",
-    "決断力がある",
-    "行動力がある",
-    "リーダーシップがある",
-    "信頼できる",
-    "誠実",
-    "正義感が強い",
-    "努力家",
-    "向上心がある",
-    "ポジティブ",
-    "明るい",
-    "ユーモアがある",
-    "気配りができる",
-    "思いやりがある",
-    "温和",
-    "穏やか",
-    "知的",
-    "博学",
-    "独創的",
-    "アイデアが豊富",
-    "センスがある",
-    "おしゃれ",
-    "洗練されている",
-    "品がある",
-    "エレガント",
-    "シャープ",
-    "スマート",
-    "有能",
-    "才能がある",
-    "技術力がある",
-    "専門性が高い",
-    "経験豊富",
-    "知識が豊富",
-    "教養がある",
-    "視野が広い",
-    "先進的",
-    "革新的",
-    "チャレンジ精神がある",
-    "冒険心がある",
-    "パワフル",
-    "エネルギッシュ",
-    "アクティブ",
-    "スポーティ",
-    "健康的",
-    "力強い",
-    "たくましい",
-    "安心感がある",
-    "頼れる",
-    "支えになる",
-    "心強い",
-    "話し上手",
-    "コミュ力が高い",
-    "聞き上手",
-    "相談しやすい",
-    "親しみやすい",
-    "フレンドリー",
-    "社交的",
-    "人望がある",
-    "人気者",
-    "カリスマ性がある",
-    "存在感がある",
-    "印象にのこる",
-    "記憶に残る",
-    "個性的",
-    "ユニーク",
-    "オリジナリティ",
-    "自分らしい",
-    "自然体",
-    "等身大",
-    "飾らない",
-    "素直",
-    "純粋",
-    "真面目",
-    "一生懸命",
-    "熱心",
-    "集中力がある",
-    "継続力がある",
-    "忍耐強い",
-    "粘り強い",
-    "最後までやり抜く",
-    "完璧主義",
-    "丁寧",
-    "几帳面",
-    "整理整頓が得意",
-    "時間を守る",
-    "ルールを守る",
-    "協調性がある",
-    "チームワークを大切にする",
-    "仲間思い",
-    "家族思い",
-    "愛情深い",
-    "ロマンチック",
-    "かわいい",
-    "情熱がある",
-    "熱い",
-    "夢がある",
-    "目標がある",
-    "先見の明がある",
-    "フェミニン",
-    "落ち着きがある",
-    "度胸がある",
-    "ストイック",
-    "自分に厳しい",
-    "懐が深い",
-    "義理堅い",
-    "筋が通っている",
-    "裏表がない",
-    "謙虚",
-    "機転が利く",
-    "要領がいい",
-    "多才",
-    "勉強熱心",
-    "論理的",
-    "冷静沈着",
-    "公平",
-    "柔軟な思考",
-    "おおらか",
-    "物腰が柔らかい",
-    "愛嬌がある",
-    "チャーミング",
-    "生命力がある",
-    "憎めない",
-    "癒し系",
-    "包容力がすごい",
-    "面倒見がいい",
-    "アニキ肌",
-    "情に厚い",
-    "信念を持っている",
-    "志が高い",
-    "不屈の精神",
-    "タフ",
-    "我慢強い",
-    "自立している",
-    "余裕がある",
-    "堂々としている",
-    "威風堂々",
-    "声がいい",
-    "オーラがある",
-    "都会的",
-    "ミステリアス",
-    "芯が強い",
-    "一途",
-    "マナーが良い",
-    "決断が速い",
-    "物知り",
-    "話し方が丁寧",
-    "男気がある",
-    "魅惑的",
-    "接しやすい",
-    "説明が上手",
-    "話題が豊富",
-    "よく気がつく",
-    "親分肌",
-    "相づちの達人",
-    "笑いのツボが合う",
-    "話の拾い方がうまい",
-    "間の取り方が絶妙",
-    "乾杯の声がいい",
-    "初対面でも話が弾む",
-    "小さな変化に気づく",
-    "おいしそうに食べる",
-    "話のオチがうまい",
-    "さりげなく席をゆずる",
-    "隣にいるとほっとする",
-    "写真を撮るのがうまい",
-    "人の好きなものを覚えてる",
-    "失敗談まで楽しい",
-    "笑い声がうつる",
-    "みんなに話を振れる",
-    "静かな人にも気づく",
-    "帰り道まで楽しい",
-    "たとえ話がうまい",
-    "誘ってくれるのがうれしい",
-    "注文の相談が楽しい",
-    "小さなことでも喜べる",
-    "好きなものを語る顔がいい",
-    "また集まりたくなる",
-    "ひとりにしない",
-    "冗談の後のフォローがうまい",
-    "沈黙も心地いい",
-    "人の成功を一緒に喜ぶ",
-    "一緒に迷子になっても楽しそう",
-    "誰かの「好き」を大事にする",
-    "話すと元気が戻る",
-    "店選びを任せたい",
-    "ツッコミがやさしい",
-    "人のいいところを見つける名人",
-    "つい近況を話したくなる",
-    "知らない世界を教えてくれる",
-    "ピンチのときほど頼れる",
-    "小さな約束も覚えている",
-    "笑うと周りまで笑顔になる",
-    "写真に残したい笑顔",
-    "その場をちょうどよくほぐす",
-    "人の名前をすぐ覚える",
-    "しんどい日に会いたい",
-    "無茶ぶりの返しが絶妙",
-    "みんなのペースを見てる",
-    "楽しい予定を作る天才",
-    "一緒にいると素でいられる",
-    "また明日も会いたくなる"
-  ],
-  "female": [
-    "美しい",
-    "かわいい",
-    "素敵",
-    "きれい",
-    "上品",
-    "エレガント",
-    "おしゃれ",
-    "優しい",
-    "思いやりがある",
-    "温かい",
-    "包容力がある",
-    "母性的",
-    "癒し系",
-    "天使みたい",
-    "笑顔が素敵",
-    "明るい",
-    "ポジティブ",
-    "元気",
-    "パワフル",
-    "エネルギッシュ",
-    "ハツラツとしている",
-    "賢い",
-    "知的",
-    "教養がある",
-    "博学",
-    "洞察力がある",
-    "判断力がある",
-    "冷静",
-    "気配りができる",
-    "細やかな心遣い",
-    "もてなし上手",
-    "親切",
-    "世話好き",
-    "センスがいい",
-    "センス抜群",
-    "ファッションセンス",
-    "コーディネート上手",
-    "スタイルがいい",
-    "女性らしい",
-    "フェミニン",
-    "品がある",
-    "洗練されている",
-    "今っぽい",
-    "魅力的",
-    "チャーミング",
-    "キュート",
-    "ラブリー",
-    "プリティ",
-    "ゴージャス",
-    "グラマラス",
-    "クール",
-    "かっこいい",
-    "スタイリッシュ",
-    "シャープ",
-    "スマート",
-    "聡明",
-    "独創的",
-    "発想がゆたか",
-    "芸術的センスがある",
-    "感性豊か",
-    "想像力豊か",
-    "ロマンチック",
-    "努力家",
-    "向上心がある",
-    "チャレンジ精神がある",
-    "積極的",
-    "前向き",
-    "頑張り屋",
-    "一生懸命",
-    "才能がある",
-    "能力が高い",
-    "技術力がある",
-    "職人気質",
-    "経験豊富",
-    "話し上手",
-    "コミュ力が高い",
-    "聞き上手",
-    "相談しやすい",
-    "親しみやすい",
-    "フレンドリー",
-    "社交的",
-    "人気者",
-    "愛されキャラ",
-    "ムードメーカー",
-    "場を盛り上げる",
-    "個性的",
-    "ユニーク",
-    "オリジナリティ",
-    "自分らしい",
-    "自然体",
-    "飾らない",
-    "素直",
-    "純粋",
-    "真面目",
-    "誠実",
-    "正直",
-    "裏表がない",
-    "ストレート",
-    "まっすぐ",
-    "協調性がある",
-    "チームワーク",
-    "仲間思い",
-    "友達思い",
-    "家族思い",
-    "健康的",
-    "フレッシュ",
-    "若々しい",
-    "穏やか",
-    "落ち着いている",
-    "安らぎを与える",
-    "心の支え",
-    "精神的支柱",
-    "頼りになる",
-    "完璧主義",
-    "丁寧",
-    "几帳面",
-    "整理整頓が得意",
-    "マナーがいい",
-    "愛情深い",
-    "情熱がある",
-    "熱心",
-    "集中力がある",
-    "継続力がある",
-    "忍耐強い",
-    "粘り強い",
-    "凛としている",
-    "奥ゆかしい",
-    "しとやか",
-    "可憐",
-    "華やか",
-    "透明感がある",
-    "肌がきれい",
-    "髪がきれい",
-    "姿勢がいい",
-    "所作が美しい",
-    "寛容",
-    "心が広い",
-    "安心感がある",
-    "芯が強い",
-    "自分を持っている",
-    "自立している",
-    "感受性が豊か",
-    "共感力が高い",
-    "品格がある",
-    "高潔",
-    "ピュア",
-    "一途",
-    "愛情が豊か",
-    "要領がいい",
-    "手際がいい",
-    "料理上手",
-    "家庭的",
-    "美意識が高い",
-    "生き生きしている",
-    "輝いている",
-    "愛嬌たっぷり",
-    "表情が豊か",
-    "声がかわいい",
-    "話し方が丁寧",
-    "言葉遣いがきれい",
-    "所作に品がある",
-    "誰にでも公平",
-    "正義感がある",
-    "接しやすい",
-    "説明が上手",
-    "物腰がやわらかい",
-    "話題が豊富",
-    "よく気がつく",
-    "姉御肌",
-    "相づちの達人",
-    "笑いのツボが合う",
-    "話の拾い方がうまい",
-    "間の取り方が絶妙",
-    "乾杯の声がいい",
-    "初対面でも話が弾む",
-    "小さな変化に気づく",
-    "おいしそうに食べる",
-    "話のオチがうまい",
-    "さりげなく席をゆずる",
-    "隣にいるとほっとする",
-    "写真を撮るのがうまい",
-    "人の好きなものを覚えてる",
-    "失敗談まで楽しい",
-    "笑い声がうつる",
-    "みんなに話を振れる",
-    "静かな人にも気づく",
-    "帰り道まで楽しい",
-    "たとえ話がうまい",
-    "誘ってくれるのがうれしい",
-    "注文の相談が楽しい",
-    "小さなことでも喜べる",
-    "好きなものを語る顔がいい",
-    "また集まりたくなる",
-    "ひとりにしない",
-    "冗談の後のフォローがうまい",
-    "沈黙も心地いい",
-    "人の成功を一緒に喜ぶ",
-    "一緒に迷子になっても楽しそう",
-    "誰かの「好き」を大事にする",
-    "話すと元気が戻る",
-    "店選びを任せたい",
-    "ツッコミがやさしい",
-    "人のいいところを見つける名人",
-    "つい近況を話したくなる",
-    "知らない世界を教えてくれる",
-    "ピンチのときほど頼れる",
-    "小さな約束も覚えている",
-    "笑うと周りまで笑顔になる",
-    "写真に残したい笑顔",
-    "その場をちょうどよくほぐす",
-    "人の名前をすぐ覚える",
-    "しんどい日に会いたい",
-    "無茶ぶりの返しが絶妙",
-    "みんなのペースを見てる",
-    "楽しい予定を作る天才",
-    "一緒にいると素でいられる",
-    "また明日も会いたくなる"
-  ],
-  "other": [
-    "相づちの達人",
-    "笑いのツボが合う",
-    "話の拾い方がうまい",
-    "間の取り方が絶妙",
-    "乾杯の声がいい",
-    "初対面でも話が弾む",
-    "小さな変化に気づく",
-    "おいしそうに食べる",
-    "話のオチがうまい",
-    "さりげなく席をゆずる",
-    "隣にいるとほっとする",
-    "写真を撮るのがうまい",
-    "人の好きなものを覚えてる",
-    "失敗談まで楽しい",
-    "笑い声がうつる",
-    "みんなに話を振れる",
-    "静かな人にも気づく",
-    "帰り道まで楽しい",
-    "たとえ話がうまい",
-    "誘ってくれるのがうれしい",
-    "注文の相談が楽しい",
-    "小さなことでも喜べる",
-    "好きなものを語る顔がいい",
-    "また集まりたくなる",
-    "ひとりにしない",
-    "冗談の後のフォローがうまい",
-    "沈黙も心地いい",
-    "人の成功を一緒に喜ぶ",
-    "一緒に迷子になっても楽しそう",
-    "誰かの「好き」を大事にする",
-    "話すと元気が戻る",
-    "店選びを任せたい",
-    "ツッコミがやさしい",
-    "人のいいところを見つける名人",
-    "つい近況を話したくなる",
-    "知らない世界を教えてくれる",
-    "ピンチのときほど頼れる",
-    "小さな約束も覚えている",
-    "笑うと周りまで笑顔になる",
-    "写真に残したい笑顔",
-    "その場をちょうどよくほぐす",
-    "人の名前をすぐ覚える",
-    "しんどい日に会いたい",
-    "無茶ぶりの返しが絶妙",
-    "みんなのペースを見てる",
-    "楽しい予定を作る天才",
-    "一緒にいると素でいられる",
-    "また明日も会いたくなる"
-  ]
-};
-const FALLBACK_WORDS={
- male:['頼れる','聞き上手','やさしい','場を明るくする','努力家','センスがいい','安心感がある','行動力がある','おもしろい','まじめ','面倒見がいい','自然体','芯がある','空気が読める','反応がいい','一緒にいて楽'],
- female:['やさしい','かわいい','聞き上手','気が利く','明るい','センスがいい','安心感がある','努力家','笑顔がいい','芯がある','自然体','話しやすい','空気がやわらぐ','おしゃれ','前向き','一緒にいて楽'],
- other:['やさしい','聞き上手','センスがいい','安心感がある','場がなごむ','努力家','自然体','芯がある','反応がいい','一緒にいて楽','空気が読める','おもしろい','前向き','頼れる','気が利く','話しやすい']
-};
+
 
 let audioCtx=null;
 let audioUnlocked=false;
@@ -928,6 +434,21 @@ async function sealReview(state,word) {
   return {data:encode(data),key:encode(wrapped),iv:encode(iv)};
 }
 
+async function reviewDirectory(publicKey) {
+  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(publicKey));
+  const id = Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+  return db.ref('praise_rooms/review-directory-'+id);
+}
+
+async function registerReviewRoom(room,code) {
+  const key = await crypto.subtle.importKey('jwk',
+    {kty:'RSA',n:room.reviewKey,e:'AQAB'}, {name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const content = JSON.stringify({code,createdAt:room.createdAt});
+  const sealed = await crypto.subtle.encrypt('RSA-OAEP',key,new TextEncoder().encode(content));
+  const directory = await reviewDirectory(room.reviewKey);
+  await directory.child(room.reviewEntry).set(btoa(String.fromCharCode(...new Uint8Array(sealed))));
+}
+
 
 function harmonyIcon(state) {
   const recent=new Map();
@@ -941,8 +462,9 @@ function harmonyIcon(state) {
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const qs=new URLSearchParams(location.search);
+const creatorReviewKey='0I19LKz_-RS-Zgo0KKRIcip12cZhHXJEEngXSdmbJUw8B1wlvzfm1iSqEQEYK1J0fmwcQs6eDEB3LOTMobN1o7jTvDDwiALBG3GOz9Uc0--Tdt2LnyU8V10OMAITLZYf1hVe4lNUB39LtDjufzF8RThPzRlv3eBje0MaVpm-iZg5X8OvADUGtLI6vuaTqdhrTNIWgyfj6K_lekhAtAw_2kMvkEA_RoSnjJSrYdHtBCJsuyS1khawNlBdFDFvzPYtZN1QTfOXOPu5ae_oPll6slCenfCADZ7Y9X1uX9TSl7P85TA5FFHqLhi6h7_Q6vO_ub5DMmFWUrBL3dkWJFjkkw';
 const candidateKey=new URLSearchParams(location.hash.slice(1)).get('review');
-const reviewKey=/^[A-Za-z0-9_-]{342}$/.test(candidateKey||'')?candidateKey:null;
+const reviewKey=/^[A-Za-z0-9_-]{342}$/.test(candidateKey||'')?candidateKey:creatorReviewKey;
 const uid=localStorage.getItem('gokigen-uid')||'u_'+crypto.randomUUID().replaceAll('-','');
 localStorage.setItem('gokigen-uid',uid);
 let roomId=(qs.get('room')||'').toUpperCase();
@@ -955,7 +477,7 @@ let gender='other', selection=[], favorite='', lastScene='', lastHarmony='', tim
 let selectedHost='', noticeText='', lastStampIds=new Set(), autoToken='';
 let keep=new Set();
 const reactions=[['🤝','わかる'],['✨','それそれ'],['🔥','最高'],['👏','拍手']];
-const reviewNote='この部屋では、誰が誰に何を贈ったかを製作者があとで振り返れます。';
+const reviewNote='誰が誰に贈ったかを含む投票結果を記録し、製作者が振り返れます。部屋のリセットで記録も消えます。';
 const stateName=()=>gameState?.members?.[gameState.parentId]?.name||'';
 const isHost=()=>!!gameState&&(gameState.hostId===uid||!!hostKey&&hostKey===gameState.hostKey);
 const isStar=()=>gameState?.parentId===uid;
@@ -1015,8 +537,13 @@ function settings(){
     (!demo&&isHost()?button('部屋をリセット','reset','link'):''));
 }
 function help(){
-  dialog(art()+'<h2>遊び方</h2><ol><li>主役をひとり決めます。ほかのみんなは、その人らしいことばを選んで贈ります。</li><li>誰が贈ったかは、まだ秘密。一枚ずつ開くので、共感したらスタンプを押そう！</li><li>主役が心に残った一枚を選ぶと、贈り主がわかります。次は別の人が主役に。</li></ol>'+
+  dialog(art()+'<h2>遊び方</h2><ol><li>主役をひとり決めます。ほかのみんなは、その人らしいことばを選んで贈ります。</li><li>誰が贈ったかは、まだ秘密。一枚ずつ開くので、共感したらスタンプを押そう！</li><li>主役が一番うれしかった言葉を選ぶと、贈り主がわかります。次は別の人が主役に。</li></ol>'+
     (view==='home'?button('ひとりで試す','demo'):''));
+}
+function chooseDemoSubject(){
+  dialog(intro('誰にことばを贈る？')+
+    button(profileIcon('male',true)+'男性に贈る','demo-male')+
+    button(profileIcon('female',true)+'女性に贈る','demo-female','btn secondary'));
 }
 function renderBar(){
   const inside=gameState?.members?.[uid];
@@ -1130,7 +657,7 @@ function ready(){
     ${envelope('fan')}
     <h2>ことばが集まりました！</h2>
     <p>${person(gameState.parentId)}さんに、全部で <b class="count">${n}</b>枚</p>
-    <p>${isStar()?'最後に心に残った一枚を選んでね。':'共感したらスタンプを押そう！'}</p>
+    <p>${isStar()?'最後に一番うれしかった言葉を選んでね。':'共感したらスタンプを押そう！'}</p>
     ${isHost()?button('ドラムロールで発表開始','reveal'):'<small>ホストの合図で発表が始まります</small>'}
   </section>`;
 }
@@ -1141,7 +668,7 @@ function reveal(){
   const buttons=reactions.map(([icon,label],index)=>button('<b>'+icon+'</b>'+label,'stamp-'+index,'stamp',stamped>=4)).join('');
   const receiver=isStar()?button(keep.has(word)?'♥ 気になる一枚に追加済み':'♡ あとで選びたい','keep','tiny'):`<div class="stamps">${buttons}</div><small>スタンプはあと${4-stamped}回</small>`;
   const last=i===count-1;
-  const nextLabel=last?(isStar()?'心に残った一枚を選ぶ':'主役に選んでもらう'):'次のことばを発表する →';
+  const nextLabel=last?(isStar()?'一番うれしかった言葉を選ぶ':'主役に選んでもらう'):'次のことばを発表する →';
   const control=isHost()?button(nextLabel,'next')+(s.auto?button('自動再生を止める','pause','link'):'')
     :'<small>'+(s.auto?'自動で次へ進みます':'ホストの合図で次へ進みます')+'</small>';
   const face=rolling?envelope()+'<div class="roll-track" aria-hidden="true"></div>':
@@ -1155,9 +682,9 @@ function reveal(){
 }
 function choosing(){
   const words=gameState.shuffledVotes;
-  if(!isStar()) return panel(intro(person(gameState.parentId)+'さんが選んでいます','どのことばが心に残ったかな？')+
+  if(!isStar()) return panel(intro(person(gameState.parentId)+'さんが選んでいます','どの言葉が一番うれしかったかな？')+
     '<div class="collection">'+words.map(w=>'<span>'+esc(w)+'</span>').join('')+'</div>');
-  return intro('心に残った一枚は？','ひとつ選んで、贈ってくれた人に返事をしよう。')+
+  return intro('どの言葉が一番うれしかったですか？','ひとつ選んで、贈ってくれた人に返事をしよう。')+
     '<div class="grid">'+words.map((word,i)=>`<button class="option" data-action="pick-${i}" aria-pressed="${favorite===word}">${keep.has(word)?'♥ ':''}${esc(word)}</button>`).join('')+'</div>'+
     '<div class="dock stack">'+button('いちばんうれしい！','thanks','btn primary',!favorite||busy)+button('初めて言われた！','surprise','btn secondary',!favorite||busy)+'</div>';
 }
@@ -1214,19 +741,15 @@ function startRound(state,star){
   return {...state,phase:'voting',roundId:Math.max(Date.now(),state.roundId+1),parentId:star,roundDeals:deals,
     roundVoteLimit:state.voteLimit,auto:false,votes:null,shuffledVotes:null,revealIdx:0,stamps:null,winnerId:null,winnerWord:null,reply:null};
 }
-function beginDemo(){
-  demo=true;
+function beginDemo(category){
   const s=newRoom('あなた');
+  delete s.reviewKey;
   for(const [id,name] of [['haru','ハル'],['umi','うみ'],['sora','そら']]){
-    s.members[id]={name,gender:'other',joinedAt:Date.now()};
+    s.members[id]={name,gender:id==='haru'?category:'other',joinedAt:Date.now()};
   }
   const room=startRound(s,'haru');
-  const deck=['話の拾い方がうまい','笑い声がうつる','場を明るくする','笑顔がいい','自然体','ユーモアがある','元気をくれる','話しやすい'];
-  const extra=['盛り上げ上手','話のオチがうまい','笑顔がまぶしい','気が利く','たとえ話がうまい','おちゃめ','気持ちを軽くしてくれる','みんなをつなぐ'];
-  room.roundDeals[uid]={hand:deck,reserve:extra};
-  room.roundDeals.umi={hand:['楽しいことを見つける天才']};
-  room.roundDeals.sora={hand:['一緒にいるとほっとする']};
-  room.votes={umi:room.roundDeals.umi.hand,sora:room.roundDeals.sora.hand};
+  room.votes={umi:room.roundDeals.umi.hand.slice(0,1),sora:room.roundDeals.sora.hand.slice(0,1)};
+  demo=true;
   receive(room);
 }
 function sceneKey(s){
@@ -1356,6 +879,7 @@ async function enter(name){
     if(!joined.committed) throw Error('同じ名前の人がいます。別の名前でお試しください。');
   }else{
     const room=newRoom(name);
+    if(room.reviewKey) room.reviewEntry=crypto.randomUUID();
     let created=false;
     for(let retry=0;retry<4&&!created;retry++){
       roomId=makeCode();
@@ -1366,6 +890,9 @@ async function enter(name){
     hostKey=room.hostKey;
     history.replaceState(null,'','?room='+roomId+'&host='+hostKey);
     connect();
+    if(room.reviewEntry){
+      registerReviewRoom(room,roomId).catch(()=>toast('振り返り一覧に登録できませんでした。部屋コードを控えてください。'));
+    }
   }
   localStorage.setItem('gokigen-name',name);
   play('pop');
@@ -1470,7 +997,10 @@ async function action(key){
   }
   if(cmd==='gender'){gender=arg;render();return;}
   if(cmd==='create'||cmd==='code'){view=cmd;play('tap');render();return;}
-  if(cmd==='demo'){modal.close();beginDemo();return;}
+  if(cmd==='demo'){
+    if(arg!=='male'&&arg!=='female')return chooseDemoSubject();
+    modal.close();beginDemo(arg);return;
+  }
   if(cmd==='invite')return invite();
   if(cmd==='copy'||cmd==='hostlink'){
     const link=inviteUrl()+(cmd==='hostlink'?'&host='+s.hostKey:'');
@@ -1523,7 +1053,16 @@ async function action(key){
   if(cmd==='early')return ask('ここまでのことばを発表しますか？','shorten','まだ贈っていない人は次の回から参加できます。');
   if(cmd==='cancel')return ask('今回の投票を取り消しますか？','lobby','主役を選ぶ画面に戻ります。');
   if(cmd==='reset')return ask('部屋と記録を消しますか？','delete','全員のゲームが終了します。');
-  if(cmd==='delete'){modal.close();await roomRef.remove();location.href=location.pathname;return;}
+  if(cmd==='delete'){
+    modal.close();
+    await roomRef.remove();
+    if(s.reviewEntry && s.reviewKey){
+      const directory=await reviewDirectory(s.reviewKey);
+      await directory.child(s.reviewEntry).remove().catch(()=>{});
+    }
+    location.href=location.pathname;
+    return;
+  }
   if(cmd==='shorten')return change(current=>({...current,phase:'ready',shuffledVotes:shuffled(Object.values(current.votes).flat())}));
   if(cmd==='lobby')return change(backToSetup);
   if(cmd==='again')return change(current=>({...backToSetup(current),played:null}));

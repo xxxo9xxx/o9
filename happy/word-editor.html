@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ほめことば管理</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #fff0f5; color: #462d3a; font: 16px/1.55 system-ui, sans-serif }
+    main { max-width: 960px; margin: auto; padding: 24px 16px 48px }
+    h1,h2,p { margin: 0 0 12px }
+    section { background: #fff; padding: 16px; border: 1px solid #e0a6be; border-radius: 18px; min-width: 0 }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 }
+    label { display: block; font-weight: bold; margin-bottom: 6px }
+    select,input,textarea,button { font: inherit; color: inherit; border-radius: 10px; border: 1px solid #a26681; background: white; padding: 8px }
+    select,input,textarea { display: block; width: 100%; margin-bottom: 12px }
+    textarea { min-height: 340px; resize: vertical }
+    button { cursor: pointer; min-height: 44px }
+    .primary { background: #ffb2cc; font-weight: bold }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px }
+    :focus-visible { outline: 2px solid #81214a; outline-offset: 2px }
+    #matches { max-height: 340px; overflow: auto; padding-left: 24px; overflow-wrap: anywhere }
+    #matches li { padding: 6px 0; border-bottom: 1px solid #f7dae7 }
+    small { display: block; color: #684759 }
+    @media(max-width: 680px) { .columns { grid-template-columns: 1fr } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ほめことば管理</h1>
+  <p>1行に1つずつ入力します。ゲームに反映するには、同じフォルダにある <code>words.js</code> を書き出したファイルで上書きします。</p>
+  <p id="error" role="alert" hidden>words.js を読み込めませんでした。管理画面と同じフォルダにあることを確認してください。</p>
+  <div id="editor" hidden>
+    <div class="columns">
+      <section>
+        <h2>リストを編集</h2>
+        <label for="category">カテゴリ</label>
+        <select id="category"></select>
+        <label for="words">ことば</label>
+        <textarea id="words" spellcheck="false"></textarea>
+        <p id="count"></p>
+        <small>男性向けと女性向けの両方にある言葉も、ゲームでは共通候補になります。</small>
+      </section>
+      <section>
+        <h2>検索と重複チェック</h2>
+        <label for="query">すべてのカテゴリから検索</label>
+        <input id="query" type="search" placeholder="例：聞き上手">
+        <label for="filter">表示する項目</label>
+        <select id="filter">
+          <option value="all">すべての言葉</option>
+          <option value="same">同じリスト内の重複</option>
+          <option value="across">複数リストにある言葉</option>
+        </select>
+        <p id="summary" aria-live="polite"></p>
+        <ul id="matches" tabindex="0" aria-label="検索結果"></ul>
+      </section>
+    </div>
+    <div class="actions">
+      <button class="primary" id="export">words.js を書き出す</button>
+      <button id="reset">読み込んだリストに戻す</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+<script src="words.js"></script>
+<script>
+if (typeof wordDict === 'undefined' || typeof FALLBACK_WORDS === 'undefined') {
+  document.getElementById('error').hidden = false;
+} else {
+  startEditor();
+}
+
+function startEditor() {
+  const byId = id => document.getElementById(id);
+  const categories = {male: '男性向け', female: '女性向け', other: '共通'};
+  const source = {main: wordDict, extra: FALLBACK_WORDS};
+  const lists = Object.entries(source).flatMap(([group, data]) =>
+    Object.entries(categories).map(([category, label]) => ({
+      id: group + '-' + category,
+      group, category,
+      label: group === 'main' ? label : label + '（補助）',
+      words: data[category]
+    }))
+  );
+  const draftKey = 'gokigen-word-editor-draft';
+  const originals = Object.fromEntries(lists.map(list => [list.id, list.words.join('\n')]));
+  const sourceSignature = JSON.stringify(originals);
+  let drafts = {...originals};
+  const category = byId('category');
+  const words = byId('words');
+  const query = byId('query');
+  const filter = byId('filter');
+  const status = byId('status');
+  let restored = false;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey));
+    if (saved?.source === sourceSignature && lists.every(list => typeof saved.drafts?.[list.id] === 'string')) {
+      drafts = saved.drafts;
+      restored = true;
+    }
+  } catch {}
+
+  for (const list of lists) category.add(new Option(list.label, list.id));
+
+  const splitWords = text => text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const wordKey = word => word.normalize('NFKC').replace(/\s+/gu, '');
+
+  function refreshResults() {
+    const index = new Map();
+    for (const list of lists) {
+      for (const word of splitWords(drafts[list.id])) {
+        const key = wordKey(word);
+        if (!index.has(key)) index.set(key, {variants: new Set(), counts: new Map()});
+        const entry = index.get(key);
+        entry.variants.add(word);
+        entry.counts.set(list.label, (entry.counts.get(list.label) || 0) + 1);
+      }
+    }
+    const needle = wordKey(query.value).toLowerCase();
+    const matches = document.createDocumentFragment();
+    let total = 0;
+    for (const [key, entry] of index) {
+      if (!key.toLowerCase().includes(needle)) continue;
+      if (filter.value === 'same' && ![...entry.counts.values()].some(count => count > 1)) continue;
+      if (filter.value === 'across' && entry.counts.size < 2) continue;
+      const item = document.createElement('li');
+      item.textContent = [...entry.variants].join(' ／ ');
+      const locations = document.createElement('small');
+      locations.textContent = [...entry.counts].map(([label, count]) => count > 1 ? label + ' ×' + count : label).join('、');
+      item.append(locations);
+      matches.append(item);
+      total++;
+    }
+    byId('count').textContent = splitWords(words.value).length + '件';
+    byId('summary').textContent = total + '件';
+    byId('matches').replaceChildren(matches);
+  }
+
+  function showCategory() {
+    words.value = drafts[category.value];
+    refreshResults();
+  }
+
+  category.addEventListener('change', showCategory);
+  query.addEventListener('input', refreshResults);
+  filter.addEventListener('change', refreshResults);
+  words.addEventListener('input', () => {
+    drafts[category.value] = words.value;
+    refreshResults();
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({source: sourceSignature, drafts}));
+      status.textContent = 'このブラウザに下書きを保存しました。';
+    } catch {
+      status.textContent = '下書きを保存できません。画面を閉じる前に書き出してください。';
+    }
+  });
+
+  byId('export').addEventListener('click', () => {
+    const result = {main: {}, extra: {}};
+    for (const list of lists) result[list.group][list.category] = splitWords(drafts[list.id]);
+    const script = 'const wordDict = ' + JSON.stringify(result.main, null, 2) + ';\n'
+      + 'const FALLBACK_WORDS = ' + JSON.stringify(result.extra, null, 2) + ';\n';
+    const url = URL.createObjectURL(new Blob([script], {type: 'text/javascript;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'words.js';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    status.textContent = 'words.js のダウンロードを開始しました。';
+  });
+
+  byId('reset').addEventListener('click', () => {
+    if (!confirm('編集中の内容を破棄し、読み込んだ words.js の内容に戻しますか？')) return;
+    drafts = {...originals};
+    showCategory();
+    try {
+      localStorage.removeItem(draftKey);
+      status.textContent = '読み込んだリストに戻しました。';
+    } catch {
+      status.textContent = '表示を元に戻しました。ブラウザの下書きは削除できませんでした。';
+    }
+  });
+
+  byId('editor').hidden = false;
+  showCategory();
+  if (restored) status.textContent = 'このブラウザの下書きを読み込みました。';
+}
+</script>
+</body>
+</html>
