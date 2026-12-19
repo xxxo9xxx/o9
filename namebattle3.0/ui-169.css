@@ -1,0 +1,895 @@
+@charset "UTF-8";
+/* ==========================================================================
+   BATTLE OF NAMES — 16:9 WIDE LAYOUT (Optimized v2)
+   1920×1080 の 16:9 キャンバスを transform: scale() で全ブラウザ歪みゼロで拡縮。
+   戦場・HPレール・左右戦士カード・実況・コマンド・ライブログを一画面に最適配置。
+   ========================================================================== */
+
+html.ui169 {
+  --ui-scale: 1;
+  --c1: #7fefff;
+  --c2: #ffab91;
+  --gold: #ffd98a;
+  --panel: linear-gradient(160deg, #182a52f2, #0d1734f5 70%);
+  --panel-line: #7d93c4;
+  --edge: 0 0 0 1px #050817, 0 10px 28px #02051499;
+  overflow: hidden;
+}
+
+html.ui169 body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 72% 55% at 50% -10%, #3a5c9a88, transparent 70%),
+    radial-gradient(ellipse 46% 62% at -5% 100%, #0f5a7160, transparent 60%),
+    radial-gradient(ellipse 46% 62% at 105% 100%, #7a354f60, transparent 60%),
+    radial-gradient(1.5px 1.5px at 19px 27px, #c9dcfb7d, transparent) 0 0/163px 109px,
+    radial-gradient(1px 1px at 91px 64px, #ffdc8477, transparent) 0 0/107px 139px,
+    #050818;
+}
+
+html.ui169 #app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   シェル：1920×1080 固定グリッドを transform: scale() で完全比率維持
+   -------------------------------------------------------------------------- */
+html.ui169 body .game-shell,
+html.ui169 body:not(.is-battling) .game-shell {
+  flex: none;
+  width: 1920px !important;
+  height: 1080px;
+  transform: scale(var(--ui-scale));
+  transform-origin: center center;
+  will-change: transform;
+  margin: 0;
+  padding: 10px 22px 8px !important;
+  position: relative;
+  display: grid;
+  grid-template-columns: 560px minmax(0, 1fr) 560px;
+  /* Header 44 | LifeRail 60 | Stage 496 | Msg auto | Deck auto | Err auto | Log 1fr | Keys 24 */
+  grid-template-rows: 46px 60px 498px auto auto auto minmax(0, 1fr) 24px;
+  column-gap: 16px;
+  row-gap: 0;
+  font-size: 16px;
+}
+
+html.ui169 .game-shell .arena,
+html.ui169 .game-shell .duel-cards {
+  display: contents;
+}
+
+/* ---------- Row 1: ヘッダー ---------- */
+html.ui169 .masthead {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  margin: 0 0 6px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+html.ui169 .game-shell .logo {
+  font-size: 32px;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: .04em;
+}
+html.ui169 .logo span { font-size: 20px; }
+
+html.ui169 .masthead .toolbar {
+  gap: 8px;
+  align-items: center;
+}
+
+html.ui169 .toolbar button,
+html.ui169 .venue-label,
+html.ui169 .venue-label select {
+  font: 700 15px/1.2 system-ui, "Yu Gothic", sans-serif;
+}
+
+html.ui169 .toolbar button {
+  padding: 7px 14px;
+  background: linear-gradient(#1e3366, #111d3c);
+  border: 1px solid #7a90c3;
+  border-radius: 5px;
+  box-shadow: inset 0 1px #ffffff1f;
+  transition: background .15s, border-color .15s, transform .12s;
+}
+html.ui169 .toolbar button:hover:not(:disabled) {
+  background: #2c4780;
+  border-color: #a6bce8;
+}
+html.ui169 .venue-label select {
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+html.ui169 #layout-toggle[aria-pressed="true"] {
+  color: #ffe6a6;
+  border-color: #d7b46e;
+}
+
+/* 作戦4すくみ相性：ヘッダー中央ピル（常時視認可能） */
+html.ui169 .resonance-rule,
+html.ui169 .is-battling .resonance-rule {
+  display: block;
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  justify-self: center;
+  z-index: 2;
+  margin: 0 0 6px;
+  padding: 6px 24px;
+  white-space: nowrap;
+  font: 700 16px/1.2 system-ui, "Yu Gothic", sans-serif;
+  letter-spacing: .05em;
+  color: #ffe6ad;
+  background: linear-gradient(90deg, transparent, #0e183cf2 12%, #0e183cf2 88%, transparent);
+  border-block: 1px solid #d8b56f99;
+}
+
+/* ---------- Row 2: 体力バー（格ゲー風・左右完全同長＆高視認性） ---------- */
+html.ui169 .life-rail {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 1680px;
+  height: 58px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 176px minmax(0, 1fr);
+  align-items: stretch;
+  border: 2px solid #e7cda1;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: #0a0f26;
+  box-shadow: 0 0 0 2px #0a0d20, 0 0 0 3px #69648c;
+  overflow: hidden;
+}
+
+html.ui169 .life-rail .vitals {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 162px;
+  grid-template-areas: "tag bar hp";
+  align-items: center;
+  column-gap: 14px;
+  padding: 6px 16px;
+  font-size: 16px;
+  background: linear-gradient(100deg, var(--base), var(--shade) 82%);
+  min-width: 0;
+  transition: filter .15s;
+}
+
+html.ui169 .life-rail .vitals.team-1 {
+  grid-template-columns: 162px minmax(0, 1fr) 56px;
+  grid-template-areas: "hp bar tag";
+  background: linear-gradient(260deg, var(--base), var(--shade) 82%);
+}
+
+html.ui169 .vitals > b {
+  grid-area: tag;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 40px;
+  font: italic 900 24px/1 system-ui, sans-serif;
+  color: #0a1024;
+  background: var(--team);
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  letter-spacing: -.02em;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--team) 45%, transparent);
+}
+
+/* 羽のまもりはバーの長さに影響しないよう絶対配置バッジ化 */
+html.ui169 .vitals > i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 174px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0d1a38ee;
+  border: 1px solid #d7f7e8;
+  box-shadow: 0 0 10px #9ef5d8aa;
+}
+html.ui169 .vitals.team-1 > i { right: auto; left: 174px; }
+html.ui169 .vitals > i[hidden] { display: none !important; }
+
+html.ui169 .vitals > span[id^="hp-"] {
+  grid-area: hp;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  font: 800 14px/1 system-ui, sans-serif;
+  color: var(--team);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html.ui169 .vitals.team-1 > span[id^="hp-"] {
+  justify-content: flex-start;
+}
+html.ui169 .vitals span b {
+  font-size: 28px;
+  color: #fff6de;
+  text-shadow: 0 2px #050a1e;
+  font-variant-numeric: tabular-nums;
+}
+html.ui169 .vitals span small { font-size: 14px; color: #c7d5e8; }
+
+html.ui169 .vitals .health-track {
+  grid-area: bar;
+  position: relative;
+  height: 26px;
+  margin: 0;
+  padding: 2px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #ffffff16 calc(25% - 1px) 25%),
+    #040714;
+  border: 2px solid #9aa9c9;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #040818, inset 0 4px 10px #000e;
+  transform: skewX(-18deg);
+  overflow: hidden;
+}
+html.ui169 .vitals.team-1 .health-track { transform: scaleX(-1) skewX(-18deg); }
+
+html.ui169 .vitals .health-track > div {
+  position: relative;
+  background: linear-gradient(180deg, #ffffffcc 0%, var(--team) 26%, var(--team) 70%, #09133899 100%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--team) 75%, transparent), inset 0 1px #ffffffcc;
+  transition: width .32s cubic-bezier(.2,.8,.25,1);
+}
+html.ui169 .vitals .health-track > div.danger {
+  background: linear-gradient(180deg, #ffe2c4 0%, #ff543c 30%, #d92626 78%, #4d0814 100%);
+  box-shadow: 0 0 16px #ff4933cc;
+}
+html.ui169 .is-battling .vitals .health-track::before {
+  background: linear-gradient(180deg, #ffe9a8, #ff6b3d);
+  transition: width .55s .18s cubic-bezier(.2,.8,.25,1);
+}
+html.ui169 .vitals .health-track:has(> .danger) {
+  border-color: #ff8c73;
+  animation: ui169-danger-pulse 0.85s ease-in-out infinite;
+}
+@keyframes ui169-danger-pulse {
+  50% { box-shadow: 0 0 0 1px #040818, 0 0 16px #ff4f38cc, inset 0 2px 8px #000a; }
+}
+
+/* HP被弾・回復のリアクティブ演出 */
+html.ui169 .vitals.is-hit {
+  animation: ui169-hp-hit .32s ease-out;
+}
+html.ui169 .vitals.is-hit .health-track {
+  border-color: #fff6dd;
+  box-shadow: 0 0 20px #ff7b5eaa, inset 0 0 12px #ffffffaa;
+}
+@keyframes ui169-hp-hit {
+  0% { filter: brightness(1.65); transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  55% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+  100% { filter: brightness(1); transform: translateX(0); }
+}
+html.ui169 .vitals.is-heal {
+  animation: ui169-hp-heal .48s ease-out;
+}
+@keyframes ui169-hp-heal {
+  0% { filter: brightness(1.35) saturate(1.2); }
+  100% { filter: brightness(1); }
+}
+
+html.ui169 .rail-center {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  background: radial-gradient(ellipse at 50% 120%, #4e3b76, #10142f 70%);
+  border-inline: 2px solid #d8b56f;
+  text-align: center;
+  min-width: 0;
+}
+html.ui169 .rail-center b {
+  font: italic 900 28px/1 Georgia, serif;
+  color: #ffe6a8;
+  letter-spacing: .06em;
+  text-shadow: 0 2px #6d3b26, 0 0 14px #ffc06a66;
+}
+html.ui169 .rail-center small {
+  max-width: 164px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 800 13px/1.15 system-ui, "Yu Gothic", sans-serif;
+  letter-spacing: .08em;
+  color: #cfe0ff;
+}
+html:not(.ui169) .rail-center { display: none; }
+
+/* ---------- Row 3: 戦場ステージ（zoom廃止・ネイティブ1680×490でクッキリ描画） ---------- */
+html.ui169 .game-shell .field-wrap,
+html.ui169 body:not(.is-battling) .game-shell .field-wrap {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: start;
+  width: 1680px !important;
+  height: 490px;
+  margin: 0 0 8px !important;
+  zoom: normal;
+  border: 2px solid #e7cda1;
+  border-top: 1px solid #d8b56f88;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 0 0 2px #0a0d20, 0 10px 26px #03061bdd;
+  overflow: hidden;
+  background: #0d1533;
+  transition: border-color .35s, box-shadow .35s;
+}
+html.ui169 .game-shell .field-wrap[data-domain="active"] {
+  border-color: var(--domain-color, #ffe09f);
+  box-shadow:
+    0 0 0 2px #0a0d20,
+    0 0 28px color-mix(in srgb, var(--domain-color, #ffe09f) 48%, transparent),
+    inset 0 0 24px color-mix(in srgb, var(--domain-color, #ffe09f) 22%, transparent);
+}
+html.ui169 .game-shell .field-wrap.is-shatter {
+  animation: ui169-shatter .45s ease-out;
+}
+@keyframes ui169-shatter {
+  0% { filter: brightness(1.8); transform: translateX(-6px); }
+  25% { filter: brightness(1.35); transform: translateX(6px); }
+  55% { transform: translateX(-3px); }
+  100% { filter: brightness(1); transform: translateX(0); }
+}
+
+html.ui169 .arena #stage {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 480 / 140;
+}
+html.ui169 .arena #stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 戦場内オーバーレイを 1680×490 に合わせて最適化（二重zoom廃止による明瞭表示） */
+html.ui169 .stances {
+  inset: auto 20px 10px;
+  gap: 20px;
+}
+html.ui169 .stances span:not(:empty) {
+  font-size: 19px;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: 5px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 3px 12px #0008;
+}
+html.ui169 .stances span[data-blade="fire"] {
+  color: #ffe7b8;
+  border-color: #ff6b3d;
+  background: linear-gradient(120deg, #4f1410ee, #8d2914ee);
+  box-shadow: 0 0 16px #ff5c28aa;
+}
+html.ui169 .stances span[data-blade="ice"] {
+  color: #ecffff;
+  border-color: #7fefff;
+  background: linear-gradient(120deg, #0d2b4dee, #165a7dee);
+  box-shadow: 0 0 16px #6be8ffaa;
+}
+html.ui169 .stances span[data-blade="thunder"] {
+  color: #fffbd2;
+  border-color: #ffe45e;
+  background: linear-gradient(120deg, #321b58ee, #684919ee);
+  box-shadow: 0 0 16px #ffe45eaa;
+}
+html.ui169 .field-wrap #domain-tag:not([hidden]) {
+  top: 12px;
+  padding: 7px 22px;
+  font-size: 22px;
+  gap: 14px;
+  border-radius: 6px;
+}
+html.ui169 .summon-seal {
+  padding: 16px 40px;
+}
+html.ui169 .summon-seal small { font-size: 18px; }
+html.ui169 .summon-seal strong { font-size: 40px; }
+
+html.ui169 .super-call small { font-size: 22px; }
+html.ui169 .super-call b { font-size: 52px; }
+
+html.ui169 .ko-mark strong { font-size: 168px; }
+html.ui169 .ko-mark.is-super #ko-type { font-size: 36px; }
+
+html.ui169 .orders-reveal > div { padding: 24px 36px; }
+html.ui169 .orders-reveal small { font-size: 20px; }
+html.ui169 .orders-reveal b { font-size: 64px; }
+html.ui169 .orders-reveal em { font-size: 52px; }
+html.ui169 #advantage-call { font-size: 36px; bottom: 22px; }
+
+html.ui169 .field-wrap .cinema {
+  gap: 48px;
+  box-shadow: 0 0 0 2px #060a1e, 0 0 42px color-mix(in srgb, var(--flare, #ffce77) 58%, transparent), inset 0 0 30px #06091fcc;
+}
+html.ui169 .cinema canvas {
+  width: 232px;
+  height: 232px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--flare, #ffce77) 75%, transparent));
+}
+html.ui169 .cinema span { font-size: 24px; }
+html.ui169 #cinema #cue { font-size: 24px; text-shadow: 0 0 12px var(--flare, #ffce77); }
+html.ui169 #cinema strong { font-size: 68px; text-shadow: 0 0 22px var(--flare, #ffce77), 3px 4px #080a1c; }
+html.ui169 #cinema.domain-intro #cut-skill { font-size: 82px; }
+html.ui169 #cinema.domain-intro #cut-name { font-size: 30px; }
+
+html.ui169 .victor-card {
+  padding: 24px 44px;
+  min-width: 560px;
+}
+html.ui169 .victor-card .result-label { font-size: 34px; }
+html.ui169 .field-wrap .victor-card h2 { font-size: 54px; margin: 6px 0; }
+html.ui169 .field-wrap .victor-card p { font-size: 22px; }
+html.ui169 .field-wrap .victor-card .moment {
+  font-size: 22px;
+  padding: 10px 18px;
+  margin: 12px auto;
+}
+html.ui169 .victor-card button {
+  font-size: 22px;
+  padding: 10px 28px;
+  border-radius: 6px;
+}
+
+/* ---------- 中央カラム：メッセージ / コマンド / 戦いの記録 ---------- */
+html.ui169 .arena .message-window {
+  grid-row: 4;
+  grid-column: 2;
+  min-height: 112px;
+  margin: 0 0 8px;
+  padding: 10px 18px;
+  gap: 14px;
+  align-items: flex-start;
+  border: 2px solid #e2c48d;
+  border-radius: 8px;
+  background:
+    linear-gradient(110deg, #24396ae6, #111d42f0 45%, #12162ff5),
+    #0c1330;
+  box-shadow: var(--edge), inset 0 1px #ffffff24;
+}
+
+html.ui169 .arena .round-tag {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 4px;
+}
+
+html.ui169 .arena #action-label {
+  font-size: 17px;
+  letter-spacing: .05em;
+}
+
+html.ui169 .arena #message {
+  font-size: 23px;
+  line-height: 1.38;
+  margin: 4px 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+html.ui169 .previous-action {
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+html.ui169 .game-shell .command-deck {
+  grid-row: 5;
+  grid-column: 2;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  gap: 10px;
+  border: 1px solid #8295c2;
+  border-radius: 8px;
+  box-shadow: var(--edge);
+}
+html.ui169 .command-deck button,
+html.ui169 .match-tools select,
+html.ui169 .match-tools > div {
+  font-size: 15px;
+}
+html.ui169 .command-deck button {
+  padding: 8px 13px;
+  white-space: nowrap;
+  flex: none;
+  border-radius: 5px;
+}
+html.ui169 .match-tools select { padding: 7px 8px; border-radius: 4px; }
+html.ui169 .match-tools { gap: 10px; flex: 1; min-width: 0; }
+html.ui169 .match-tools > div { gap: 8px; }
+html.ui169 .command-deck .match-tools .primary {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 18px;
+  font-size: 21px;
+  letter-spacing: .1em;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+html.ui169 .match-tools .primary:enabled {
+  animation: ui169-ready 1.6s ease-in-out infinite;
+}
+@keyframes ui169-ready {
+  50% { box-shadow: inset 0 1px #fffbca, 0 2px #25152f, 0 0 24px #ffc96aaa; }
+}
+
+html.ui169 .match-tools .primary kbd,
+html.ui169 #pause kbd,
+html.ui169 #layout-toggle kbd,
+html.ui169 #fullscreen kbd {
+  margin-left: .55em;
+  padding: 1px 6px;
+  font: 700 .62em/1.4 system-ui, sans-serif;
+  letter-spacing: 0;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: .78;
+  vertical-align: middle;
+}
+html:not(.ui169) .game-shell kbd.ui169-key { display: none; }
+
+html.ui169 #form-error {
+  grid-row: 6;
+  grid-column: 2;
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}
+html.ui169 #form-error:not(:empty) {
+  margin: -2px 0 8px;
+  padding: 5px 12px;
+  border: 1px solid #ff9f9f88;
+  border-radius: 5px;
+  background: #3a1428cc;
+}
+
+/* 戦いの記録：常時展開のライブログ（高さをたっぷり確保） */
+html.ui169 .history {
+  grid-row: 7;
+  grid-column: 2;
+  position: relative;
+  margin: 0;
+  padding: 0 14px;
+  min-height: 0;
+  border: 1px solid #7d93c4;
+  border-radius: 8px;
+  box-shadow: var(--edge);
+  font-size: 15px;
+  overflow: hidden;
+}
+html.ui169 .history summary {
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: default;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: #e3d3a8;
+  border-bottom: 1px solid #8193b344;
+}
+html.ui169 .history summary::-webkit-details-marker { display: none; }
+html.ui169 .history summary span { float: none; margin-left: auto; padding: 1px 10px; }
+html.ui169 .history[open] .history-inner,
+html.ui169 .history .history-inner {
+  position: absolute;
+  top: 36px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 14px 8px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html.ui169 .history-actions { gap: 8px; }
+html.ui169 .history-actions button { font-size: 14px; padding: 5px 12px; border-radius: 4px; }
+html.ui169 .history #log {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6c80ad #0d1734;
+}
+html.ui169 #log li {
+  grid-template-columns: 74px 5.6em 1fr 5ch;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+html.ui169 #log li > span { font-size: 12.5px; }
+html.ui169 #log li > b {
+  font-size: 12px;
+  padding: 2px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.ui169 #log li p { line-height: 1.4; }
+html.ui169 #log:empty::before {
+  content: "対戦が始まると、ここに一手ずつ記録されます";
+  display: block;
+  padding: 26px 4px;
+  color: #8ea0c4;
+  font-size: 15px;
+  text-align: center;
+}
+
+/* キー操作ガイド */
+html.ui169 .key-legend {
+  grid-row: 8;
+  grid-column: 2;
+  align-self: end;
+  justify-content: center;
+  display: flex;
+  gap: 18px;
+  font: 600 13px/1 system-ui, "Yu Gothic", sans-serif;
+  color: #8496bd;
+  pointer-events: none;
+}
+html.ui169 .key-legend kbd {
+  margin-right: 5px;
+  padding: 1px 6px;
+  border: 1px solid #5d6f99;
+  border-radius: 3px;
+  font: inherit;
+  color: #c6d3ef;
+}
+html:not(.ui169) .key-legend { display: none; }
+
+/* --------------------------------------------------------------------------
+   左右の戦士カード（準備中・戦闘中とも見切れゼロ＆情報視認性を大幅向上）
+   -------------------------------------------------------------------------- */
+html.ui169 .dossier {
+  grid-row: 4 / 9;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "entry entry"
+    "cap orders"
+    "attrs compass"
+    "load load";
+  column-gap: 14px;
+  align-content: start;
+  padding: 10px 16px 10px !important;
+  border: 1px solid #7f8fae;
+  border-top: 4px solid var(--team);
+  border-radius: 8px;
+  box-shadow: var(--edge);
+  min-height: 0;
+  overflow: hidden;
+  transition: box-shadow .2s, outline-color .2s;
+}
+
+html.ui169 .dossier.team-0 { grid-column: 1; }
+html.ui169 .dossier.team-1 {
+  grid-column: 3;
+  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "entry entry"
+    "orders cap"
+    "compass attrs"
+    "load load";
+  background: linear-gradient(248deg, var(--base), var(--shade) 85%);
+}
+html.ui169 .dossier + .dossier { border-left: 1px solid #7f8fae; }
+
+html.ui169 .dossier .card-heading { grid-area: head; gap: 10px; align-items: center; }
+html.ui169 .dossier .card-heading > b {
+  font: italic 900 18px/1 system-ui, sans-serif;
+  padding: 4px 10px;
+  color: #0a1024;
+  background: var(--team);
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+}
+html.ui169 .dossier .card-heading .epithet,
+html.ui169 .is-battling .dossier .card-heading .epithet {
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.ui169 .dossier .entry { grid-area: entry; gap: 8px; margin: 6px 0 8px; flex-wrap: nowrap; }
+html.ui169 .dossier .entry > input {
+  font-size: 26px;
+  padding: 4px 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  border-radius: 5px;
+}
+html.ui169 .dossier .entry > input::placeholder {
+  font-size: 20px;
+  font-weight: 700;
+  color: #93a4c7;
+}
+html.ui169 .dossier .entry .gender-choices,
+html.ui169 .dossier .entry .summon { flex: none; }
+html.ui169 .dossier .entry .gender-choices label { flex: none; }
+html.ui169 .is-battling .dossier .entry > input { font-size: 32px; padding: 0 10px; }
+html.ui169 .entry .gender-choices span { font-size: 14px; padding: 8px 10px; }
+html.ui169 .entry .summon { font-size: 16px; min-height: 42px; padding: 6px 14px; border-radius: 5px; }
+
+html.ui169 .dossier .stat-caption { grid-area: cap; margin: 0 0 4px; align-self: end; }
+html.ui169 .stat-caption small { font-size: 13px; }
+html.ui169 .dossier .attributes {
+  grid-area: attrs;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-self: start;
+}
+html.ui169 .dossier .attributes > div { padding: 6px 10px; border-radius: 5px; }
+html.ui169 .dossier .attributes dt { font-size: 14px; }
+html.ui169 .dossier .attributes dd { font-size: 28px; line-height: 1.15; }
+html.ui169 .dossier .attributes small { font-size: 13px; }
+
+html.ui169 .dossier .orders-line,
+html.ui169 body:not(.is-battling) .dossier .orders-line {
+  grid-area: orders;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0 0 4px;
+  text-align: center;
+  align-self: end;
+}
+html.ui169 .dossier .orders-line span,
+html.ui169 body:not(.is-battling) .dossier .orders-line span { font-size: 19px; }
+html.ui169 .dossier .orders-line small,
+html.ui169 body:not(.is-battling) .dossier .orders-line small {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+html.ui169 .dossier .compass,
+html.ui169 body:not(.is-battling) .dossier .compass {
+  grid-area: compass;
+  width: 100%;
+  gap: 4px 6px;
+  align-self: start;
+}
+html.ui169 .dossier .compass button[data-tactic],
+html.ui169 body:not(.is-battling) .dossier .compass button[data-tactic] {
+  font-size: 20px;
+  padding: 4px 2px;
+  border-radius: 5px;
+}
+html.ui169 .dossier .compass button[data-tactic] small { font-size: 12px; }
+html.ui169 .dossier .compass .cycle-mark { font-size: 28px; }
+html.ui169 .dossier .compass:not(:disabled) button[data-tactic]:hover {
+  filter: brightness(1.22);
+  transform: translateY(-1px);
+}
+
+/* 装備・職技・共鳴詳細（カード下部をフル活用＆見切れ防止スクロール） */
+html.ui169 .dossier .loadout-details {
+  grid-area: load;
+  margin-top: 8px;
+  padding-top: 6px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html.ui169 .loadout-details summary {
+  font-size: 15px;
+  flex: none;
+}
+html.ui169 .loadout-details .loadout { font-size: 16px; font-weight: 800; }
+html.ui169 .loadout-details summary .hook { font-size: 14px; }
+html.ui169 .loadout-details summary small { font-size: 12.5px; }
+html.ui169 .signature-note {
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6c80ad #0d1734;
+}
+html.ui169 body:not(.is-battling) .loadout-details[open] .signature-note {
+  position: static;
+  margin-top: 6px;
+  max-height: 132px;
+  padding: 8px 10px;
+  background: #0a122ad9;
+  border: 1px solid #596f9f66;
+  border-radius: 6px;
+}
+
+/* 戦闘中：入力系を隠し、能力値＋作戦＋職技/武器/共鳴の解説をひと目で全表示！ */
+html.ui169 .is-battling .dossier,
+html.ui169 .is-battling .dossier.team-1 {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+  grid-template-areas: "head" "entry" "cap" "attrs" "orders" "load";
+}
+html.ui169 .is-battling .dossier .attributes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html.ui169 .is-battling .dossier .orders-line,
+html.ui169 .is-battling .dossier.team-1 .orders-line {
+  justify-content: flex-start;
+  text-align: left;
+  margin: 8px 0 0;
+}
+html.ui169 .is-battling .dossier.team-1 .orders-line {
+  justify-content: flex-end;
+  text-align: right;
+}
+html.ui169 .is-battling .dossier.team-1 .card-heading,
+html.ui169 .is-battling .dossier.team-1 .stat-caption {
+  flex-direction: row-reverse;
+}
+html.ui169 .is-battling .dossier.team-1 .entry > input { text-align: right; }
+html.ui169 .is-battling .dossier .loadout-details {
+  align-self: stretch;
+  margin-top: 8px;
+}
+html.ui169 .is-battling .dossier .loadout-details .signature-note {
+  display: grid;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 9px 12px;
+  background: #0a122acc;
+  border: 1px solid #637aa855;
+  border-radius: 6px;
+  max-height: 168px;
+}
+
+/* 選択中・行動中のカードの視覚ハイライト */
+html.ui169 .dossier.choosing {
+  outline: 2px solid #ffd98a;
+  outline-offset: -2px;
+  box-shadow: var(--edge), 0 0 22px #ffd98a44;
+}
+html.ui169 .dossier.acting {
+  outline: 3px solid var(--team);
+  outline-offset: -3px;
+  box-shadow: var(--edge), 0 0 28px color-mix(in srgb, var(--team) 48%, transparent);
+}
