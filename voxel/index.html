@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#2a182e">
+  <title>URBAN VOXEL TRAIL — BMX＆スケボー・ダウンヒル</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Compact Live Controls -->
+  <div class="top-controls">
+    <button id="btn-ride" class="ctrl-pill accent" type="button">スケボー [R]</button>
+    <button id="btn-photo" class="ctrl-pill" type="button">📷 瞬間停止 [F]</button>
+    <button id="btn-atmosphere" class="ctrl-pill" type="button">夕暮れ街 [T]</button>
+    <button id="btn-pixel" class="ctrl-pill" type="button">高精細 [P]</button>
+    <button id="btn-mute" class="ctrl-pill" type="button">音ON [M]</button>
+  </div>
+
+  <!-- Callout Banner (PERFECT!! / BACKFLIP!! / CHECKPOINT) -->
+  <div id="callout-banner" class="callout" aria-live="polite"></div>
+
+  <!-- Gameplay HUD + Mobile-First Thumb Controls -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top-left">
+      <div class="score-chip">
+        <span>SCORE</span>
+        <strong id="score-text">0</strong>
+      </div>
+      <div class="speed-chip" id="speed-text">0 km/h</div>
+    </div>
+
+    <div class="hud-progress">
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+      </div>
+      <div id="dist-text" class="dist-text">0m / 602m</div>
+    </div>
+
+    <!-- Live Combo Ticker -->
+    <div id="combo-box" class="combo-box hidden">
+      <div id="combo-calc" class="combo-calc">380 × 1</div>
+      <div id="combo-list" class="combo-list">BARSPIN</div>
+    </div>
+
+    <!-- Mobile-First 2-Thumb Control Deck (works on touch AND desktop click + keyboard!) -->
+    <div class="thumb-deck">
+      <div class="thumb-left">
+        <button id="btn-back" class="pad-btn pad-back" type="button">
+          <strong>◀ BACK</strong>
+          <small>溜め / 後傾バク転</small>
+        </button>
+        <button id="btn-push" class="pad-btn pad-push" type="button">
+          <strong>▶ PEDAL</strong>
+          <small>加速 / 前傾</small>
+        </button>
+      </div>
+
+      <div class="thumb-right">
+        <div class="trick-row">
+          <button id="btn-flip" class="pad-btn pad-flip" type="button">
+            <strong>BARSPIN</strong>
+            <small>[J]</small>
+          </button>
+          <button id="btn-whip" class="pad-btn pad-whip" type="button">
+            <strong>TAILWHIP</strong>
+            <small>[K]</small>
+          </button>
+        </div>
+        <button id="btn-jump" class="pad-btn pad-jump" type="button">
+          <strong>JUMP / LAND</strong>
+          <small>大ジャンプ＆着地合わせ [Space]</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen (Compact so the tall pedaling BMX / pushing Skater shines live!) -->
+  <div id="screen-title" class="overlay-screen title-screen">
+    <div class="title-card">
+      <div class="title-kicker">URBAN DOWNHILL × GREEDY MESHING VOXEL</div>
+      <h1 class="game-title">URBAN VOXEL TRAIL</h1>
+      <p class="game-subtitle">高層ビル屋上 → 空中クレーン → バス飛び越し → 22m大運河メガジャンプ！</p>
+
+      <div class="ride-picker">
+        <button class="ride-choice" type="button">
+          <span class="ride-emoji">🚲</span>
+          <strong>BMX</strong>
+          <small>立ち漕ぎ / Superman / Tailwhip</small>
+        </button>
+        <button class="ride-choice active" type="button">
+          <span class="ride-emoji">🛹</span>
+          <strong>スケボー</strong>
+          <small>重心プッシュ / Christ Air / Benihana</small>
+        </button>
+      </div>
+
+      <div class="guide-compact">
+        <div><strong>左親指 [A/D]</strong>：地上＝溜め＆重心加速（着地時押し続けで<strong>マニュアル継続！</strong>）／ 空中＝バク転＆角度合わせ</div>
+        <div><strong>右親指 [Space/J/K]</strong>：大ジャンプ・<strong>180°リバート</strong>・<strong>レール上技切替</strong>・空中◀▶＋J/Kで必殺技12種！</div>
+      </div>
+
+      <button id="btn-start" class="primary-btn" type="button">DROP IN!（高層ビルから飛び出す）</button>
+      <div class="title-tip">空中技の途中で [F]（📷瞬間停止）を押すと、カッコいい1枚をじっくり眺められます！</div>
+    </div>
+  </div>
+
+  <!-- Finish Screen -->
+  <div id="screen-result" class="overlay-screen hidden">
+    <div class="result-card">
+      <h2 id="result-title">FINISH!</h2>
+      <div id="result-stats" class="result-stats"></div>
+      <div class="result-actions">
+        <button id="btn-retry" class="primary-btn" type="button">もう一本 下る！</button>
+        <button id="btn-back-title" class="secondary-btn" type="button">スタイル変更へ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Error Fallback -->
+  <div id="load-error" class="overlay-screen hidden">
+    <div class="result-card">
+      <h2>Three.js の読み込みに失敗しました</h2>
+      <p class="game-subtitle">インターネット接続を確認して再読み込みしてください。</p>
+    </div>
+  </div>
+
+  <!-- Compact Greedy Meshing Tech Readout (top-left under score on mobile-safe position) -->
+  <div id="tech-stats" class="tech-stats">Loading voxel trail...</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"
+          onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/three@0.147.0/build/three.min.js';s.onload=function(){if(window.__bootTrailGame)window.__bootTrailGame();};s.onerror=function(){var e=document.getElementById('load-error');if(e)e.classList.remove('hidden');};document.head.appendChild(s);"></script>
+  <script src="./voxel-engine.js"></script>
+  <script src="./voxel-models.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./course.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
