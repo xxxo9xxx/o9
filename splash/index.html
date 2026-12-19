@@ -109,7 +109,6 @@ h1 svg{width:100%;max-height:38vh;overflow:visible;filter:drop-shadow(1px 6px 0 
 @media(max-height:595px) and (max-width:700px) and (min-aspect-ratio:1.12){.quick{bottom:16px;left:54%}.quick button{font-size:9px;padding:5px}}
 @media(max-height:595px) and (max-width:700px) and (max-aspect-ratio:1.12){h1 svg{max-height:17vh}.guide{display:none}}
 @media(max-height:345px){.guide{display:none}h1 svg{max-height:25vh}#modeCopy{display:none}}
-
 @media(max-width:515px) and (max-height:595px){
  .quick{bottom:145px}.quick button{font-size:9px}
 }
@@ -146,9 +145,110 @@ dialog .ok{background:#ffda30;width:100%;margin-top:10px}
 @media(min-width:701px) and (pointer:coarse){#points{bottom:143px}}
 @media(max-height:595px) and (pointer:fine) and (min-width:701px){#points{bottom:65px}}
 @media(max-height:380px){#points{display:none}#hint{top:23%}#adventure{top:34%}}
+#rankOpen{display:flex;align-items:center;justify-content:center;gap:5px;color:white;background:#152b60;box-shadow:0 3px 0 #071531}
+#rankOpen:hover{background:#2452a6}
+#rankOpen svg{flex:none}
+#duel{margin:5px auto;background:#132655ed;border-radius:16px;color:#ffef98;font-size:13px;font-weight:900;padding:5px 10px;max-width:fit-content;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#finish #seeRank,#board #publish{background:#ffdf35;padding:8px 17px}
+#board{width:min(94vw,560px);padding:20px;overscroll-behavior:contain}
+#board button,#scope,#nick{font-family:inherit;font-size:14px;background:white;padding:7px 11px;border:2px solid var(--ink);border-radius:22px;font-weight:900;color:var(--ink)}
+#board button:disabled{opacity:.55}
+#board .rankClose{float:right;width:38px;height:38px;font-size:23px;padding:0}
+#board h2{font-size:clamp(26px,4vw,34px);margin:0 0 14px;letter-spacing:-.05em}
+#rankInputs,#rankTabs,.rankFoot,#rankSend{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#rankTabs button{flex:1;white-space:nowrap;padding:7px 0}
+#scope{margin-left:auto;min-width:35%}
+#board button[aria-pressed=true]{color:#fff;background:var(--ink)}
+#board #rankTabs button[aria-pressed=true]{background:#ffde39;color:var(--ink);box-shadow:0 2px var(--ink)}
+#board button:hover{background:#b7f6ff}
+#rankSend{padding:10px;background:#dcf6fb;border-radius:15px;font-weight:850;justify-content:space-between;font-size:13px}
+#nick{width:11em;font-size:16px}
+#rankSend small{font-size:11px;font-weight:650}
+#rankNote,#rankMine{font-size:14px;font-weight:850;line-height:1.5;color:#067081}
+#rankMine:not(:empty){margin-top:6px;color:#193667;background:#fff2ad;padding:8px;border-radius:12px}
+.rankRow{display:flex;align-items:center;gap:8px;border-bottom:2px solid #deebef;padding:8px 0;font-weight:900;font-size:15px}
+.rankRow .position{display:grid;place-items:center;border-radius:50%;width:28px;height:28px;color:#173368;font-weight:1000;font-style:italic}
+.rankRow:nth-child(1) .position{background:#ffd235}.rankRow:nth-child(2) .position{background:#d9e2ec}.rankRow:nth-child(3) .position{background:#ffc290}
+.rankRow svg{width:45px}
+.rankRow strong{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rankRow div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankRow small{display:block;font-size:11px;color:#267187}
+#board .rankRow button{background:#b6f1ff;white-space:nowrap}
+.rankFoot{justify-content:space-between;margin-bottom:0}
+@media(max-width:700px){
+ #intro .tourTools{gap:6px}#intro .tourTools button{padding:5px 9px;font-size:11px}#rankOpen svg{width:14px;height:14px}
+ #board{padding:14px}#board button,#scope{font-size:12px;padding:6px 9px}#nick{width:8em;padding:5px}
+ .rankRow{gap:5px;font-size:13px}.rankRow svg{width:30px}.rankRow .position{width:24px;height:24px}
+ #duel{font-size:10px;padding:4px}
+}
+@media(max-width:355px){#intro .tourTools button{padding:4px 6px;font-size:10px}.rankRow svg{display:none}}
+@media(max-height:610px) and (min-aspect-ratio:1.15){#intro .tourTools{right:1%;gap:4px;top:2%}#intro .tourTools button{padding:4px 7px;font-size:11px}}
+#modeCopy{display:block;margin-top:10px;min-height:0}
+.modedescr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;flex-direction:row}
+.modedescr strong{font-weight:1000}
+#modeDesc{font-size:12px}
+#modeOptions .typebutton svg{width:94%;height:clamp(37px,6.1vh,59px);margin-bottom:2px;filter:drop-shadow(0 2px 0 #0c3d6826)}
+#props{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 6%;width:100%;font-size:13px}
+#props .stat{display:flex;align-items:center;justify-content:space-between;font-weight:900;line-height:1.1}
+#props b{font:900 clamp(14px,1.34vw,20px)/1 system-ui;color:#ffad00;letter-spacing:1px;-webkit-text-stroke:.7px #693f08}
+#props em{font-style:normal;color:#95abbc;-webkit-text-stroke:0}
+@media(max-width:960px),(max-height:660px){#props b{font-size:13px}#props .stat{font-size:11px}#modeDesc{display:none}#modeCopy .modedescr{display:none}#modeOptions .typebutton svg{height:32px}}
+@media(max-height:510px){#props{margin-top:3px;gap:2px 4%}#modeOptions .typebutton svg{height:24px}#props b{font-size:11px}}
+@media(max-width:700px) and (min-height:740px){#modeOptions .typebutton svg{height:39px}#props b{font-size:15px}}
+/* Single racing display. Keep course information in the pause sheet. */
+#hud .bottomleft,#hud .tagline{display:none}
+#hud .raceclock,#hud .drive{top:18px;bottom:auto;border-radius:18px;text-align:center;min-width:0;width:clamp(146px,14vw,193px);padding:9px 12px 10px;font-variant-numeric:tabular-nums;border-width:3px;box-shadow:0 4px var(--ink)}
+#hud .raceclock{left:18px}
+#hud .drive{right:18px}
+#hud .raceclock .digits,#hud .drive .num{font:1000 clamp(25px,2.42vw,35px)/1.09 system-ui;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#hud .drive .num{font-size:clamp(31px,3.1vw,46px);font-style:italic}
+#hud .drive .reading{justify-content:center}
+#hud .drive .meter{height:8px;margin:7px 0 3px;background:#c6e2ec}
+#hud #points{display:block;position:static;background:none;color:#116585;box-shadow:none;font-size:clamp(13px,1.2vw,17px);line-height:1.15;padding:4px 0 0;font-weight:950}
+#hud .stage-name{margin-top:9px;border-radius:18px;font-size:14px}
+#hud .headup{top:22px;width:37vw}
+#hud .quick{right:21px;left:auto;bottom:21px;transform:none}
+#hold{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--ink);box-shadow:0 3px var(--ink);border:3px solid var(--ink);padding:0}
+#hud #callout{top:17%;font-size:clamp(19px,2.65vw,36px);white-space:nowrap}
+#hud #hint,#hud #adventure{top:auto;bottom:93px;max-width:92vw;white-space:nowrap;font-size:clamp(12px,1.3vw,18px);border:2px solid var(--ink);border-radius:30px;line-height:1.32;padding:7px 16px}
+#hud #hint{background:var(--cream)}
+#hud #hint:not([hidden]),#hud #adventure:not([hidden]){display:block}
+#gates{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap;font-size:clamp(13px,1.43vw,20px)}
+#gates button{padding:7px 12px;border:2px solid var(--ink);color:var(--ink);background:var(--cream);font-weight:1000;border-radius:32px;box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;gap:6px}
+#gates button{pointer-events:auto;font:inherit;font-weight:950;line-height:1.35}#gates i{display:inline-block;width:1em;height:1em;border-radius:100%;border:2px solid var(--ink);background:var(--mark)}
+#gates .chosen{background:#ffe52d;transform:translateY(-4px);box-shadow:0 5px 0 var(--ink)}
+#hud:has(#gates:not([hidden])) #callout{display:none}
+.mapRow,.toggles{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px auto}
+#pause #minis{position:static;width:110px;padding:5px;border-width:2px;box-shadow:none;background:#e1f7fa}
+.pauseStats{min-width:145px}.pauseStats .statsline{font-size:14px}
+#pause button,#finish button{border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:var(--ink);border-radius:40px;font-weight:900;background:var(--cream)}
+#pause .go,#finish .go{background:#ffdd26}
+.toggles button{padding:7px 13px}
+#records{margin:14px auto;color:#126286;font-size:14px;font-weight:850}
+#records summary{cursor:pointer}#stats{margin:6px;font-weight:750;color:var(--ink);line-height:1.7}
+#detail{line-height:1.65}#detail b{font-size:1.35em;color:#087489}
+@media(max-width:700px),(max-height:510px),(pointer:coarse){
+ #hud .raceclock,#hud .drive{top:10px;box-shadow:0 3px var(--ink);width:clamp(94px,26vw,132px);border-radius:14px;padding:6px 5px;border-width:2px}
+ #hud .raceclock{left:9px}#hud .drive{right:9px}
+ #hud .raceclock .digits{font-size:clamp(17px,4.95vw,23px)}
+ #hud #points{font-size:12px;padding-top:3px}
+ #hud .drive .num{font-size:26px}#hud .drive small{font-size:10px}
+ #hud .drive .meter{height:5px;margin:5px 4px 3px}
+ #hud .headup{top:13px;width:33vw}#hud .stagebar{height:11px;border-width:2px}
+ #hud .stage-name{font-size:11px;padding:3px 6px;letter-spacing:0}
+ #hud .quick{bottom:20px;left:54%;right:auto;transform:translateX(-50%)}
+ #hold{height:40px;width:40px}
+ #gates{font-size:12px;gap:4px;top:max(12%,80px)}
+ #gates button{padding:6px;gap:4px}
+ #hud #hint,#hud #adventure{font-size:12px;bottom:88px;padding:6px 11px}
+ #hud #callout{top:max(14%,77px);font-size:21px}
+}
+@media(max-width:355px){#hud .quick{left:55%}#touch{left:6px;right:6px}#touch button{min-width:51px}#hud .stage-name{display:none}#gates button{padding:4px}}
+@media(max-height:460px){#hud #hint,#hud #adventure{bottom:70px;font-size:11px}#gates{top:17%}}
+@media(max-height:510px) and (min-width:701px) and (pointer:fine){#hud .quick{right:14px;left:auto}}
 </style>
 <canvas id="scene" aria-label="ハーフパイプ型の3Dウォータースライダー"></canvas><canvas id="rush" aria-hidden="true"></canvas>
-<section class="overlay" id="intro"><div class="tourTools"><button id="how">？ あそびかた</button><button id="trial">↻ ループ練習</button></div><div class="launchpad">
+<section class="overlay" id="intro"><div class="tourTools"><button id="rankOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4H2Q2 12 9 12M18 4H22Q22 12 15 12M12 13V20M7 21H17" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M5 2H19Q19 15 12 15T5 2" fill="#ffdb32"/></svg> ランキング</button><button id="how">？ あそびかた</button><button id="trial">↻ ループ練習</button></div><div class="launchpad">
 <h1 aria-label="SPLASH LOOP! ハーフパイプツアー">
 <svg viewBox="0 0 526 252" aria-hidden="true" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round">
 <defs>
@@ -188,32 +288,43 @@ dialog .ok{background:#ffda30;width:100%;margin-top:10px}
 <div class="guide"><span class="desktopGuide"><kbd>← →</kbd> または <kbd>A D</kbd> で左右　<kbd>Space</kbd> 長押しで減速</span><span class="phoneGuide">左右で移動　ブレーキ長押しで減速</span></div>
 </div></section>
 <div id="hud" hidden>
-<div class="raceclock pane"><div class="tagline">TIME ATTACK</div><div class="digits" id="time">00:00.00</div><div class="statsline"><span>BEST</span><b id="best">--:--.--</b></div><div class="statsline"><span id="kit"></span><b id="cp"></b></div></div>
-<div class="headup"><div class="stagebar" id="stagebar"><div class="fill" id="raceprogress"></div></div><span class="stage-name" id="sector"></span></div>
-<div class="pane" id="minis"><svg class="map" id="map" viewBox="0 0 112 91" aria-label="コースマップ"></svg><div class="rightbar"><span>高度</span><span><b id="alt">0</b> m</span></div></div>
+<div class="raceclock pane"><div class="tagline">TIME ATTACK</div><div class="digits" id="time">00:00.00</div><div id="points"></div></div>
+<div class="headup"><div class="stagebar" id="stagebar"><div class="fill" id="raceprogress"></div></div><span class="stage-name" id="sector"></span><div id="duel" hidden></div></div>
+<div id="gates" hidden></div>
 <div id="callout" role="status"></div><div id="hint" hidden></div>
-<div id="adventure" hidden></div><div id="points"></div>
+<div id="adventure" hidden></div>
 <div class="bottomleft"><div class="flowbox pane"><div class="small">連続滑走 <span id="flowval">0%</span></div><div class="lilprog"><b id="flow"></b></div></div><div class="keys pane"><kbd>← → / A D</kbd> 左右　 <kbd>R</kbd> 再挑戦　 <kbd>F</kbd> 全画面</div></div>
 <div class="drive"><div class="reading"><span class="num" id="km">0</span><small>km/h</small></div><div class="meter"><b id="speedfill"></b></div></div>
-<div class="quick"><button id="mix" aria-pressed="true">音 ON</button><button id="calm" aria-pressed="false">演出 標準</button><button id="hold">一時停止</button></div>
+<div class="quick"><button id="hold" aria-label="一時停止"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.6"/><rect x="12" y="2" width="5" height="16" rx="1.6"/></svg></button></div>
 </div>
 <div id="counter" hidden>3</div>
 <div class="touch" id="touch" hidden><button id="left" aria-label="左">←</button><button id="right" aria-label="右">→</button><button id="brake" aria-label="ブレーキ" aria-pressed="false"><span>ブレーキ</span><b>SPACE</b></button></div>
-<section class="overlay dim" id="finish" hidden><div class="sheet"><div class="tagline" id="record">FINISH</div><h2 id="result"></h2><p id="detail"></p><div id="splits"></div><div class="buttons"><button id="retry" class="go">同じ滑り方でもう一度</button><button id="change">滑り方を選ぶ</button></div></div></section>
-<section class="overlay dim" id="pause" hidden><div class="sheet"><div class="tagline">PAUSED</div><h2>一時停止</h2><button class="switcher" id="ghostToggle">ゴースト ON</button><div class="buttons"><button id="resume" class="go">続ける</button><button id="again">最初から</button><button id="menu">滑り方を選ぶ</button></div></div></section>
+<section class="overlay dim" id="finish" hidden><div class="sheet"><div class="tagline" id="record">FINISH</div><h2 id="result"></h2><p id="detail"></p><div id="rankActions"><button id="seeRank">ランキングに登録</button></div><details id="records"><summary>走行データ</summary><div id="stats"></div><div id="splits"></div></details><div class="buttons"><button id="retry" class="go">同じ滑り方でもう一度</button><button id="change">滑り方を選ぶ</button></div></div></section>
+<section class="overlay dim" id="pause" hidden><div class="sheet"><div class="tagline">PAUSED</div><h2>一時停止</h2><div class="mapRow"><div class="pane" id="minis"><svg class="map" id="map" viewBox="0 0 112 91" aria-label="コースマップ"></svg><div class="rightbar"><span>高度</span><span><b id="alt">0</b> m</span></div></div><div class="pauseStats"><div class="statsline"><span>BEST</span><b id="best">--:--.--</b></div><div class="statsline"><span id="kit"></span><b id="cp"></b></div></div></div><div class="toggles"><button id="mix" aria-pressed="true">音 ON</button><button id="calm" aria-pressed="false">演出 標準</button></div><button class="switcher" id="ghostToggle">ゴースト ON</button><div class="buttons"><button id="resume" class="go">続ける</button><button id="again">最初から</button><button id="menu">滑り方を選ぶ</button></div></div></section>
 <dialog id="rules" aria-labelledby="ruleTitle"><button id="closeGuide" aria-label="閉じる" autofocus>×</button><div class="tagline">SPLASH LOOP!　 /　 HALFPIPE TOUR</div>
 <h2 id="ruleTitle">最速タイムに挑戦！</h2>
 <p>左右キーか A・D で移動。自動で加速するよ。急カーブの手前で Space かブレーキを長押し。スマホは左右のボタンやドラッグで操作。</p>
-<h3>どこまで攻める？</h3>
-<p>縁ギリギリで加速。金色の壁は空中ショートカット、緑の壁はトンネルの屋根へ。手前から壁に寄せて、飛んだらいったん手を離そう。</p>
+<h3>ジャンプ台で3つのコースを選ぼう</h3>
+<p>オレンジの台から飛んだら左右操作か画面上のボタンで輪を選ぼう。中央はトンネル、ピンクは近道、緑は屋根。★の輪は全員共通。近道は中央に着地すると速度を保てるよ。ブイやアヒルのすれすれを通ると加速。6秒以内に重ねると最大5倍の得点！</p>
+<h3>トンネルで回転加速</h3><p>左右どちらかを押し続けると天井まで滑れるよ。1周ごとに加速！ 出口では自動で下に戻るよ。金色の壁を登ると別の近道へ。</p>
 <h3>360°ループ</h3>
 <p>進入速度が250 km/h以上なら成功。200〜249 km/hなら中央を狙おう。失速したら、すり鉢で矢印の方向を押して早めに脱出！</p>
 <h3>空中技と着水</h3>
-<p>空中でブレーキを押すと上昇中は後転、降下中は前転。左右も押すと横回転。別のコースに着地するとボーナス。海の赤い的に当たると救助ペナルティ免除！</p>
+<p>上下キーで後転・前転、Z・Xで左右ロール、Cでスピン。空中でSpaceを押すと自動で技を選ぶよ。スマホは上下左右にフリック、タップでスピン。違う技をつなぎ、コースに着地すると得点と加速がアップ！</p>
+<p>飛び出しても左右で空中移動。下のコースに近づくと吸い寄せられるよ。海の赤い的に当てると復帰ペナルティなし。</p>
 <h3>水切りと分かれ道</h3>
 <p>急降下の先は水面を3回バウンド。中央で加速し、対岸のコースに着地しよう。その先は左が安全、右はアヒルをよける近道。</p>
-<p>タイムと技の得点は別々に記録。2回目からは同じ滑り方の自己ベストが水色のゴーストで登場するよ。</p>
+<p>得点が高いほど最高速もアップ。2回目からは同じ滑り方の自己ベストが水色のゴーストで登場するよ。</p>
 <button class="ok" id="understood">わかった！</button></dialog>
+<dialog id="board" aria-labelledby="rankTitle">
+ <header><button class="rankClose" id="rankClose" aria-label="閉じる">×</button>
+ <div class="tagline">SPLASH LOOP!　/　SEASON 01</div><h2 id="rankTitle">ランキング</h2></header>
+ <div id="rankInputs"><button id="world" aria-pressed="true">世界</button><button id="local" aria-pressed="false">この端末</button><select id="scope" aria-label="滑り方で絞り込み"><option value="all">全ての滑り方</option></select></div>
+ <div id="rankTabs"></div>
+ <div id="rankSend" hidden><label>公開名 <input id="nick" autocomplete="off" placeholder="ニックネーム" maxlength="12"/></label><button id="publish">記録を送信</button><small>完走記録とゲームの操作履歴がゴーストとして公開されます。</small></div>
+ <div id="rankNote" aria-live="polite"></div><div id="rankMine"></div>
+ <div id="rankList"></div><div class="rankFoot"><button id="refresh">更新</button><button id="nearRival" hidden>ひとつ上のタイムと対戦</button></div>
+</dialog>
 <script>
 "use strict";
 const $=s=>document.getElementById(s), cvs=$("scene");
@@ -227,21 +338,22 @@ attribute float tide;
 uniform mat4 vp;
 uniform vec3 eye;
 uniform float outline;
+varying vec3 normalWS;
 varying vec3 col;
 varying vec2 st;
 varying float water,fog;
 void main(){
  vec4 clip=vp*vec4(a,1.);
  gl_Position=clip;
- col=c;st=uv;water=tide;fog=smoothstep(58.,700.,length(a-eye));
+ normalWS=vec3(0.);col=c;st=uv;water=tide;fog=smoothstep(58.,700.,length(a-eye));
  if(tide < -1.5){
    vec3 N=vec3(uv, tide+3.);
-   water=0.;
+   normalWS=N;water=-2.;
    if(outline>0.){
      vec4 offset=vp*vec4(N,0.);
      gl_Position.xy+=offset.xy*min(.031,clip.w*outline);
      gl_Position.z+=.00012*clip.w;
-     col=vec3(.044,.082,.177);
+     water=0.;col=vec3(.044,.082,.177);
    }
  }else if(outline>0.) gl_Position=vec4(2.,2.,2.,1.);
 }`;
@@ -250,10 +362,18 @@ precision mediump float;
 varying vec3 col;
 varying vec2 st;
 varying float water,fog;
+varying vec3 normalWS;
 uniform float tick,ghostAlpha;
 void main(){
  vec3 rgb=col;
- if(water>1.5){
+ if(water < -1.5){
+   float nd=dot(normalize(normalWS),normalize(vec3(-.47,.8,-.37)));
+   float lum=.795+.167*smoothstep(-.25,.075,nd)+.08*smoothstep(.33,.64,nd);
+   rgb*=vec3(lum,lum,lum+.045);
+ }else if(water<-.5){
+   float d=dot(st,st);
+   gl_FragColor=vec4(rgb,.32*(1.-smoothstep(.04,1.,d)));return;
+ }else if(water>1.5){
    vec2 q=st*vec2(.5712,1.37088);
    float h=sin(q.y+sin(q.x+tick*.47)*1.2+tick)+.53*sin(q.y*1.5-q.x+tick*.77);
    rgb=mix(vec3(.03,.65,.86),vec3(.08,.81,.86),.58+.21*h);
@@ -376,9 +496,9 @@ const atTrack=(f,x,y=0)=>add(f.p,add(mul(f.r,x),mul(f.up||upY,y)));
 const SEA=-3.30;
 const tunnels=[[5,11,5.35,'アクアトンネル'],[21,28,5.55,'ネオンリーフ'],[37,44,5.35,'ミントケーブ'],[54,60,5.65,'サンセットチューブ']].map(([a,b,h,name])=>({from:nodes[a],to:nodes[b],h,name}));
 const checks=[nodes[14],nodes[31],nodes[47],nodes[64]], sepA=[0,17,33,49], sectors=[{s:0,name:'雲上スタート'},{s:nodes[17],name:'コーラル・キャニオン'},{s:nodes[33],name:'ライム・ガーデン'},{s:nodes[49],name:'ブルー・ラグーン'},{s:nodes[64],name:'サンセット・ピア'}];
-const ramps=[nodes[0]+16,nodes[4]+7,nodes[9]+1,nodes[13]-16,nodes[16]+3,nodes[21]+4,nodes[25]+11,nodes[30]-16,nodes[34]+1,nodes[39]+6,nodes[45]-6,nodes[48]-8,nodes[54]+8,nodes[58]+1,nodes[64]+5,nodes[66]+5];
+const ramps=[nodes[4]+7,nodes[9]+1,nodes[13]-16,nodes[16]+3,nodes[21]+4,nodes[25]+11,nodes[30]-16,nodes[34]+1,nodes[39]+6,nodes[45]-6,nodes[48]-8,nodes[54]+8,nodes[58]+1,nodes[64]+5,nodes[66]+5];
 ramps.push(nodes[32]+57,park.loop-65,park.loop-24,park.join+34);
-const bumpers=[[4,-1.80],[13,1.78],[18,-1.8],[30,1.75],[35,1.74],[47,1.86],[53,1.79],[62,-1.78],[65,1.85]].map(([i,x])=>({s:nodes[i]+6,x}));
+const bumpers=[[13,1.78],[18,-1.8],[30,1.75],[35,1.74],[47,1.86],[62,-1.78],[65,1.85]].map(([i,x])=>({s:nodes[i]+6,x}));
 const finishFrame=frame(end),goalPos=add(frame(total).p,mul(frame(total).f,13));
 const pools=[{x:route[8][0]+18,z:route[8][2]+36,w:26,d:45},{x:route[32][0]-40,z:route[32][2]+20,w:34,d:19},{x:goalPos[0],z:goalPos[2],w:38,d:34,goal:true}];
 const cutSpecs=[[2,12,9],[19,29,10.9],[35,45,10.0],[51,61,9.7],[66,null,17.8]].map(([i,j,rise],idx)=>{let s=nodes[i]+5, a=frame(s),b=j==null?goalPos:frame(nodes[j]+4).p;return{s,before:12,after:12,dest:j==null?end:nodes[j]+4,side:Math.sign(dot(a.r,sub(b,a.p)))||1,rise,pool:j==null}});
@@ -398,6 +518,22 @@ const drain=t=>[191-51*ease(t**1.85),114-6*(1-(1-t)**3)-10*ease(t**6),730+148*t*
 const inGap=s=>s>park.skip&&s<park.shore;
 const inGym=s=>s>=park.loop&&s<=park.bottom;
 const waterGap=s=>Math.max(0,Math.sin(Math.PI*((s-park.skip)/48%1)))*3.35;
+const tubeAt=s=>tunnels.find(t=>s>=t.from&&s<t.to);
+const pads3=tunnels.map((t,i)=>{
+ const s=t.from-81,gate=s+38,dest=cutSpecs[i].dest,axis=frame(gate);
+ const cutSide=Math.sign(dot(axis.r,sub(frame(dest).p,axis.p)))||1;
+ return {s,gate,axis,t,dest,cutSide,i};
+});
+const gatePoint=(j,x)=>atTrack(j.axis,x*6.3,10.4);
+const gateRoute=(j,x)=>!x?'トンネル':x===j.cutSide?'近道':'屋根';
+const gateHex=(j,x)=>!x?'10cdde':x===j.cutSide?'ff4277':'69d940';
+const rampRise=s=>{const p=pads3.find(o=>s>=o.s-15&&s<=o.s);return p?2.33*((s-p.s+15)/15)**2:0};
+const tunnelPos=(t,a)=>[2.95*Math.sin(a),.07+(t.h*.5-.15)*(1-Math.cos(a))];
+function tunnelFrame(s,t,a){
+ const g=frame(s),c=Math.cos(a),v=Math.sin(a);
+ const r=norm(add(mul(g.r,c),[0,v,0])),u=norm(cross(r,g.f));
+ return {p:atTrack(g,...tunnelPos(t,a)),r,f:g.f,up:u};
+}
 const fork=cutSpecs[0].s,land=cutSpecs[0].dest;
 const world=[];
 const tubeSurface=x=>1.84*Math.pow(Math.abs(x)/3.12,2.12);
@@ -417,7 +553,8 @@ const aqBands=[['12c4ec','37d8ef'],['19bce7','4cdef0'],['05bfc8','2addd8'],['239
 const aqBed=[-2.06,-1.56,-.92,0,.92,1.56,2.06];
 const night=s=>s>=tunnels[1].from&&s<tunnels[1].to||s>=tunnels[3].from&&s<tunnels[3].to;
 for(let lane=0;lane<=1;lane++)for(let s=lane?park.fork:0,idx=0;s<(lane?park.join:total)-.0001;idx++){
- const n=Math.min(lane?park.join:total,s+(inGym(s)?1.2:2.4),s<park.skip?park.skip:Infinity);
+ const tunnel=tubeAt(s);if(tunnel){s=tunnel.to;continue}
+ const n=Math.min(...tunnels.map(t=>s<t.from?t.from:Infinity),lane?park.join:total,s+(inGym(s)?1.2:2.4),s<park.skip?park.skip:Infinity);
  if(inGap((s+n)*.5)){s=park.shore;continue}
  const f=travel(s,lane),g=travel(n,lane),region=aqSector(s),K=aqPalette[region],stripeIx=Math.floor(s/9.6)&1;
  const dark=night(s),loop=inGym(s);
@@ -435,7 +572,7 @@ for(let lane=0;lane<=1;lane++)for(let s=lane?park.fork:0,idx=0;s<(lane?park.join
     quad(world,aqSurface(f,sg*2.06),atTrack(f,sg*3.15,.17),atTrack(g,sg*3.15,.17),aqSurface(g,sg*2.06),bedColor,false);
     continue;
   }
-  const rim=cutSpecs.find(o=>o.side===sg&&s>=o.s-o.before&&s<o.s+o.after),roof=tunnels.find((t,i)=>sg===(i%2?-1:1)&&s>=t.from-26&&s<t.from-5);
+  const rim=cutSpecs.find(o=>o.side===sg&&s>=o.s-o.before&&s<o.s+o.after),roof=false;
   const stripe=dark?col(stripeIx?'19fdff':'ff4afa'):lane?aqMint:loop?aqGold:rim?(idx%2?aqGold:col('fff59d')):roof?(idx%2?aqMint:aqWhite):K[3];
   for(const [a,b,k] of [[2.06,2.24,K[6]],[2.24,2.32,K[5]],[2.32,2.62,alt],[2.62,2.86,alt],[2.86,2.98,stripe],[2.98,3.12,alt]]){
    aqRibbon(f,g,sg*a,tubeSurface(a),sg*b,tubeSurface(b),k);}
@@ -445,7 +582,7 @@ for(let lane=0;lane<=1;lane++)for(let s=lane?park.fork:0,idx=0;s<(lane?park.join
 s=n;}
 // Chamfered seams and double cadence ticks sit on the face of the walls, not over the rider.
 for(let s=4;s<end;s+=7.2){const z=aqSector(s),K=aqPalette[z];
- if(inGap(s)||s>park.fork-2&&s<park.join+2)continue;
+ if(tubeAt(s)||inGap(s)||s>park.fork-2&&s<park.join+2)continue;
  for(const sg of [-1,1]){for(const [a,b] of [[2.31,2.62],[2.62,2.86]])aqPaint(s,s+.11,sg*a,sg*b,col('a5d5d4'),.021);
   if(Math.floor(s/7.2)%3!==0)aqPaint(s+.12,s+1.0,sg*2.42,sg*2.69,K[3],.04);
   if(Math.floor(s/7.2)%3===1)aqPaint(s+1.33,s+1.74,sg*2.42,sg*2.69,K[3],.04);
@@ -454,7 +591,7 @@ function aqChevron(s,x,spread,k){
  const f=frame(s),g=frame(s+.57),h=frame(s+.94),j=frame(s+.37);
  for(const sg of [-1,1]){let a=x+sg*spread;quad(world,aqSurface(f,a,.085),aqSurface(g,x,.085),aqSurface(h,x,.085),aqSurface(j,a,.085),k,false);}
 }
-for(const s of ramps){for(let i=0;i<5;i++){aqChevron(s+i*1.55,0,1.02,col('1362af'));aqChevron(s+i*1.55+.19,0,1.02,i%2?col('ffee3e'):aqWhite);}}
+for(const s of ramps){if(tubeAt(s)||rampRise(s)||rampRise(s+9))continue;for(let i=0;i<5;i++){aqChevron(s+i*1.55+.19,0,1.02,i%2?col('ffee3e'):aqWhite);}}
 function aqPortal(s,finish=false){
  const f=frame(s),K=aqPalette[aqSector(s)],pap=finish?aqRed:K[3],a=(x,y)=>atTrack(f,x,y);
  for(const sg of [-1,1]){
@@ -470,14 +607,42 @@ function aqRing(p,r,R,c,mini=false){
  for(let j=0;j<N;j++){const a=j*TAU/N,b=(j+1)*TAU/N;const k=j%5===0?aqWhite:c;quad(world,v(a,R-.14),v(b,R-.14),v(b,R+.14),v(a,R+.14),k,false);
  if(!mini&&j%5<2)quad(world,v(a,R+.23),v(b,R+.23),v(b,R+.275),v(a,R+.275),aqWhite,false);}
 }
+// A scooped take-off and three colour-coded gates.
+for(const j of pads3){
+ const rampP=(s,x,h=0)=>atTrack(frame(s),x,rampRise(s)+tubeSurface(x)+.105+h);
+ for(let i=0;i<15;i++){
+   const s=j.s-15+i;
+   for(let k=-6;k<6;k++){
+     let x=k*.54,y=x+.54,edge=k===-6||k===5;
+     quad(world,rampP(s,x),rampP(s,y),rampP(s+1,y),rampP(s+1,x),edge?(i%4<2?aqWhite:aqRed):i>12?aqGold:col('ff6a25'),false)
+   }
+   for(const d of [-1,1]){
+     const x=3.24*d;
+     quad(world,rampP(s,x),rampP(s+1,x),atTrack(frame(s+1),x,1.4),atTrack(frame(s),x,1.4),aqRed,false);
+   }
+   if(i===1||i===5||i===9)for(const d of [-1,1]){
+     const A=(x,z)=>rampP(s+z,d*x,.11);
+     for(let c=0;c<4;c++){
+       const a=c/4,b=(c+1)/4,lo=t=>A(2.1*t,1.55*(1-t)),hi=t=>A(2.1*t,2.55-1.55*t);
+       quad(world,lo(a),hi(a),hi(b),lo(b),aqWhite,false)
+     }
+   }
+ }
+ for(let k=-1;k<=1;k++){
+   const p=gatePoint(j,k),r=j.axis.r;
+   aqRing(p,r,2.91,aqInk);aqRing(p,r,2.64,col(gateHex(j,k)));aqRing(p,r,2.36,col(gateHex(j,k)));
+   const mark=(x,y)=>add(add(p,mul(r,x)),[0,y,0]);
+   for(let d of [-1,1])quad(world,mark(d*1.25,-1.1),mark(0,-.45),mark(0,-.85),mark(d*1.25,-1.5),aqWhite,false);
+ }
+}
 cutSpecs.forEach((o,j)=>{
  const a=frame(o.s),b=o.pool?[pools[2].x,-1.886,pools[2].z]:frame(o.dest).p,orig=atTrack(a,o.side*2.66,tubeSurface(2.66)),v=sub(b,orig),r=norm(cross(v,[0,1,0])),T=(o.rise+Math.sqrt(Math.max(4,o.rise*o.rise-2*18.2*v[1])))/18.2;
- for(const t of [.25,.52,.78]){let p=mix(orig,b,t);p[1]+=(18.2*T*T*.5*t*(1-t))+.8;aqRing(p,r,2.25,o.pool?col('ff7aae'):aqGold);}
+ for(const t of [.25,.52,.78]){let p=mix(orig,b,t);p[1]+=(18.2*T*T*.58*t*(1-t))+.8;aqRing(p,r,2.25,o.pool?col('ff7aae'):aqGold);}
  // Diagonals climb only the permitted wall, so the dry centre line is never mistaken for an ejector.
  for(let s=o.s-48;s<o.s-o.before-1;s+=4.1){const sg=o.side;aqPaint(s,s+1.48,sg*2.48,sg*2.72,aqGold,.045);aqPaint(s-.31,s-.06,sg*2.48,sg*2.72,col('e68a40'),.046);}
  for(let s=o.s-o.before;s<o.s+o.after;s+=2.2){const sg=o.side,k=aqGold;for(let j=0;j<4;j++){const w=1.6+j*.35;const f=frame(s+j*.40),g=frame(s+j*.40+.40),h=frame(s+j*.40+.8),d=frame(s+j*.40+.40);quad(world,aqSurface(f,sg*w,.038),aqSurface(g,sg*(w+.35),.038),aqSurface(h,sg*(w+.35),.038),aqSurface(d,sg*w,.038),k,false);}}
 });
-for(const [ti,t] of tunnels.entries())for(let s=t.from-26;s<t.from-5;s+=2.5){const sg=ti%2?-1:1;aqPaint(s,s+1.55,sg*2.13,sg*2.55,aqMint,.08);}
+// Roof routes now use the green gates.
 for(const o of bumpers){const f=frame(o.s),p=aqSurface(f,o.x,.48),hs=.53;const n=12;
  for(let j=0;j<5;j++){const lat0=(-.5+j/5)*Math.PI,lat1=(-.5+(j+1)/5)*Math.PI;for(let k=0;k<n;k++){let v=(L,K)=>add(p,[.56*Math.cos(L)*Math.cos(K*TAU/n),hs*Math.sin(L),.56*Math.cos(L)*Math.sin(K*TAU/n)]);quad(world,v(lat0,k),v(lat0,k+1),v(lat1,k+1),v(lat1,k),j===2?aqWhite:aqRed);}}
  sphere(world,add(p,[0,hs+.08,0]),[.12,.12,.12],aqGold,6,3);}
@@ -625,60 +790,36 @@ aqBoat(-188,-126,aqRed);aqBoat(-234,-86,aqGold);aqBoat(-80,26,col('ffad87'));aqB
  const at=(f,v)=>atTrack(f,v[0],v[1]);
  for(let idx=0;idx<tunnels.length;idx++){
   const {from,to,h}=tunnels[idx], second=idx%2;
-  const shell=paint(['249fc2','f0835a','5fbd83','2d9fd3'][idx]),baseShade=paint(['122057','090420','0e3a60','040623'][idx]),inside=paint(['3356b1','25105a','196d88','16104a'][idx]),hot=paint(['8ffcff','ff50dc','91ffce','ffe281'][idx]),ink=paint('14264a'),edge=paint(second?'ff6993':'41dbe7'),stripe=paint(second?'ffe061':'ecfaff'),skin=paint(['92dbdd','ffba91','a6e9b4','8ad7ea'][idx]),water=paint('35c9e1');
-  // Outer and inner liner meet on angular shoulders; the central 4.4 metres of roof form a planar riding surface.
-  const I=[[-3.44,.67],[-3.44,2.20],[-2.77,h-.49],[-2.02,h-.18],[2.02,h-.18],[2.77,h-.49],[3.44,2.20],[3.44,.67]];
-  const O=[[-3.77,.62],[-3.77,2.24],[-3.00,h-.33],[-2.23,h],[2.23,h],[3.00,h-.33],[3.77,2.24],[3.77,.62]];
-  const point=(s,x,y)=>atTrack(frame(s),x,y);
-  function ribbon(a,b,x,y,c,lit=false){const f=frame(a),g=frame(b);quad(world,at(f,x),at(f,y),at(g,y),at(g,x),c,lit)}
-  function metalBand(s,w,front=false){
-    const a=frame(s),b=frame(Math.min(to,s+w));
-    for(let k=0;k<7;k++){
-      const x=O[k],y=O[k+1],ix=I[k],iy=I[k+1],lift=v=>[v[0]*(1+.009*Math.abs(v[0])/3.7),v[1]+.022];
-      if(k!==3)quad(world,at(a,lift(x)),at(a,lift(y)),at(b,lift(y)),at(b,lift(x)),k%2?skin:edge,false);
-      // Interior ring trim is shallow so the chase camera has full clearance.
-      const inner=t=>[t[0]*.986,t[1]-.025];
-      quad(world,at(a,inner(ix)),at(b,inner(ix)),at(b,inner(iy)),at(a,inner(iy)),front?aqWhite:hot,false);
+  const outer=paint(['27afc6','8248e4','31bc91','385eed'][idx]), base=paint(second?'160d45':'1667ac'),line=paint(second?'ed57ff':'65fff1'),bright=paint(second?'35eaff':'ffec55');
+  const tube=tunnels[idx],N=32;
+  const pt=(g,k,ext=0)=>{
+    const a=TAU*k/N,[x,y]=tunnelPos(tube,a);
+    return atTrack(g,x+ext*Math.sin(a),y-ext*Math.cos(a));
+  };
+  const trim=(a,b,color,ext=-.026)=>{
+    const g=frame(a),f=frame(b);
+    for(let k=0;k<N;k++)quad(world,pt(g,k,ext),pt(g,k+1,ext),pt(f,k+1,ext),pt(f,k,ext),color,false);
+  };
+  for(let s=from,i=0;s<to-.0001;s+=2.2,i++){
+    const b=Math.min(s+2.2,to),g=frame(s),f=frame(b);
+    for(let k=0;k<N;k++){
+      let w=k%8,lane=w===0||w===7;
+      let color=lane? (i%9<6?(k<2||k>29?bright:line):base):lerpRGB(base,outer,.08+(w===2||w===5?.27:.13)+(i%16<8?.1:0));
+      if(k===1||k===30)color=second?paint('3c38b4'):paint('20bee3');
+      quad(world,pt(g,k),pt(g,k+1),pt(f,k+1),pt(f,k),color,false);
+      quad(world,pt(g,k,.19),pt(f,k,.19),pt(f,k+1,.19),pt(g,k+1,.19),i%9?outer:line,false);
     }
-  }
-  for(let s=from,j=0;s<to-.0001;s+=1.4,j++){
-   const e=Math.min(s+1.4,to),u=(s-from)/(to-from),f=frame(s),g=frame(e);
-   for(let k=0;k<7;k++){
-    if(k===3){
-      const a=point(s,-2.23,h),b=point(s,2.23,h),c=point(e,2.23,h),d=point(e,-2.23,h);
-      tri(world,a,b,c,water,[[-1,s],[1,s],[1,e]],1,false);tri(world,a,c,d,water,[[-1,s],[1,e],[-1,e]],1,false);
-    }else{
-     const exterior=k===0||k===6?lerpRGB(shell,skin,.30+.12*Math.cos(u*5)):lerpRGB(skin,shell,.29);
-     ribbon(s,e,O[k],O[k+1],exterior);
+    const roof=(x,y=0,fr=g)=>atTrack(fr,x,h+y);
+    for(let d of [-1,1]){
+       quad(world,roof(0),roof(2.13*d),roof(2.13*d,0,f),roof(0,0,f),paint(i%6<3?'18bbdb':'24cdea'),false);
+       quad(world,roof(2.13*d),roof(2.29*d),roof(2.29*d,0,f),roof(2.13*d,0,f),i%4<2?aqWhite:bright,false);
+       quad(world,roof(2.29*d),roof(2.29*d,-1.1),roof(2.29*d,-1.1,f),roof(2.29*d,0,f),outer,false);
     }
-    ribbon(s,e,I[k+1],I[k],k===3?lerpRGB(baseShade,inside,u*.42):lerpRGB(inside,baseShade,.3+.18*Math.sin(u*Math.PI*2+k*.2)));
-   }
-   for(let dir of [-1,1]){
-    const x=dir*3.424;
-    ribbon(s,e,[x,1.56],[x,1.65],ink);ribbon(s,e,[x,1.655],[x,1.7],edge);
-    ribbon(s,e,[dir*.88,h-.199],[dir*1.00,h-.199],j%12<9?hot:ink);
-    ribbon(s,e,[dir*2.03,h+.024],[dir*2.135,h+.024],skin);
-    const sign=dir;
-    ribbon(s,e,[sign*3.40,2.25],[sign*3.35,2.42],j%10<8?hot:inside);
-    ribbon(s,e,[sign*3.12,3.29],[sign*3.07,3.44],j%12<4?stripe:ink);
-    // Dotted racing-edge marker and raised outer hull rail stay outside the rideable crown.
-    if(j%4<2)ribbon(s,e,[dir*2.075,h+.036],[dir*2.13,h+.036],stripe);
-   }
+    if(i%6===0){trim(s,Math.min(b,s+.27),line);trim(s,Math.min(b,s+.5),aqWhite,.227)}
   }
-  for(let s=from;s<to-.2;s+=10.2)metalBand(s,.40,s===from);
-  for(const endAt of [from,to]){
-    const f=frame(endAt);for(let k=0;k<7;k++)quad(world,at(f,I[k]),at(f,I[k+1]),at(f,O[k+1]),at(f,O[k]),k===3?stripe:k%2?edge:shell,false);
-    for(const dir of [-1,1]){let A=y=>atTrack(f,dir*3.90,y);beam(world,A(1),A(h+.56),.18,.18,ink);beam(world,A(1.29),A(2.54),.23,.23,hot);sphere(world,A(h+.69),[.17,.17,.17],stripe,7,4);}
-  }
-  // Exterior chevrons are paint on the roof, not cosmetic gates floating in the player's way.
-  for(let s=from+2.5;s<to-1.6;s+=17)for(let n=0;n<2;n++)for(let sg of [-1,1]){
-   const a=s+n*.75;quad(world,point(a,sg*.67,h+.026),point(a+.52,0,h+.027),point(a+.84,0,h+.028),point(a+.32,sg*.67,h+.027),stripe,false);
-  }
-  for(let s=from+3;s<to-2;s+=11)for(let sg of [-1,1]){
-    const x=sg*3.389, light=second?stripe:hot;
-    // Lateral guiding arrows and recessed light-cassettes.
-    for(let n=0;n<2;n++){let a=s+n*.52;
-      quad(world,point(a,sg*3.32,2.58),point(a+.35,sg*3.20,2.91),point(a+.62,sg*3.20,2.91),point(a+.27,sg*3.32,2.58),light,false);}
+  for(const s of [from,to]){
+    const g=frame(s);
+    for(let k=0;k<N;k++)quad(world,pt(g,k),pt(g,k+1),pt(g,k+1,.43),pt(g,k,.43),k%4<2?bright:aqWhite,false);
   }
  }
 }
@@ -808,11 +949,135 @@ const cueAt=s=>cutSpecs.find(z=>s>=z.s-Math.max(52,state.v*1.38)&&s<=z.s+(z.afte
 const roofSide=t=>t.side||((tunnels.indexOf(t)&1)?-1:1);
 const bankThreshold=()=>cfg.key==='ring'?2.19:cfg.key==='head'?2.43:cfg.key==='shark'?2.26:2.34;
 let startValue,failFrom,failDir,lastSteer=0,trickHeld=false,hitDuck=new Set(),trickStart=0,edgeArmed=false;
+let ringAngle=0,ringRate=0,ringTurns=0,exitAngle=null,flight=null,queued='',queuedFor=0,magnet=null,burst=0,comboSet=new Set();
+function burstFor(d,amount){
+ burst=Math.min(32,burst+amount);boost=Math.max(boost,d);
+}
+function tubeStart(t){
+ const a=state;a.special='tube';a.barrel=t;a.laps=0;
+ ringAngle=Math.asin(clamp(a.x/2.95,-.83,.83));ringRate=ringTurns=0;exitAngle=null;lateral=0;
+ a.roll=a.pitch=a.bank=a.x=0;
+ rideTube(0,0)
+}
+function rideTube(dt,u){
+ const a=state,t=a.barrel,left=t.to-a.s;
+ a.steer=u;a.braking=brakeHeld;
+ a.brake=lerp(a.brake,+brakeHeld,1-Math.exp(-dt*7));
+ const cap=cfg.cruise+cfg.top*a.s/end*1.87+13+Math.min(a.laps,5)*4;
+ a.v+=dt*(brakeHeld?-Math.min(5+.21*a.v,(a.v-15)*1.6):clamp((cap-a.v)*.39,-1.6,6)+burst+Math.min(3,a.laps)*6.25);
+ a.v=clamp(a.v,12,176);
+ a.s+=dt*a.v;a.flow=clamp(a.flow+dt*.1,0,1);
+ if(left>50){
+   const w=Math.min(4.65+.013*a.v,.14*a.v)*u*(1-.68*a.brake);
+   ringRate=lerp(ringRate,w,1-Math.exp(-dt*(u?8:12)));
+   ringAngle+=ringRate*dt;ringTurns+=ringRate*dt; 
+   if(Math.abs(ringTurns)>=TAU){
+      ringTurns-=Math.sign(ringTurns)*TAU;
+      a.laps++;a.totalLaps++;
+      award(350+Math.min(4,a.laps)*100);burstFor(1.5,18+Math.min(7,a.laps*2));
+      say('スピン × '+a.laps,'boost');
+   }
+ }else{
+   if(exitAngle===null)exitAngle=ringAngle;
+   ringAngle=lerp(exitAngle,TAU*Math.round(exitAngle/TAU),ease(clamp(1-left/50,0,1)));
+ }
+ a.omega=ringRate;a.angle=ringAngle;a.turnPart=Math.abs(ringTurns)/TAU;
+ a.basis=tunnelFrame(a.s,t,ringAngle);a.f=horizontal(a.basis.f);a.pos=add(a.basis.p,mul(a.basis.up,ride));
+ a.peakWaterSpeed=Math.max(a.peakWaterSpeed,a.v);
+ if(a.s>=t.to){
+   a.special='';a.barrel=null;a.angle=a.x=a.bank=lateral=0;a.basis=null;grace=1.15;
+   netSafe=t.to+1;ground();checkpoint(a.s);
+ }
+}
+// A short buffered input lets a second flick queue during the first rotation.
+function queueTrick(name){
+ if(!state.airborne||state.special==='peel'||state.out||state.skidCount)return false;
+ queued=name;queuedFor=clock+.32;return true;
+}
+function bankCombo(){
+ const a=state;
+ if(!a.combo)return;
+ a.bestCombo=Math.max(a.bestCombo,a.combo);
+ const points=a.pending+150*comboSet.size;
+ award(points);a.landedTricks+=a.combo;
+ burstFor(1.25+.25*Math.min(a.combo,4),7+Math.min(19,a.combo*4+comboSet.size));
+ if(clock-a.lastFlip<=.16)nearMiss('寸前着地');
+ a.combo=a.pending=0;a.comboMessage='着地！ +'+points;
+}
+function startPad(j){
+ const a=state;
+ a.s=j.s;ground();prepare();a.special='fly';airKind='gate';freeFall=false;
+ a.falling=false;a.bank=a.roll=0;a.lane=0;a.board=j;a.airY=14;
+ flight={j,first:true,t:0,span:clamp(1.53-a.v*.0035,1.08,1.45),side:a.x*.55,vx:0,from:a.pos.slice(),to:gatePoint(j,0),rise:2.7};
+ a.f=horizontal(j.axis.f);a.boost=0;grace=.4;
+}
+function chooseGate(direction){
+ if(!state.board||!flight?.first||![-1,0,1].includes(direction))return;
+ flight.snap=direction;flight.vx=0;state.lane=direction;
+}
+function gateFlight(dt,u){
+ const a=state,b=flight,j=b.j;
+ a.airTime+=dt;tricks(u);b.t+=dt;const t=clamp(b.t/b.span,0,1);
+ const before=a.pos,select=b.first;
+ if(select){
+   if(Math.abs(u)>.15)delete b.snap;
+   b.vx=lerp(b.vx,u*12,1-Math.exp(-dt*10));
+   b.side=clamp(b.side+b.vx*dt,-6.3,6.3);
+   if(b.snap!==undefined)b.side=lerp(b.side,b.snap*6.3,1-Math.exp(-dt*13));
+   a.lane=b.snap??(Math.abs(b.side)>2.72?Math.sign(b.side):0);
+ }else{
+   b.vx=lerp(b.vx,u*7.8,1-Math.exp(-dt*7));
+   b.side=clamp(b.side+b.vx*dt,-6,6);
+ }
+ const side=select?lerp(b.side,a.lane*6.3,ease(clamp((t-.68)/.32,0,1))):b.side*(1-(b.cut?.48:.75)*ease(t));
+ const p=mix(b.from,b.to,t),dir=select?j.axis.r:frame(b.dest).r;
+ if(!select&&b.cut&&j.i===3)p[1]+=4.6*Math.sin(t*Math.PI);
+ p[1]+=4*b.rise*t*(1-t);
+ if(!select){
+   const lead=Math.sin(Math.PI*t);
+   const approach=frame(b.dest).f;
+   const bend=add(mul(j.axis.f,9*(1-t)),mul(approach,-10*t));
+   p[0]+=lead*bend[0];p[2]+=lead*bend[2];
+ }
+ a.pos=add(p,mul(dir,side));a.roll=-.23*u*(1-t);a.pitch=-.15*Math.cos(t*Math.PI);
+ a.airY=(b.to[1]-b.from[1]+4*b.rise*(1-2*t))/b.span;
+ a.flightDistance+=len(sub(before,a.pos));a.distance=Math.max(a.distance,a.flightDistance);
+ if(!select)a.f=norm(mix(b.dir,horizontal(frame(b.dest).f),ease(clamp((t-.35)*1.55,0,1))));
+ if(t<1)return;
+ if(select){
+    b.first=false;b.t=0;b.from=a.pos.slice();b.vx=b.side=0;
+    const side=a.lane;
+    b.cut=side===j.cutSide;b.roof=!!side&&!b.cut;
+    b.dest=b.cut?j.dest:b.roof?j.t.from+46:j.t.from-10;
+    b.to=atTrack(frame(b.dest),0,ride+(b.roof?j.t.h:0));
+    b.rise=b.cut?10:b.roof?5:1.6;b.span=(b.cut?4.16:b.roof?1.38:.96)*clamp(1.18-a.v*.003,.72,1.05);
+    b.dir=horizontal(sub(b.to,b.from));
+    a.gateName=gateRoute(j,side);a.lucky=a.bonusGates[j.i]===side;
+    a.board=null;a.f=b.dir.slice();say(a.lucky?'★ 当たり！':a.gateName,'jump');
+ }else{
+    a.special='';a.airborne=false;a.trick='';a.pose='';a.s=b.dest;a.roof=b.roof;
+    a.x=clamp(side,-2.72,2.72);a.pitch=a.roll=a.bank=lateral=0;a.airY=0;a.flow=Math.min(1,a.flow+.18);
+    if(b.cut){a.shortcuts++;award(520);a.v*=Math.abs(side)>1.65?.56:.79}else if(b.roof){a.roofRides++;award(800);burstFor(2,29)}
+    if(a.lucky){award(750);burstFor(1.7,10)}
+    a.gates++;bankCombo();checkpoint(a.s);netSafe=a.s;grace=1.06;
+    a.landPulse=1;ground();flight=null;
+    if(a.nearFlash<=0)say(a.comboMessage||(a.lucky?'★ ボーナス加速！':a.gateName+'に着地！'),a.lucky||a.comboMessage?'boost':'shortcut');
+    a.gateName='';a.lucky=false;a.lane=0;
+ }
+}
 function practice(){
  reset(cfg.key);state.practice=true;state.cp=2;state.s=park.loop-176;state.v=64;state.flow=.42;
  safe=netSafe=state.s;ground();state.altitude=state.pos[1]-sea;info();return state;
 }
 function award(n){state.bonus+=n;state.stuntScore+=n}
+function nearMiss(label){
+ const a=state;
+ if(a.practice||a.out)return;
+ a.nearHits++;a.nearCombo=clock<a.nearUntil?Math.min(a.nearCombo+1,5):1;
+ a.nearBest=Math.max(a.nearBest,a.nearCombo);a.nearUntil=clock+6;a.nearFlash=.52;
+ award(350*a.nearCombo);burstFor(1.24,10+a.nearCombo*2);
+ say(label+(a.nearCombo>1?' ×'+a.nearCombo:'！'),'near');
+}
 function parkRun(dt,u){
  const a=state,run=a.special;
  a.steer=u;
@@ -831,7 +1096,7 @@ function parkRun(dt,u){
      say('失速！ すり鉢へ！','launch');
    }else if(a.s>=park.exit){
      a.special='';a.floatY=0;a.x*=.45;lateral=0;
-     a.v=a.entry/3.6+13;boost=2;grace=.8;award(500);
+     a.v=a.entry/3.6;burstFor(2,16);grace=.8;award(500);
      say(a.loopResult==='close'?'ギリギリ成功！':'LOOP BOOST!','boost');
    }
  }else if(run==='peel'){
@@ -901,7 +1166,7 @@ function specialEntry(old){
  if(old<park.fork&&a.s>=park.fork){
    a.safeLane=a.x<-.18;a.branch=a.safeLane?'安全ルート':'アヒルの近道';
    a.x*=.36;lateral=0;grace=.43;
-   if(!a.safeLane){a.v+=8;boost=1.2;a.shortcuts++;}
+   if(!a.safeLane){burstFor(1.2,12);a.shortcuts++;}
    say(a.branch,a.safeLane?'roof':'boost');
  }
  if(old<park.join&&a.s>=park.join){
@@ -909,9 +1174,9 @@ function specialEntry(old){
  }
  return false;
 }
-function ground(){const a=travel(state.s,state.safeLane),d=state.roof&&deck(state.s);state.pos=atTrack(a,state.x,ride+(d?d.h:strip(state.x))+(state.floatY||0));state.f=horizontal(a.f);state.basis=inGym(state.s)?a:null;}
-function info(){const z=cueAt(state.s),t=approach(state.s,Math.max(61,state.v*1.28)),active=zoneAt(state.s);state.inZone=z?cutSpecs.indexOf(z)+1:0;state.canCut=!!(active&&active.side*state.x>bankThreshold()-.12);
-const arrow=k=>k>0?'右':'左';state.hint=state.finished||state.out||state.airborne?'':z?(state.canCut?'壁を登り切ってテイクオフ！':arrow(z.side)+'の壁へ  '+(z.pool?'プールダイブ':'空中ショートカット')):t?arrow(roofSide(t))+'の壁で屋根へ  /  中央でトンネルへ':'';
+function ground(){const a=travel(state.s,state.safeLane),d=state.roof&&deck(state.s);state.pos=atTrack(a,state.x,ride+(d?d.h:rampRise(state.s)?rampRise(state.s)+.11+strip(state.x):strip(state.x))+(state.floatY||0));state.f=horizontal(a.f);state.basis=inGym(state.s)?a:null;}
+function info(){const z=cueAt(state.s),active=zoneAt(state.s);state.inZone=z?cutSpecs.indexOf(z)+1:0;state.canCut=!!(active&&active.side*state.x>bankThreshold()-.12);
+const arrow=k=>k>0?'右':'左';state.hint=state.finished||state.out||state.airborne?'':z?(state.canCut?'壁を登り切ってテイクオフ！':arrow(z.side)+'の壁へ  '+(z.pool?'プールダイブ':'空中ショートカット')):'';
 if(!state.airborne&&!state.out&&!state.roof&&!state.finished){
   const obstacle=bumpers.find((o,i)=>!bumped.has(i)&&o.s>=state.s&&o.s-state.s<state.v*.98);
   if(obstacle&&(!state.hint||Math.abs(state.x-obstacle.x)<1.25)){
@@ -936,27 +1201,28 @@ if(!A.out&&!A.airborne&&!A.finished){
 }
 if(!state.finished)state.routeName=state.out?'救助中':state.falling?'海へダイブ':state.airborne?'AIR':state.roof?'屋根の上':deck(state.s)?'トンネル':'本線';}
 function reset(which=cfg?.key||mode){cfg=Object.hasOwn(rideModes,which)?rideModes[which]:rideModes.ring;
-Object.assign(state,{mode:cfg.key,bullseye:false,practice:false,basis:null,special:'',entry:0,loopResult:'',floatY:0,
+ringAngle=ringRate=ringTurns=burst=queuedFor=0;exitAngle=flight=magnet=null;queued='';comboSet.clear();
+ Object.assign(state,{combo:0,bestCombo:0,comboMessage:'',pending:0,landedTricks:0,gates:0,board:null,lane:0,barrel:null,laps:0,totalLaps:0,angle:0,omega:0,turnPart:0,magnetic:false,gateName:'',lucky:false,bonusGates:[0,1,0,-1],nearHits:0,nearBest:0,nearCombo:0,nearUntil:0,edgeHold:0,edgeNext:0,nearFlash:0,lastFlip:-9,mode:cfg.key,bullseye:false,practice:false,basis:null,special:'',entry:0,loopResult:'',floatY:0,
    spiral:0,swirlAngle:0,swirlDir:1,skipCount:0,skipScore:0,safeLane:false,branch:'',edgeTime:0,edgeMeter:0,
    skidCount:0,targets:0,aim:null,skipping:false,miracles:0,trick:'',trickPhase:0,flips:0,soundTier:0,bonus:0,s:1,x:0,brake:0,braking:false,falling:false,steer:0,v:17.6+(cfg.throttle-1)*3,time:0,elapsed:0,penalty:0,cp:0,airborne:false,pos:[0,0,0],f:[0,0,1],pitch:0,roll:0,jumps:0,stunts:0,shortcuts:0,wipeouts:0,distance:0,flightDistance:0,airTime:0,pose:'',posePhase:0,out:false,crashMode:false,finished:false,boost:0,landPulse:0,stuntScore:0,airY:0,activeCut:0,lastLanding:'',hint:'',inZone:0,canCut:false,flow:.08,roof:false,roofRides:0,routeName:'本線',altitude:0,peakSpeed:0,peakWaterSpeed:0,bank:0});
 acc=clock=lateral=lock=spin=roll0=rescue=boost=grace=steering=lengthFlown=netHold=0;safe=netSafe=1;stunted=false;wallHintAt=poseAt=-10;vel=[0,0,0];airForward=[0,0,1];origin=[0,0,0];launchS=1;launchSpeed=0;airKind='';freeFall=brakeHeld=false;hitDuck.clear();edgeArmed=trickHeld=false;lastSteer=0;pads=new Set();bumped=new Set();ground();state.altitude=state.pos[1]-sea;info();return state;}
 function checkpoint(s){while(state.cp<checks.length&&s>=checks[state.cp]){safe=checks[state.cp]+.6;state.cp++;say('CHECK '+state.cp+' / '+checks.length,'checkpoint');}}
 function finish(pool=false){if(state.finished)return;state.finished=true;state.airborne=state.out=state.roof=false;state.cp=checks.length;state.s=end;state.lastLanding=pool?'プールにダイブ':'ゴールゲート';state.routeName=state.lastLanding;if(pool)state.v=0;else ground();state.hint='';onFinish(state);}
-function prepare(){state.aim=null;state.trick="";state.trickPhase=0;state.skidCount=0;state.basis=null;state.airborne=true;state.jumps++;state.airTime=state.flightDistance=0;state.activeCut=0;state.pose='';state.posePhase=0;state.crashMode=false;state.airY=0;origin=state.pos.slice();launchS=state.s;airForward=horizontal(state.f);poseAt=-10;lengthFlown=0;roll0=state.roll;spin=0;stunted=false;state.roof=false;lock=clock+.10;launchSpeed=state.v;state.braking=false;state.brake=0;}
+function prepare(){state.lastFlip=-9;state.combo=state.pending=0;state.comboMessage='';queued='';magnet=null;state.magnetic=false;comboSet.clear();state.aim=null;state.trick="";state.trickPhase=0;state.skidCount=0;state.basis=null;state.airborne=true;state.jumps++;state.airTime=state.flightDistance=0;state.activeCut=0;state.pose='';state.posePhase=0;state.crashMode=false;state.airY=0;origin=state.pos.slice();launchS=state.s;airForward=horizontal(state.f);poseAt=-10;lengthFlown=0;roll0=state.roll;spin=0;stunted=false;state.roof=false;lock=clock+.10;launchSpeed=state.v;state.braking=false;state.brake=0;}
 function launch(kind,z=null){const a=frame(state.s),f=horizontal(a.f),current=lateral;prepare();airKind=kind;landingY=origin[1];freeFall=kind==="edge"||kind==="bump";state.falling=freeFall;
  const side=steering||Math.sign(state.x)||1,gravity=g/cfg.float;
  if(kind==='cut'){const j=cutSpecs.indexOf(z),delta=state.s-z.s,power=clamp((state.v-34)/13,-1,1),pool=pools.find(o=>o.goal);
  const dest=z.pool&&pool?{p:[pool.x,-1.886,pool.z],r:frame(end).r}:frame(clamp((z.dest??end)+delta*.85+power*2.4,0,end));
  const bias=(state.x-z.side*2.52)*(cfg.key==='ring'?.43:cfg.key==='head'?.88:.64);
  const aim=add(dest.p,mul(dest.r,bias+(z.aimX||0)+clamp(current*z.side-2.8,-3,3)*.13*z.side)),dx=aim[0]-origin[0],dz=aim[2]-origin[2],dy=aim[1]+ride-origin[1];
- const rise=(z.rise??10.6)*(.95+.05*cfg.release),T=(rise+Math.sqrt(Math.max(4,rise*rise-2*gravity*dy)))/gravity;
+ const rise=(z.rise??10.6)*1.32*(.95+.05*cfg.release),T=(rise+Math.sqrt(Math.max(4,rise*rise-2*gravity*dy)))/gravity;
  // Chosen bank + timing define the launch vector; subsequent steering and all
  // contacts are live, not a scripted interpolation to a later race position.
  vel=[dx/T,rise,dz/T];airForward=horizontal(vel);state.activeCut=j+1;state.flow*=.13;boost=0;say(z.pool?'OCEAN DIVE!':'AIR LINE! 空中で着水位置を調整','launch');
  }else{const roof=kind==='roofapproach',edge=kind==='edge',bump=kind==='bump',drop=kind==='exit',hop=kind==='hop',v=state.v;
  const bankSlope=(strip(state.x+.018)-strip(state.x-.018))/.036;
  const climb=edge?clamp(bankSlope*current,0,4.5):0,push=edge?Math.sign(state.x)*(6.45+.8*Math.abs(current))*cfg.release:bump?Math.sign(state.x||1)*5.2:current*.65;
- vel=add(mul(f,v*(bump?.71:1)),mul(a.r,push));vel[1]=(bump?13.2:edge?10+climb:8.4+v*.04)*cfg.release;
+ vel=add(mul(f,v*(bump?.71:1)),mul(a.r,push));vel[1]=(bump?13.2:edge?13.6+climb:8.4+v*.04)*cfg.release;
  if(roof||drop||hop){const t=roof?approach(state.s,37):null;
  const T=(roof?clamp(42/v,.68,1.25):drop?clamp(33/v,.53,.86):1.13)*Math.sqrt(cfg.float),to=roof?clamp(state.s+v*T,t.from+4,t.to-4):Math.min(end,state.s+v*T*(hop?.98:1));
  const d=frame(to),x=state.x*(roof?.62:drop?.70:.85),pt=atTrack(d,x,ride+(roof?t.h:strip(x)));landingY=pt[1];vel=[(pt[0]-origin[0])/T,(pt[1]-origin[1])/T+gravity*T*.5,(pt[2]-origin[2])/T];
@@ -989,54 +1255,101 @@ function newTarget(){
  const T=clamp(Math.sqrt((origin[1]-sea)/300),.1,1);
  state.aim=add([p[0],sea+.13,p[2]],mul(norm(cross(horizontal(vel),upY)),side*(5+12*T)));
 }
-function jump(){return false;}
+function jump(){return queueTrick('back')}
 function tricks(u){
  const a=state;
- if(brakeHeld&&!trickHeld&&!a.trick&&a.airTime>.07){
-   a.trick=u<-.25?'left':u>.25?'right':a.airY>0?'back':'front';
-   a.trickPhase=0;trickStart=clock;
+ if(a.skidCount)return;
+ if(brakeHeld&&!trickHeld)queueTrick(u<-.25?'left':u>.25?'right':a.airY>0?'back':'front');
+ if(queued&&clock<=queuedFor&&!a.trick&&a.airTime>.045){
+   a.trick=queued;queued='';a.trickPhase=0;trickStart=clock;
  }
- if(a.trick){
-   a.trickPhase=clamp((clock-trickStart)/.52,0,1);
-   if(a.trickPhase>=1){
-     const name={left:'左ロール',right:'右ロール',front:'前転',back:'後転'}[a.trick];
-     a.trick='';a.flips++;award(250);say(name+'  +250','stunt');
-   }
+ if(!a.trick)return;
+ a.trickPhase=clamp((clock-trickStart)/(a.trick==='spin'?.48:.405),0,1);
+ if(a.trickPhase>=1){
+    const name={left:'左ロール',right:'右ロール',front:'前転',back:'後転',spin:'スピン'}[a.trick];
+    const fresh=!comboSet.has(a.trick);
+    comboSet.add(a.trick);a.combo++;a.pending+=Math.min(5,a.combo)*(fresh?240:140);
+    a.lastFlip=clock;a.trick='';a.flips++;say(name+' × '+a.combo,'stunt');
  }
 }
-function autoPose(){if(stunted)return;poseAt=clock;stunted=true;state.stunts++;state.stuntScore+=100;
+// Scan a short arc ahead for a reachable lower span. Ease into the lane only
+// on descent. Outside that corridor the player remains free to hit the sea.
+function attract(dt,u){
+ const a=state;
+ if(!freeFall||a.skidCount||a.airTime<.54||vel[1]>1)return false;
+ if(!magnet&&Math.floor(a.airTime/h)%6===0){
+    let p=a.pos.slice(),vy=vel[1],best=Infinity;
+    const step=.055;
+    for(let i=1;i<=20;i++){
+       const t=i*step,d=(1-Math.exp(-t*.34))/.34;
+       vy-=(g/cfg.float+clamp((origin[1]-p[1])*.67,0,44))*step;
+       p=[a.pos[0]+vel[0]*d,p[1]+vy*step,a.pos[2]+vel[2]*d];
+       if(p[1]<sea)break;
+       const cellX=Math.floor(p[0]/cell),cellZ=Math.floor(p[2]/cell);
+       for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+         const arr=cache.get(key(cellX+j,cellZ+k));if(!arr)continue;
+         for(let n of arr){
+           const b=track[n],s=b.s;
+           if(s<launchS+35||s>end-7||s>park.loop-9&&s<park.shore+9||deck(s)||rampRise(s)||Math.abs(p[1]-b.p[1])>3.8||b.p[1]>a.pos[1]-.6)continue;
+           const dist=Math.hypot(p[0]-b.p[0],p[2]-b.p[2]);
+           const cost=dist+2*Math.abs(p[1]-b.p[1])+2*t;
+           if(dist>10.8||cost>=best)continue;
+           best=cost;magnet={s,start:a.pos.slice(),v:vel.slice(),span:clamp(t,.29,.98),t:0,x:0};
+         }
+       }
+    }
+    if(magnet){a.magnetic=true;a.aim=null;say('コースに復帰！','jump')}
+ }
+ if(!magnet)return false;
+ const m=magnet;m.t+=dt;const t=clamp(m.t/m.span,0,1),f=frame(m.s);
+ m.x=clamp(m.x+u*dt*2.8,-1.52,1.52);
+ const b=atTrack(f,m.x,ride+strip(m.x)),next=add(m.start,mul(m.v,m.t));
+ const p=mix(next,b,ease(t));p[1]=lerp(m.start[1],b[1],t*(.75+.25*t));
+ a.pos=p;a.f=horizontal(mix(airForward,f.f,ease(t)));a.roll*=.93;a.airY=m.v[1]*(1-t);
+ a.flightDistance=Math.hypot(p[0]-origin[0],p[2]-origin[2]);a.distance=Math.max(a.distance,a.flightDistance);
+ if(t>=1){
+    a.miracles++;award(950);landed({s:m.s,x:m.x,roof:false});say(a.comboMessage||'ナイス着地！','shortcut');
+ }
+ return true;
+}
+function autoPose(){if(stunted)return;poseAt=clock;stunted=true;state.stunts++;
  state.pose=state.crashMode?'SPIN':['STAR','SPIN','SUPERMAN'][(state.stunts-1)%3];state.posePhase=.01;
  say(state.pose==='STAR'?'両手バタバタ！':state.pose==='SPIN'?'くるっと一回転！':'スーパーマン！','stunt');}
-function wipe(pool=false){
+function wipe(pool=false){state.combo=state.pending=burst=0;state.magnetic=false;magnet=null;
  if(state.out)return;
- state.out=state.crashMode=true;state.roof=state.airborne=state.falling=false;
+ state.nearUntil=state.edgeMeter=0;state.out=state.crashMode=true;state.roof=state.airborne=state.falling=false;
  state.trick='';state.aim=null;state.wipeouts++;
  if(launchS>park.shore+25||launchS<park.loop-15)netSafe=Math.max(netSafe,launchS-21);state.lastLanding=pool?'プールに着水':'海に着水';
  state.penalty+=state.bullseye?0:1.5;state.time=clock+state.penalty;rescue=state.bullseye?.95:1.22;
  state.v=state.pitch=state.bank=state.roll=0;state.pose='SPLAT';state.posePhase=0;
  state.flow=boost=0;state.hint='';say(state.bullseye?'的中！ +1200 / 救助無料':'ぽちゃん！  +1.5 秒','wipeout');
 }
-function respawn(){state.out=state.crashMode=state.roof=false;state.bullseye=false;state.safeLane=false;state.basis=null;state.aim=null;state.skidCount=0;state.edgeMeter=0;state.pose='';state.activeCut=state.brake=state.bank=state.pitch=state.roll=state.x=lateral=0;state.s=clamp(Math.max(safe,netSafe),1,end-2);state.v=(24+state.s/end*27)*cfg.impact;state.airTime=state.flightDistance=state.posePhase=0;grace=1.35;state.boost=boost=state.landPulse=0;ground();}
-function landed(hit){const {s,x,roof}=hit,skipped=s-launchS,airV=horizontal(vel),v=Math.hypot(vel[0],vel[2]);state.trick="";state.aim=null;state.s=s;state.x=clamp(x,roof?-crown:-2.82,roof?crown:2.82);state.falling=state.airborne=state.crashMode=false;state.roll=0;state.roof=roof;state.pose='';state.posePhase=0;state.landPulse=1;state.airY=0;lock=clock+.12;const a=frame(s),align=dot(airV,horizontal(a.f));lateral=clamp(dot(vel,a.r)*.12,-3.2,3.2);grace=.65;spin=0;
+function respawn(){state.out=state.crashMode=state.roof=false;state.bullseye=false;state.safeLane=false;state.basis=null;state.aim=null;state.skidCount=0;state.edgeMeter=0;state.pose='';state.activeCut=state.brake=state.bank=state.pitch=state.roll=state.x=lateral=0;state.braking=false;state.s=clamp(Math.max(safe,netSafe),1,end-2);state.v=(19+state.s/end*9)*cfg.impact;burst=0;state.airTime=state.flightDistance=state.posePhase=0;grace=1.35;state.boost=boost=state.landPulse=0;ground();}
+function landed(hit){const {s,x,roof}=hit,skipped=s-launchS,airV=horizontal(vel),v=Math.hypot(vel[0],vel[2]);state.trick="";state.magnetic=false;magnet=null;bankCombo();state.aim=null;state.s=s;state.x=clamp(x,roof?-crown:-2.82,roof?crown:2.82);state.falling=state.airborne=state.crashMode=false;state.roll=0;state.roof=roof;state.pose='';state.posePhase=0;state.landPulse=1;state.airY=0;lock=clock+.12;const a=frame(s),align=dot(airV,horizontal(a.f));lateral=clamp(dot(vel,a.r)*.12,-3.2,3.2);grace=.65;spin=0;
 const impact=clamp((.66+.31*Math.max(0,align))*(.67+.36*cfg.impact)-Math.max(0,-vel[1]-18)*.002,.39,1);
-state.v=clamp(Math.max(v*impact,launchSpeed*(roof?.99:.88))+(stunted?4:2),15,cfg.top*3.05);if(stunted)boost=Math.max(boost,.7);
+state.v=clamp(Math.min(state.v+1,launchSpeed+1,Math.max(v*impact,launchSpeed*(roof?.98:.85))),12,Math.max(state.v,cfg.top*3.05));if(stunted)boost=Math.max(boost,.7);
 const cut=skipped>lengthFlown+15;
 if(cut)state.flow*=.18;else if(stunted)state.flow=clamp(state.flow+.11,0,1);
 checkpoint(s);ground();state.lastLanding=cut?'別レーンに着水':roof?'屋根に着地':'着水';
-if(roof){state.roofRides++;state.v=Math.max(state.v,25);say('ROOFTOP! 外側ルート','roof');}
+if(roof){state.roofRides++;burstFor(1,6);say('ROOFTOP! 外側ルート','roof');}
 else if(cut){state.shortcuts++;say('ショートカット！ '+Math.round(state.flightDistance)+' m','shortcut');}
-else say(stunted?'ポーズ着水！':'着水！','land');state.activeCut=0;if(s>=end-.40&&state.cp===checks.length)finish();}
+else say(stunted?'ポーズ着水！':'着水！','land');if(state.comboMessage)say(state.comboMessage,"boost");state.activeCut=0;if(s>=end-.40&&state.cp===checks.length)finish();}
 function hits(p,q){let best=null;const indices=cache.get(key(Math.floor(q[0]/cell),Math.floor(q[2]/cell)))||[],bound=cfg.key==='ring'?3.14:cfg.key==='head'?2.91:3.02;
  for(const i of indices){const a=track[i-1],b=track[i];if(b.s<launchS-4||a.s>end+.7)continue;const dx=b.p[0]-a.p[0],dz=b.p[2]-a.p[2],dy=b.p[1]-a.p[1],n=dx*dx+dz*dz;if(n<.00001)continue;const t=clamp(((q[0]-a.p[0])*dx+(q[2]-a.p[2])*dz)/n,0,1),cx=a.p[0]+dx*t,cz=a.p[2]+dz*t,ddx=q[0]-cx,ddz=q[2]-cz,s=lerp(a.s,b.s,t),off=(-dz*ddx+dx*ddz)/Math.sqrt(n),dd=ddx*ddx+ddz*ddz;if(dd>bound*bound)continue;
  const base=a.p[1]+dy*t+ride,tn=deck(s),roof=tn&&dd<=crown*crown&&p[1]>=base+tn.h-.038&&q[1]<=base+tn.h+.026,top=base+(roof?tn.h:strip(off));if(!roof&&(p[1]<top-.045||q[1]>top+.030))continue;
  if(!best||top>best.top+.20||(Math.abs(top-best.top)<.20&&dd<best.dd))best={s,x:off,roof:!!roof,top,dd};}
  return best;}
-function air(dt,u){const p=state.pos.slice(),normal=norm(cross(airForward,[0,1,0]));state.airTime+=dt;tricks(u);const a=(state.activeCut?3.5:8.2)*cfg.airControl*clamp((state.airTime-.16)/.30,0,1);if(!stunted&&state.airTime>(Math.abs(u)>.25?.54:.93))autoPose();vel[0]+=normal[0]*u*a*dt;vel[2]+=normal[2]*u*a*dt;if(!freeFall&&p[1]<landingY-2.5&&airKind!=='cut'){state.falling=freeFall=true;newTarget()}
+function air(dt,u){const p=state.pos.slice(),normal=norm(cross(airForward,[0,1,0]));state.airTime+=dt;tricks(u);if(attract(dt,u))return;const a=(state.activeCut?10.4:18.5)*cfg.airControl*clamp((state.airTime-.075)/.16,0,1);if(!state.combo&&!state.trick&&!stunted&&state.airTime>(Math.abs(u)>.25?.54:.93))autoPose();vel[0]+=normal[0]*u*a*dt;vel[2]+=normal[2]*u*a*dt;if(!freeFall&&p[1]<landingY-2.5&&airKind!=='cut'){state.falling=freeFall=true;newTarget()}
+ if(state.activeCut&&!freeFall){
+   const off=dot(sub(p,origin),normal),vx=dot(vel,normal);
+   const pull=-off*(vel[1]<0?5.8:1.68)-vx*(vel[1]<0?3.8:1.65);
+   vel=add(vel,mul(normal,pull*dt));
+ }
  if(freeFall&&!state.skidCount){let drag=Math.exp(-dt*.34);vel[0]*=drag;vel[2]*=drag;}
- vel[1]-=(g/cfg.float+(freeFall&&!state.skidCount?clamp((origin[1]-p[1])*.67,0,44):0))*dt;const q=add(p,mul(vel,dt)),hv=Math.hypot(vel[0],vel[2]);state.pos=q;state.airY=vel[1];state.v=freeFall?Math.hypot(hv,vel[1]):hv;state.f=horizontal(vel);lengthFlown+=hv*dt;state.flightDistance=Math.hypot(q[0]-origin[0],q[2]-origin[2]);state.distance=Math.max(state.distance,state.flightDistance);state.pitch=clamp(-Math.atan2(vel[1],Math.max(1,hv))*.42,-.70,.8);roll0+=(spin+u*.56)*dt;if(stunted){state.posePhase=clamp((clock-poseAt)/.64,0,1);if(state.posePhase===1)state.pose='';}state.roll=roll0+(state.pose==='SPIN'?TAU*state.posePhase:0);
+ vel[1]-=(g/cfg.float+(freeFall&&!state.skidCount?clamp((origin[1]-p[1])*.67,0,44):0))*dt;const q=add(p,mul(vel,dt)),hv=Math.hypot(vel[0],vel[2]);state.pos=q;state.airY=vel[1];state.v=lerp(state.v,freeFall?Math.min(hv,launchSpeed+5):launchSpeed,1-Math.exp(-dt*3.5));state.f=horizontal(vel);lengthFlown+=hv*dt;state.flightDistance=Math.hypot(q[0]-origin[0],q[2]-origin[2]);state.distance=Math.max(state.distance,state.flightDistance);state.pitch=clamp(-Math.atan2(vel[1],Math.max(1,hv))*.42,-.70,.8);roll0+=(spin+u*.56)*dt;if(stunted){state.posePhase=clamp((clock-poseAt)/.64,0,1);if(state.posePhase===1)state.pose='';}state.roll=roll0+(state.pose==='SPIN'?TAU*state.posePhase:0);
  if(freeFall&&!state.skidCount&&vel[1]<0&&state.airTime>.57){
    const h=hits(p,q);if(h&&h.s>launchS+34&&h.s<end-3&&!(h.s>=park.loop-10&&h.s<=park.shore+3)&&!deck(h.s)){
-     state.miracles++;award(1600);landed(h);say("奇跡の着地！ +1600","shortcut");return;
+     state.miracles++;award(1600);landed(h);say(state.comboMessage||"奇跡の着地！","shortcut");return;
    }
  }
  if(!freeFall&&vel[1]<-.08&&state.airTime>.12){
@@ -1049,7 +1362,7 @@ function air(dt,u){const p=state.pos.slice(),normal=norm(cross(airForward,[0,1,0
  const surface=pool?-1.886:sea;
  if(q[1]<=surface){
    state.pos[1]=surface+.025;state.altitude=0;
-   if(pool?.goal&&cutSpecs[state.activeCut-1]?.pool){state.shortcuts++;state.landPulse=1;state.activeCut=0;finish(true);}
+   if(pool?.goal&&cutSpecs[state.activeCut-1]?.pool){bankCombo();state.shortcuts++;state.landPulse=1;state.activeCut=0;finish(true);}
    else{
      if(state.aim&&Math.hypot(q[0]-state.aim[0],q[2]-state.aim[2])<9.4){
        state.targets++;award(1200);state.aim=null;state.bullseye=true;
@@ -1069,7 +1382,7 @@ function water(dt,u){const old=state.s,a=travel(old,state.safeLane),front=travel
   if(held&&!state.braking)say('','skid');
   state.braking=held;state.brake=lerp(state.brake,held?1:0,1-Math.exp(-dt*(held?9:6)));
   const b=state.brake;
-  const speedMul=.95+pace*.63,sideForce=clamp(curve*v*v*(.046+.085*pace),-30,30)/cfg.grip*(1-.80*b)*(roof?.19:state.safeLane?.42:grace>0?.44:1);
+  const speedMul=.95+pace*.63,sideForce=clamp(curve*v*v*(.046+.085*pace),-30,30)/cfg.grip*(1-.80*b)*(roof?.17:state.safeLane?.42:grace>0?.44:1);
   const stability=grace>0?1.4:1;
   lateral+=(u*(roof?15.2:22.7)*cfg.turn*speedMul-x*(roof?4.4:1.78)*cfg.grip*stability-slope*3.62-lateral*(2.75+.54*cfg.grip-pace*1.29+2.55*b)-sideForce)*dt;
   state.x+=lateral*dt;state.steer=u;
@@ -1083,18 +1396,31 @@ function water(dt,u){const old=state.s,a=travel(old,state.safeLane),front=travel
   if(riding){state.edgeTime+=dt;award(dt*155)}
   if(!edgeArmed&&state.edgeMeter>.76){say('ギリギリ加速！','boost');edgeArmed=true}
   if(state.edgeMeter<.05)edgeArmed=false;
-  const target=cfg.cruise-3+cfg.top*progress*2.04+finalDash*76+state.edgeMeter*20+clamp(-a.f[1],0,.26)*15+state.flow*cfg.flowPower+
-       Math.min(1.8,boost)*6.6*cfg.jet+(roof?5:tn?2.5:0);
-  const drive=clamp((target-v)*(.57+.17*cfg.throttle),-1.25,6.2*cfg.throttle+progress*9+21*finalDash)+1.15;
+  const edging=abs>(roof?1.42:2.18)&&!held&&v>32&&(roof||!tn)&&!state.safeLane&&grace<=0;
+  state.edgeHold=edging?state.edgeHold+dt:0;
+  if(state.edgeHold>.36&&clock>=state.edgeNext){
+    state.edgeNext=clock+1.65;nearMiss(roof?'屋根ぎわ':'壁ぎわ');
+  }
+  const target=cfg.cruise-3+cfg.top*progress*2.04+finalDash*68+Math.min(24,state.stuntScore*.0012)+state.edgeMeter*20+clamp(-a.f[1],0,.26)*15+state.flow*cfg.flowPower+
+       Math.min(1.8,boost)*6.6*cfg.jet+(roof?52:tn?2.5:0);
+  const drive=clamp((target-v)*(.57+.17*cfg.throttle),-1.25,6.2*cfg.throttle+progress*9+6*finalDash+(roof?21:0))+1.15;
   const scrub=cfg.bankLoss*Math.max(0,abs-1.8)*1.8+Math.max(0,slope*lateral)*.21;
   const slow=Math.min(5+v*.215,(v-12)*1.2);
-  state.v=clamp(v+((held?-slow:lerp(drive,-slow,b)+state.edgeMeter*(4+5*pace)+(old>park.drop&&old<park.bottom?Math.max(0,-a.f[1])*35:0))-scrub)*dt,12,Math.max(v,ceiling));state.peakWaterSpeed=Math.max(state.peakWaterSpeed,state.v);
+  state.v=clamp(v+((held?-slow:lerp(drive+burst,-slow,b)+state.edgeMeter*(4+5*pace)+(old>park.drop&&old<park.bottom?Math.max(0,-a.f[1])*35:0))-scrub)*dt,12,Math.max(v,ceiling+(roof?46:0)+Math.min(27,state.stuntScore*.0013)+burst*.55));state.peakWaterSpeed=Math.max(state.peakWaterSpeed,state.v);
  state.s=Math.min(end,old+state.v*dt/(a.stretch||1)/Math.max(.85,1-clamp(curve*x,-.15,.15)));state.roll+=(clamp(-u*.22+curve*v*.14+lateral*.049-state.bank*.43,-.71,.71)-state.roll)*Math.min(1,dt*8);state.pitch+=(clamp(-a.f[1]*.36,-.2,.21)-state.pitch)*Math.min(1,dt*7.2);
+ if(!roof){
+   const pad=pads3.find(j=>old<j.s&&state.s>=j.s);
+   if(pad){startPad(pad);return}
+   const tube=tubeAt(state.s);if(tube){tubeStart(tube);return}
+ }
  if(specialEntry(old))return;
  if(state.safeLane&&state.v>52)state.v=Math.max(52,state.v-45*dt);
  if(old>=park.fork&&old<park.join&&!state.safeLane){
    for(let i=0;i<duckGates.length;i++){
-     if(!hitDuck.has(i)&&old<duckGates[i]&&state.s>=duckGates[i]&&Math.abs(state.x-duckX(i,clock))<1.04){
+     if(hitDuck.has(i)||old>=duckGates[i]||state.s<duckGates[i])continue;
+     const diff=Math.abs(state.x-duckX(i,clock));hitDuck.add(i);
+     if(diff>=1.04&&diff<1.72)nearMiss('アヒルすれすれ');
+     if(diff<1.04){
         hitDuck.add(i);state.v=Math.max(16,state.v*.44);boost=0;state.flow=0;
         lateral=-Math.sign(duckX(i,clock))*4;state.landPulse=1;say('アヒルに激突！','quack');
      }
@@ -1105,12 +1431,18 @@ function water(dt,u){const old=state.s,a=travel(old,state.safeLane),front=travel
  // Park rescue buoys keep a spectacular failure fun, without erasing its
  // time penalty. Only clean, grounded, forward runs earn a nearby restart.
  netHold+=dt;if(!roof&&clean&&netHold>2.3&&state.s>netSafe+83){if(!state.safeLane&&!(state.s>park.loop-8&&state.s<park.shore+8))netSafe=state.s-4;netHold=0;}
- if(!roof){for(let i=0;i<ramps.length;i++){if(!pads.has(i)&&old<ramps[i]&&state.s>=ramps[i]&&!held&&b<.22&&Math.abs(state.x)<1.23){pads.add(i);boost=1.58;state.flow=clamp(state.flow+.11,0,1);state.v=Math.min(Math.max(ceiling,state.v),state.v+(old>nodes[54]?15:5.4)*cfg.jet);say('ジェット加速！','boost');}}
- for(let i=0;i<bumpers.length;i++){const b=bumpers[i];if(!bumped.has(i)&&old<=b.s+.57&&state.s>=b.s-.57&&Math.abs(state.x-b.x)<.65){bumped.add(i);launch('bump');return;}}}
+ if(!roof){for(let i=0;i<ramps.length;i++){if(!pads.has(i)&&old<ramps[i]&&state.s>=ramps[i]&&!held&&b<.22&&Math.abs(state.x)<1.23){pads.add(i);burstFor(1.35,8);state.flow=clamp(state.flow+.11,0,1);say('','boost');}}
+ for(let i=0;i<bumpers.length;i++){
+   const o=bumpers[i];
+   if(bumped.has(i)||old>=o.s||state.s<o.s)continue;
+   bumped.add(i);const diff=Math.abs(state.x-o.x);
+   if(diff<.65){launch('bump');return}
+   if(diff<1.30)nearMiss('ブイすれすれ');
+ }}
  // A marked bank is a launch channel: you can approach from up-course.
  // While climbing, the intact lip contains the rider; the rim opens only
  // at the notch. Neutral inputs never initiate an assisted shortcut.
- if(!state.practice&&!roof&&!tn&&grace<=0&&!state.safeLane&&!(old>park.loop-35&&old<park.merge+14)){
+ if(!pads3.some(j=>old>j.s-41&&old<j.t.from)&&!state.practice&&!roof&&!tn&&grace<=0&&!state.safeLane&&!(old>park.loop-35&&old<park.merge+14)){
  const z=cueAt(state.s),rt=approach(state.s,Math.max(61,state.v*1.28)),outward=Math.sign(state.x),held=u*outward>.46,fast=state.v>16;
  const cutBank=z&&z.side===outward,roofBank=rt&&roofSide(rt)===outward;
  if(!brakeHeld&&held&&fast&&Math.abs(state.x)>=bankThreshold()){
@@ -1125,15 +1457,15 @@ function water(dt,u){const old=state.s,a=travel(old,state.safeLane),front=travel
  }
  if(Math.abs(state.x)>2.89){state.x=clamp(state.x,-2.89,2.89);lateral*=.18;ground();}
  if(state.s>=end&&state.cp===checks.length)finish();}
-function advance(u){if(state.finished)return;clock+=h;state.elapsed=clock;state.time=clock+state.penalty;steering=u;boost=Math.max(0,boost-h);state.boost=boost;grace=Math.max(0,grace-h);state.landPulse=Math.max(0,state.landPulse-h*2.60);
+function advance(u){if(state.finished)return;clock+=h;state.nearFlash=Math.max(0,state.nearFlash-h);burst=Math.max(0,burst-h*(brakeHeld&&!state.airborne?36:10));state.elapsed=clock;state.time=clock+state.penalty;steering=u;boost=Math.max(0,boost-h);state.boost=boost;grace=Math.max(0,grace-h);state.landPulse=Math.max(0,state.landPulse-h*2.60);
 if(state.out){rescue-=h;state.posePhase=clamp(1-rescue/1.22,0,1);state.roll=.16*Math.sin(state.posePhase*TAU);if(rescue<=0)respawn();}
-else if(state.special)parkRun(h,u);else if(state.airborne)air(h,u);else water(h,u);trickHeld=brakeHeld;
+else if(state.special==='tube')rideTube(h,u);else if(state.special==='fly')gateFlight(h,u);else if(state.special)parkRun(h,u);else if(state.airborne)air(h,u);else water(h,u);trickHeld=brakeHeld;
  if(state.practice&&!state.finished&&state.s>=park.merge-.05){state.finished=true;state.hint='';onFinish(state)}
  const tier=state.v*3.6>=600?6:state.v*3.6>=500?5:0;
  if(!state.airborne&&tier>state.soundTier){state.soundTier=tier;say(tier===6?'限界突破！':'SONIC BOOM!','boom')}
  state.peakSpeed=Math.max(state.peakSpeed,state.v);state.altitude=state.out?0:Math.max(0,state.pos[1]-sea);info();}
 function step(dt,u=0,brake=false){brakeHeld=!!brake;if(!Number.isFinite(dt)||dt<=0||state.finished)return state;acc+=Math.min(dt,.25);while(acc>=h-1e-10){acc-=h;advance(clamp(Number(u)||0,-1,1));if(state.finished){acc=0;break;}}return state;}
-reset(mode);return {state,reset,step,jump,practice,targetOffset};
+reset(mode);return {state,reset,step,jump,practice,targetOffset,queueTrick,chooseGate};
 }
 // Splash Club · five original articulated toy sculpts. Units: metres; +z is travel.
 const RiderStudio = (() => {
@@ -1176,14 +1508,14 @@ const RiderStudio = (() => {
   round(vest,[0,.32,-.144],[.074,.078,.019],k.milk);
   bar(vest,[0,.54,0],[0,.62,0],.11,.09,seaInk);
   round(neck,[0,.493,0],[.259,.074,.203],k.honey);
-  round(head,[0,0,0],[.438,.396,.418],ice,32,20);
+  round(head,[0,0,0],[.438,.396,.418],C('ffd0a4'),32,20);
   // Blush, mouth, eyelids and moving eyes are real geometry.
   for(const g of [-1,1]){
     round(eyes,[g*.158,.001,.390],[.045,.074,.034],k.eye,14,10);
     round(eyes,[g*.158-.009,.033,.421],[.014,.017,.009],k.clay,8,4);
     bar(closed,[g*.119,.012,.407],[g*.196,-.003,.383],.015,.015,k.eye,7);
-    round(details,[g*.24,-.076,.343],[.067,.036,.035],C('ff8877'),14,7);
-    round(head,[g*.416,-.038,-.008],[.056,.086,.065],C('ffad72'));
+    round(details,[g*.24,-.076,.343],[.067,.036,.035],C('ff776b'),14,7);
+    round(head,[g*.416,-.038,-.008],[.056,.086,.065],C('ffb489'));
   }
   round(details,[0,-.081,.409],[.063,.052,.019],k.eye);
   round(details,[0,-.101,.425],[.041,.025,.01],C('ff7973'),10,6);
@@ -1288,9 +1620,8 @@ const RiderStudio = (() => {
     const Lx=(-.47*X[0]+.8*X[1]-.37*X[2])*ilx,Ly=(-.47*Y[0]+.8*Y[1]-.37*Y[2])*ily,Lz=(-.47*Z[0]+.8*Z[1]-.37*Z[2])*ilz;
     const ink=mesh!==dropMesh&&mesh!==details&&mesh!==eyes&&mesh!==closed;
     for(let j=0;j<src.length;j+=24){
-      const light=Lx*src[j+3]+Ly*src[j+4]+Lz*src[j+5];
-      const l=mesh===dropMesh?1.04:light>.48?1.04:light>-.09?.964:.795;
-      const r=src[j]*l*(tint?tint[0]:1),g=src[j+1]*l*(tint?tint[1]:1),b=src[j+2]*(l+.045)*(tint?tint[2]:1);
+      const l=mesh===dropMesh?1.04:1;
+      const r=src[j]*l*(tint?tint[0]:1),g=src[j+1]*l*(tint?tint[1]:1),b=src[j+2]*l*(tint?tint[2]:1);
       for(let t=j+6;t<j+24;t+=6){
         const x=src[t],y=src[t+1],z=src[t+2],nx=src[t+3]*ilx,ny=src[t+4]*ily,nz=src[t+5]*ilz;
         out.push(O[0]+x*X[0]+y*Y[0]+z*Z[0],O[1]+x*X[1]+y*Y[1]+z*Z[1],O[2]+x*X[2]+y*Y[2]+z*Z[2],r,g,b,
@@ -1376,7 +1707,7 @@ const RiderStudio = (() => {
     m.sway+=(cut(roll,-.55,.55)-m.sway)*(1-Math.exp(-dt*7));
     const base=s.basis?[s.basis.r,s.basis.up,s.basis.f,s.pos]:[r,[0,1,0],f,s.pos],bob=s.out?-.25+.14*sn(T*s.posePhase):s.preview?.04*sn(t*3):.017*sn(t*(8+speed*3))*Math.min(1,speed)*(1-air);
     const flip=s.trick?T*ease(s.trickPhase):0;
-    const tumble=stack(base,place([0,.68,0],s.trick==='left'?flip:s.trick==='right'?-flip:0,s.trick==='front'?-flip:s.trick==='back'?flip:0));
+    const tumble=stack(base,place([0,.68,0],s.trick==='left'?flip:s.trick==='right'?-flip:0,s.trick==='front'?-flip:s.trick==='back'?flip:0,s.trick==='spin'?flip:0));
     const pivot=s.trick?stack(tumble,place([0,-.68,0])):base;
     const rider=stack(pivot,place([0,bob+crash*.12,0],roll+.21*crash,s.basis?0:pitch,0,[1+squish*.034,1-squish*.075,1+squish*.027]));
     // A contact shadow bends to the bank beneath it. Avoid projecting a false
@@ -1388,7 +1719,10 @@ const RiderStudio = (() => {
       const ext=({seat:[.38,.77],head:[.34,1.04],mat:[.76,1.13],ring:[.94,1.01],shark:[.61,1.25]})[s.mode]||[.90,1.01];
       if((!s.airborne||dh<4.5)&&Math.abs(gy-s.pos[1])<5){
         const shadow=(w,v)=>{let edge=roof?2.2:3.1,u=cut(localX+w,-edge,edge)-localX;return [gx+r[0]*u+f[0]*v,gy+grade*v+(roof?0:curve(localX+u)-curve(localX)),gz+r[2]*u+f[2]*v]},q=shadow(0,0);
-        for(let i=0;i<16;i++){let a=T*i/16,b=T*(i+1)/16;tri(out,q,shadow(cs(a)*ext[0]*falloff,sn(a)*ext[1]*falloff),shadow(cs(b)*ext[0]*falloff,sn(b)*ext[1]*falloff),pal.shadow,undefined,0,false);}
+        if(!s.ghost)for(let i=0;i<44;i++){
+          const a=T*i/44,b=T*(i+1)/44,v=a=>shadow(cs(a)*ext[0]*falloff*1.29,sn(a)*ext[1]*falloff*1.27);
+          tri(out,q,v(a),v(b),[.025,.16,.29],[[0,0],[cs(a),sn(a)],[cs(b),sn(b)]],-1,false)
+        }
       }
     }
     if(!s.ghost)sprayPaint(out,s,dt);
@@ -1513,7 +1847,7 @@ function createSplashAudio(){
     osc.onended=()=>{osc.disconnect();amp.disconnect()};
   }
   function kick(t,amp=1){
-    punch(t,52,.246,.71*amp);
+    punch(t,52,.202,.79*amp);
     note(music,155,t,.116,.24*amp,'triangle',58,0,920,.002);
     whoosh(music,t,.033,.20*amp,5100,1260,'bandpass',.55);
   }
@@ -1553,8 +1887,8 @@ function createSplashAudio(){
   function beat(i,t){
     const bar=(i>>4)%8,k=i%16,cycle=i>>7,sec=sectorID(),pace=C((c.speed-22)/91,0,1);
     const sky=c.airborne,dark=c.tunnel,root=roots[bar],fill=bar%4===3&&k>=12;
-    const tm=t+(k%2?.004:0), late=pace>.5,hit=k===0||k===10||(bar%2===1&&k===7)||(late&&k===8);
-    if(hit&&!fill)kick(tm,k===0||k===10?1:.73);
+    const tm=t+(k%2?.004:0), late=pace>.5,hit=dark||late?k%4===0||(bar%2===1&&k===11):k===0||k===10||k===6||(bar%2===1&&k===15);
+    if(hit&&!fill)kick(tm,k===0||k===10?1:.87);
     if(k===4||k===12)snap(tm);
     else if((bar%2&&k===15)||k===9&&late)snap(tm,.19);
     if(fill&&k>12){
@@ -1571,7 +1905,17 @@ function createSplashAudio(){
     const groove=bar%2?{1:2,3:1,5:2,8:2,11:1,13:2,15:1}:{1:3,5:3,8:2,11:1,13:3};
     if(groove[k]&&!(fill&&k>13)){
        const n=root+(k===8?7:k===15?12:0);
-       bass(tm,n,groove[k]*.081,sky?.48:.96,k===5||k===13&&bar%2);
+       bass(tm,n,groove[k]*.074,sky?.65:1.03,k===5||k===13&&bar%2);
+    }
+    if((dark||c.boost||late)&&k%2===1&&!fill){
+       const riff=[0,7,12,15,12,7,19,12][(k-1)>>1];
+       const tone=hz(root+24+riff);
+       note(music,tone,tm,.082,.063,'square',tone*.994,k%4===1?-.45:.45,2200+pace*1400,.002);
+       if(k===7||k===15)note(echoIn,tone*2,tm,.073,.071,'triangle',0,.23);
+    }
+    if(fill&&k>=14){
+      whoosh(music,tm+.037,.034,.08,7200,4100,'highpass',.53,.3);
+      snap(tm+.037,.23);
     }
     if([2,6,11,14].includes(k)&&!fill){
        const minor=bar===0||bar===1||bar===4;
@@ -1583,7 +1927,7 @@ function createSplashAudio(){
     const slot=(bar%2?[0,3,7,10,14]:[0,3,6,9,12]).indexOf(k);
     const lead=hooks[bar][slot];
     if(lead&&(!fill||k===12)&&(!dark||slot%2===0||late)){
-      const f=hz(lead+(cycle%3===1&&slot===0?-12:0)),duration=slot===0?.35:.228;
+      const f=hz(lead+(cycle%3===1&&slot===0?-12:0)),duration=slot===0?.27:.159;
       note(music,f,tm,duration,.126,'sawtooth',0,-.17,2650+pace*2160,.006);
       note(music,f*1.006,tm+.006,duration,.076,'square',0,.21,1800,.006);
       note(echoIn,f,tm,duration,.158,'triangle',0,.34);
@@ -1604,8 +1948,8 @@ function createSplashAudio(){
        if(roomInside&&!inside&&t>exitAfter){event('tunnelExit');exitAfter=t+1.3;}roomInside=inside;
      }
      const surge=!!c.boost,sub=C((pace-.56)/.44,0,1);
-     smooth(music.gain,run?(c.airborne?.59:inside?.79:.84):.055,.085);
-     smooth(mFilter.frequency,inside?4200:c.airborne?5500:9400+pace*2700-3450*(c.brake||0),.12);
+     smooth(music.gain,run?(c.airborne?.74:inside?.84:.88):.055,.085);
+     smooth(mFilter.frequency,inside?6900:c.airborne?7200:9400+pace*2700-3450*(c.brake||0),.12);
      smooth(roomLevel.gain,inside?.215:c.roof?.098:.028,.13);
      smooth(air.gain,run?(c.airborne?.055:.005)+pace*pace*(c.airborne?.187:.122)+(surge?.029:0):.0001,.10);
      smooth(airBP.frequency,inside?500:350+pace*1390+(c.airborne?190:0),.17);
@@ -1618,7 +1962,7 @@ function createSplashAudio(){
    if(!run){next=t+.055;return;}
    if(next<t-.08)next=t+.012;
    // Independent audio clock with 260 ms look-ahead; skipped frames never enqueue lost beats.
-   const sp=60/(164+12*C((c.speed-22)/91,0,1))/4;let n=0;while(next<t+.26&&n++<6){beat(step++,next);next+=sp;}
+   const sp=60/(181+11*C((c.speed-22)/91,0,1))/4;let n=0;while(next<t+.26&&n++<6){beat(step++,next);next+=sp;}
  }
  function event(k){if(k&&typeof k==='object')k=k.type;
    if(k==='spin')k='stunt';if(k==='countdown')k='count';if(k==='tunnel_exit')k='tunnelExit';if(!ctx||!wanted||ctx.state!=='running'||!k)return;let t=ctx.currentTime+.012;if((memo[k]??-10)+.075>t)return;memo[k]=t;
@@ -1643,6 +1987,7 @@ function createSplashAudio(){
     case 'land':case 'landing':case 'splash':whoosh(fx,t,.32,.30,3500,730,'lowpass');note(fx,140,t,.11,.12,'sine',52);break;
     case 'stunt':whoosh(fx,t,.22,.21,480,2360,'bandpass',1.3,-.68,.65);
      whoosh(fx,t+.13,.28,.17,2190,550,'bandpass',1.1,.58,-.59);cue([78,83,90],[.04,.135,.23],.108);break;
+    case 'near':whoosh(fx,t,.17,.29,1120,7100,'bandpass',.75,-.6,.65);cue([76,83,90],[0,.045,.105],.16);break;
     case 'shortcut':whoosh(fx,t,.22,.24,2600,660,'lowpass');cue([78,81,86,90],[0,.065,.145,.245],.14);break;
     case 'checkpoint':cue([74,78,81],[0,.09,.205],.138);pick(fx,62,t+.19,.32,.086,-.26);pick(fx,69,t+.22,.25,.063,.3);break;
     case 'roof':cue([69,76,83],[0,.09,.17],.10);whoosh(fx,t,.3,.13,1400,4400,'bandpass');break;
@@ -1657,10 +2002,22 @@ function createSplashAudio(){
 const ids=id=>document.getElementById(id), C=ids('rush'), R=C.getContext('2d'), snd=createSplashAudio(), mobile=matchMedia('(pointer:coarse)').matches;
 const mapSVG=ids('map'), modeKeys=['seat','head','ring','mat','shark'];
 const copies={seat:['おしり滑り','扱いやすく、カーブでも姿勢を崩しにくい。','#fe805f'],head:['頭から滑る','最高速はピカイチ。急カーブでは早めに減速。','#fa609c'],ring:['丸い浮き輪','曲がりやすく、ジャンプの着水も安定。','#f6b944'],mat:['マットフロート','滑空を保ちやすく、空中で曲がりやすい。','#65bf5d'],shark:['シャークフロート','立ち上がりが速い。曲がりやすいが縁では慎重に。','#8073df']};
-const icons={seat:'<path d="M21 37h13l8-4"/><path d="m22 36-5-10 10 3"/><circle cx="16" cy="18" r="5"/>',head:'<path d="m15 30 14 4 10-2 9 1"/><path d="m29 34 10 4 7 0"/><circle cx="11" cy="29" r="4.7"/>',ring:'<ellipse cx="29" cy="35" rx="19" ry="6"/><path d="M21 34l4-10 8 5"/><circle cx="23" cy="18" r="4.4"/>',mat:'<path d="m8 37 9-8h29l7 8Z"/><path d="m19 35 18-3 10 2"/><circle cx="16" cy="31" r="3.4"/>',shark:'<path d="M8 36q10-9 27-5l7 3 10-6-2 10-7-1-9 5H18Z"/><path d="m25 32 6-7 3 7"/><circle cx="18" cy="23" r="4.5"/>'};
+const shortNames={seat:"おしり",head:"頭から",ring:"浮き輪",mat:"マット",shark:"シャーク"};
+function rideArt(m){
+ const c=copies[m][2], prone=['head','mat'].includes(m);
+ const body='<path d="M24 22L34 29 45 22" stroke-width="7"/><path d="M29 20L38 27" stroke-width="10" stroke="'+c+'"/><path d="M29 19L22 24 16 23M37 27L48 28" stroke-width="4"/><circle cx="49" cy="28" r="3" fill="#fff"/>';
+ const face='<circle r="11" fill="#ffd0a4"/><path d="M-11 1Q-14-10-3-12Q9-14 11-3L-9-1Z" fill="'+c+'"/><path d="M-11-4L-3-5" stroke-width="3"/><g fill="#53eaff"><ellipse cx="1" cy="-5" rx="4.4" ry="3.8"/><ellipse cx="9" cy="-5.5" rx="3.4" ry="3.7"/></g><path d="M0-6L1-7M8-6L9-7" stroke="#fff" stroke-width="1.5"/><path d="M2 2v1M8 1v1M4 6q2 2 3 0" fill="none"/><ellipse cx="-3" cy="5" rx="2.5" ry="1.4" fill="#ff8369" stroke="none"/>';
+ const pad={
+ seat:'<path d="M30 29L40 34 54 28" stroke-width="7"/><path d="M50 29L55 26" stroke="#ff9322" stroke-width="5"/>',
+ ring:'<ellipse cx="37" cy="31" rx="24" ry="9" fill="#ffb307"/><ellipse cx="37" cy="29" rx="16" ry="4" fill="#fa6c15"/><path d="M20 28Q37 37 54 28" fill="none" stroke="#ffdd30" stroke-width="6"/><path d="M24 30L23 36M47 31L49 36" stroke="#fff" stroke-width="6"/>',
+ shark:'<path d="M19 30L6 22 8 31 5 37 20 34Q36 45 60 34Q68 26 48 23L34 23 24 14 23 25Z" fill="#9584ff"/><path d="M31 35Q41 33 47 31L61 31Q54 38 34 37" fill="white" stroke="none"/><circle cx="51" cy="27" r="1.7" fill="#162450" stroke="none"/><path d="M40 31L31 38M56 31h5"/>',
+ mat:'<path d="M11 32L59 29Q69 30 63 36L15 40Q6 40 11 32" fill="#25d891"/><path d="M15 35L56 32" stroke="#adff4f"/>',
+ head:'<path d="M26 24L14 17M22 26L10 23" stroke-width="5"/><path d="M10 23L7 20M14 17L11 14" stroke="#fc528d" stroke-width="4"/>'};
+ return '<svg aria-hidden="true" viewBox="0 0 72 46" fill="none" stroke="#142655" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 40Q14 35 28 39T68 36M4 31L14 35M7 27L11 28" stroke="#18b9df" stroke-width="3.5"/><g transform="rotate(-6 36 22)"><g transform="'+(prone?'translate(67 1) scale(-1 1)':'translate(0 -2)')+'">'+body+'</g>'+pad[m]+'<g transform="translate('+(prone?'47 18':m==='shark'?'35 13':'28 13')+')">'+face+'</g></g></svg>';
+}
 function fmt(t){if(!Number.isFinite(t))return '--:--.--';const n=Math.round(Math.max(0,t)*100);return [Math.floor(n/6000),Math.floor(n/100)%60,n%100].map(x=>String(x).padStart(2,'0')).join(':').replace(/:(\d\d)$/ ,'.$1')}
-function read(k,d){try{const v=localStorage.getItem('splash-halfpipe:v5:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}}
-function save(k,v){try{localStorage.setItem('splash-halfpipe:v5:'+k,JSON.stringify(v))}catch(e){}}
+function read(k,d){try{const v=localStorage.getItem('splash-halfpipe:'+(/^(record|main|pts|air):/.test(k)?'v7:':'v5:')+k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function save(k,v){try{localStorage.setItem('splash-halfpipe:'+(/^(record|main|pts|air):/.test(k)?'v7:':'v5:')+k,JSON.stringify(v))}catch(e){}}
 let selected=read('vehicle','ring');if(!modeKeys.includes(selected))selected='ring';
 let on=read('sound',true),calm=read('calm',matchMedia('(prefers-reduced-motion: reduce)').matches),phase='intro',count=0,lastCount=0,acc=0,cam=null,target=null,heading=null,fov=.92,croll=0,fx=0,now0=performance.now(),onToast=0,sectorShown=0,moment=0,maxSpeed=0,splits=[],seenCP=0,completedBest=null;
 const shells=['intro','hud','finish','pause','counter','touch'], U={};for(const k of [...shells,'time','best','cp','kit','sector','alt','callout','hint','flow','flowval','speedfill','km','raceprogress','modeOptions','modeTitle','modeDesc','props','detail','result','record','splits','mix','calm','hold'])U[k]=ids(k);
@@ -1675,8 +2032,15 @@ for(const c of checks){const [cx,cy]=toMap(frame(c).p);mapEl('circle',{cx,cy,r:2
 const mpActor=mapEl('circle',{cx:0,cy:0,r:3.7,fill:'#ff7659',stroke:'#fff7e8','stroke-width':1.8});
 const mpPB=mapEl('circle',{cx:0,cy:0,r:2.8,fill:'#605ed1',stroke:'#fff','stroke-width':1,opacity:0});
 const modeButtons={};
-for(const m of modeKeys){const b=document.createElement('button');b.type='button';b.className='typebutton';b.dataset.mode=m;b.innerHTML='<svg viewBox="0 9 59 35" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" stroke="'+copies[m][2]+'">'+icons[m]+'</svg>'+({seat:"おしり",head:"頭から",ring:"浮き輪",mat:"マット",shark:"シャーク"})[m];b.onclick=()=>choose(m);modeButtons[m]=b;U.modeOptions.append(b);}
-function choose(m){selected=m;save('vehicle',m);for(const k of modeKeys)modeButtons[k].setAttribute('aria-pressed',String(k===m));U.modeTitle.textContent=copies[m][0];U.modeDesc.textContent=copies[m][1];const d=rideModes[m]?.stats??{};U.props.innerHTML=[['速度','speed'],['操作','handling'],['滑空','glide'],['復帰','recovery']].map(([s,k])=>'<span class="prop">'+s+'<i><b style="width:'+clamp((+d[k]||3)/5*100,0,100)+'%"></b></i></span>').join('');}
+for(const m of modeKeys){const b=document.createElement('button');b.type='button';b.className='typebutton';b.dataset.mode=m;b.innerHTML=rideArt(m)+shortNames[m];b.onclick=()=>choose(m);modeButtons[m]=b;U.modeOptions.append(b);}
+function choose(m){
+ selected=m;save('vehicle',m);
+ for(const k of modeKeys)modeButtons[k].setAttribute('aria-pressed',String(k===m));
+ U.modeTitle.textContent=copies[m][0];U.modeDesc.textContent=copies[m][1];
+ const d=rideModes[m].stats;
+ const stars=[['加速',({seat:3,head:2,ring:3,mat:2,shark:5})[m]],['最高速',d.speed],['操作性',d.handling],['滑空',d.glide]];
+ U.props.innerHTML=stars.map(([s,n])=>'<span class="stat" aria-label="'+s+' 5段階中'+n+'"><span>'+s+'</span><b>'+'★'.repeat(n)+'<em>'+'☆'.repeat(5-n)+'</em></b></span>').join('');
+}
 choose(selected);
 const KM=(end/1000).toFixed(2);ids('courseInfo').textContent=KM+' km  /  タイムアタック';
 ids('how').onclick=()=>{ids('rules').showModal();ids('rules').scrollTop=0};ids('closeGuide').onclick=ids('understood').onclick=()=>ids('rules').close();
@@ -1692,14 +2056,16 @@ function event(m,type){
  if(type==='boom')boomTime=.62;
  if(type==='checkpoint'){
   const i=race.state.cp-1;if(i>=0)splits[i]=race.state.time;
-  const old=completedBest?.splits?.[i];if(Number.isFinite(old)){const diff=race.state.time-old;m+=(diff<0?'  −':'  ＋')+Math.abs(diff).toFixed(2)+'秒'}
+  const old=(opponent||completedBest)?.splits?.[i];if(Number.isFinite(old)){const diff=race.state.time-old;m+=(diff<0?'  −':'  ＋')+Math.abs(diff).toFixed(2)+'秒'}
  }
- if(type!=='skid'&&type!=='jump'&&type!=='land')toast(m);
+ if(m&&!(type==='boost'&&race.state.special==='tube')&&type!=='skid'&&type!=='jump'&&type!=='land')toast(m);
  snd.event(type);riderEffect(type,race.state);
  if(type==='wipeout'||type==='bump')moment=type==='wipeout'?1:.65;
 }
 function fin(s){
  if(s.practice){
+   ids('records').hidden=true;
+   ids('rankActions').hidden=true;
    U.record.textContent='ループ練習　/　'+Math.floor(s.entry)+' km/h';
    U.result.textContent=s.loopResult==='miss'?'救済クリア！':s.loopResult==='close'?'ギリギリ成功！':'一回転成功！';
    U.detail.textContent='練習タイム '+fmt(s.time)+'　記録の対象外';
@@ -1712,10 +2078,12 @@ function fin(s){
  if(main&&(!Number.isFinite(bestMain)||s.time<bestMain))save(mainKey,s.time);
  const longest=Math.max(v,read(dKey,0));save(dKey,longest);
  U.record.textContent=(better?'NEW BEST':'FINISH')+' ／ '+copies[selected][0];U.result.textContent=fmt(s.time);
- U.detail.innerHTML='滑走最高 '+Math.round(maxSpeed*3.6)+' km/h　ショートカット '+(s.shortcuts||0)+' 回　復帰 '+(s.wipeouts||0)+' 回<br>最長フライト '+Math.round(v)+' m / 自己記録 '+Math.round(longest)+' m<br>モードBEST '+fmt(better?s.time:old.time)+'　ノーカット・ノーミスBEST '+fmt(read(mainKey,NaN));
  const pts=Math.floor(s.stuntScore),pbScore=Math.max(read('pts:'+selected,0),pts);
  save('pts:'+selected,pbScore);
- U.detail.innerHTML+='<br><b>'+pts+' pt　ベスト '+pbScore+' pt</b><br>ループ '+({miss:'すり鉢から復帰',close:'ギリギリ成功',clear:'成功'}[s.loopResult]||'通過なし')+'　空中技 '+s.flips+' 回　的中 '+s.targets+' 回';
+ ids('records').open=false;ids('records').hidden=false;
+ ids('stats').innerHTML='最高 '+Math.floor(maxSpeed*3.6)+' km/h　近道 '+s.shortcuts+' 回　復帰 '+s.wipeouts+' 回<br>トンネル '+s.totalLaps+' 周　最大 '+s.bestCombo+' コンボ<br>ニアミス '+s.nearHits+' 回　最大 ×'+s.nearBest+'<br>飛距離 '+Math.round(v)+' m　的中 '+s.targets+' 回<br>自己ベスト '+fmt(better?s.time:old.time)+'　'+pbScore.toLocaleString('ja-JP')+' pt<br>最長飛距離 '+Math.round(longest)+' m　クリーン走行 '+fmt(read(mainKey,NaN));
+ U.detail.innerHTML='<b>'+pts.toLocaleString('ja-JP')+' pt</b><br>空中技 '+s.landedTricks+' 回成功　トンネル '+s.totalLaps+' 周';
+  registerRun(s);
  U.splits.replaceChildren();
  let prev=0;
  for(let i=0;i<=checks.length;i++){const split=i===checks.length?s.time:splits[i];if(!Number.isFinite(split))continue;const row=document.createElement('div');row.className='splitrow';row.innerHTML='<span>'+(i===checks.length?'FINISH':'区間 '+(i+1))+'</span><b>'+fmt(split-prev)+'</b>';U.splits.append(row);prev=split;}
@@ -1725,16 +2093,57 @@ const race=createRace({onEvent:event,onFinish:fin});
 let replay=[],lastMark=-1;
 let ghostVisible=read('ghost',true);
 const ghostHz=12;
+let opponent=null,rankTicket=null,inputRuns=[],tapTrick=0,tapLane=0;
+const moves=['','back','front','left','right','spin'];
+function stageTrick(name){tapTrick=moves.indexOf(name)}
+function inputStep(race,bits){
+ const m=(bits>>9)&7,lane=(bits>>12)&3;
+ if(lane)race.chooseGate(lane-2);
+ if(m)race.queueTrick(moves[m]);
+ race.step(1/120,((bits&255)-127)/127,!!(bits&256));
+}
+function recordTick(u,brake){
+ const bits=(Math.round(u*127)+127)|(brake?256:0)|(tapTrick<<9)|(tapLane<<12);
+ tapTrick=tapLane=0;
+ const last=inputRuns.at(-1);
+ if(last&&bits===last[0]&&last[1]<65535)last[1]++;
+ else inputRuns.push([bits,1]);
+ inputStep(race,bits)
+}
+function tapeEncode(runs){
+ return runs.map(([k,n])=>k.toString(36)+'.'+n.toString(36)).join('-')
+}
+function statsFor(s){return {time:Math.round(s.time*1000),style:Math.floor(s.stuntScore),speed:Math.round(s.peakWaterSpeed*36),air:Math.round(s.distance*10)}}
+function verifyTape(mode,tape,withPath=true){
+ if(!Object.hasOwn(rideModes,mode)||typeof tape!=='string'||!tape.length||tape.length>128000)throw Error('invalid replay');
+ const path=[],splits=[];
+ const sim=createRace({mode,onEvent:(_,k)=>{if(k==='checkpoint')splits.push(sim.state.time)}}),s=sim.state;
+ let tick=0;
+ for(const chunk of tape.split('-')){
+   if(!/^[0-9a-z]{1,3}\.[0-9a-z]{1,4}$/.test(chunk))throw Error('invalid input');
+   const [bits,n]=chunk.split('.').map(x=>parseInt(x,36));
+   if(bits>16383||(bits&255)>254||((bits>>9)&7)>5||n<1||tick+n>64800)throw Error('invalid duration');
+   for(let i=0;i<n;i++){
+     if(s.finished)throw Error('extra input');
+     inputStep(sim,bits);tick++;
+     if(withPath&&Math.floor(s.elapsed*ghostHz)===path.length)path.push(samplePose(s));
+   }
+ }
+ if(!s.finished||s.cp!==checks.length||!s.pos.every(Number.isFinite))throw Error('unfinished');
+ return {time:s.time,values:statsFor(s),path,splits,mode}
+}
+function samplePose(s){return [...s.pos,...s.f,s.s,s.x,s.roll,s.bank,s.pitch,s.brake,s.v,s.airborne?1:0,s.basis?1:0,s.safeLane?1:0,s.time,s.angle||0,s.special==='tube'?1:0].map(x=>Math.round(x*100)/100);}
+
 function remember(s){
  if(s.practice||phase!=='race')return;
  const i=Math.floor(s.elapsed*ghostHz);
  if(i===lastMark||i>7000)return;
  lastMark=i;
- replay[i]=[...s.pos,...s.f,s.s,s.x,s.roll,s.bank,s.pitch,s.brake,s.v,s.airborne?1:0,s.basis?1:0,s.safeLane?1:0,s.time].map(x=>Math.round(x*100)/100);
+ replay[i]=samplePose(s);
 }
 function personalAt(t){
- const marks=completedBest?.path;
- if(!marks?.length||t<0||t>completedBest.time)return null;
+ const marks=(opponent||completedBest)?.path;
+ if(!marks?.length||t<0||t>(opponent||completedBest).time)return null;
  let k=clamp(Math.floor(t*ghostHz),0,marks.length-1);
  while(k>0&&(!marks[k]||marks[k][16]>t))k--;
  let n=k+1;while(n<marks.length&&!marks[n])n++;
@@ -1742,12 +2151,12 @@ function personalAt(t){
  const z=clamp((t-a[16])/Math.max(.001,b[16]-a[16]),0,1);
  const c=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>24?a:mix(a,b,z);
  const p=c.slice(0,3),f=norm(c.slice(3,6));
- const basis=c[14]>.5&&inGym(c[6])?frame(c[6]):null;
+ const basis=c[18]>.5&&tubeAt(c[6])?tunnelFrame(c[6],tubeAt(c[6]),c[17]):c[14]>.5&&inGym(c[6])?frame(c[6]):null;
  return {pos:p,f,s:c[6],x:c[7],roll:c[8],bank:c[9],pitch:c[10],brake:c[11],v:c[12],airborne:c[13]>.5,
-    basis,ghost:true,mode:selected,safeLane:c[15]>.5,time:t,stunts:0,wipeouts:0};
+    basis,ghost:true,mode:opponent?.mode||selected,safeLane:c[15]>.5,time:t,stunts:0,wipeouts:0};
 }
 function drawGhost(s){
- if(!ghostVisible||phase!=='race'||s.practice||!completedBest?.path)return;
+ if(!ghostVisible||phase!=='race'||s.practice||!(opponent||completedBest)?.path)return;
  const p=personalAt(s.time);if(!p)return;
  const d=len(sub(p.pos,s.pos));
  if(d>95||d<.95||len(sub(p.pos,cam))<2.3||dot(sub(p.pos,s.pos),s.f)<-2.4)return;
@@ -1761,6 +2170,42 @@ function drawGhost(s){
  gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.uniform1f(phantom,0);
 }
 function parkProps(out,s){
+ if(s.special==='tube'&&!calm&&s.barrel.to-s.s>49){
+    for(const sign of [-1,1]){
+      let prev=null;
+      for(let i=0;i<=13;i++){
+         const t=i/13,ds=.4+t*3.72;
+         if(s.s-ds<s.barrel.from)break;
+         const a=s.angle-ds/Math.max(18,s.v)*s.omega+sign*(.245+t*.17);
+         const b=tunnelFrame(s.s-ds,s.barrel,a),p=add(b.p,mul(b.up,.09+.035*Math.sin(t*12+s.elapsed*20)));
+         const w=(1-t)*.105;
+         const pair=[add(p,mul(b.r,w)),add(p,mul(b.r,-w))];
+         if(prev)quad(out,...prev,pair[1],pair[0],i%5===1?aqWhite:s.boost>.3?aqGold:aqMint,false);
+         prev=pair;
+      }
+    }
+ }
+ if(s.airborne&&s.trick&&!calm){
+    const k=norm(cross(s.f,upY)),p=add(s.pos,[0,.77,0]);
+    for(let j=0;j<2;j++)for(let i=0;i<10;i++){
+       const a=s.trickPhase*TAU+j*Math.PI-i*.115,r=1.36;
+       const v=(theta,d)=>add(p,add(mul(k,d*Math.cos(theta)),[0,d*Math.sin(theta),0]));
+       quad(out,v(a,r),v(a-.11,r),v(a-.11,r+.11-i*.011),v(a,r+.12-i*.011),j?aqGold:aqWhite,false);
+    }
+ }
+ if(!s.out&&!s.airborne&&s.landPulse>.03&&s.comboMessage&&!calm){
+    const f=frame(s.s),t=1-s.landPulse;
+    for(let j=0;j<10;j++){
+      const p=add(s.pos,add(mul(f.r,(j%2?-1:1)*(1+t*(j*.15+.65))),[0,.3+Math.sin(t*Math.PI)*(.94+.13*j),0]));
+      const h=.17*(1-t),w=mul(f.r,h*.57);
+      quad(out,add(p,[0,h*1.46,0]),add(p,w),add(p,[0,-h*1.46,0]),sub(p,w),j%3?aqGold:aqWhite,false);
+    }
+ }
+ if(s.board){
+   const j=s.board,hot=s.bonusGates[j.i],p=add(gatePoint(j,hot),[0,3.9,0]);
+   const tip=i=>{let a=i*Math.PI/5,r=i%2?.45:1.04;return add(p,add(mul(j.axis.r,Math.sin(a)*r),[0,Math.cos(a)*r,0]))};
+   for(let i=0;i<10;i++)tri(out,p,tip(i),tip(i+1),i%2?aqGold:col("ffef71"),undefined,0,false);
+ }
  if(s.aim&&s.falling){
    const p=s.aim;
    for(let i=0;i<5;i++)ellipse(out,add(p,[0,.04*i,0]),[9.5-i*1.84,9.5-i*1.84],i%2?aqWhite:aqRed,48);
@@ -1785,14 +2230,15 @@ function parkProps(out,s){
 }
 function resetView(){cam=target=heading=null;fov=.92;croll=moment=0;}
 function begin(short=false,practice=short&&race.state.practice){
- race.reset(selected);if(practice)race.practice();clearInput();riderEffect('reset',race.state);resetView();splits=[];replay=[];lastMark=-1;sectorShown=practice?1:0;maxSpeed=0;seenCP=0;completedBest=practice?null:read('record:'+selected,null);
+ inputRuns=[];tapLane=tapTrick=0;rankTicket=null;race.reset(selected);if(practice)race.practice();clearInput();riderEffect('reset',race.state);resetView();splits=[];replay=[];lastMark=-1;sectorShown=practice?1:0;maxSpeed=0;seenCP=0;completedBest=practice?null:read('record:'+selected,null);
  ids('retry').textContent=practice?'もう一度練習':'同じ滑り方でもう一度';
  U.time.parentElement.firstElementChild.textContent=practice?'LOOP TRAINING':'TIME ATTACK';
  ids('ghostToggle').hidden=practice;boomTime=0;
- U.best.textContent=fmt(completedBest?.time);U.kit.textContent=copies[selected][0];U.callout.classList.remove('on');onToast=0;
+ ids('brake').setAttribute('aria-label','ブレーキ');
+ U.best.textContent=fmt((opponent||completedBest)?.time);U.kit.textContent=copies[selected][0];U.callout.classList.remove('on');onToast=0;
  acc=0;count=short?.52:2.15;lastCount=0;phase='ready';meters();display();now0=performance.now();document.activeElement?.blur();
 }
-function goMenu(){phase='intro';clearInput();riderEffect("reset",race.state);resetView();display();modeButtons[selected].focus({preventScroll:true})}
+function goMenu(){phase='intro';opponent=null;clearInput();riderEffect("reset",race.state);resetView();display();modeButtons[selected].focus({preventScroll:true})}
 ids('start').onclick=()=>{sound(true);begin()};ids('silent').onclick=()=>{sound(false);begin()};
 ids('trial').onclick=()=>{sound(on);begin(false,true)};
 function showGhostOption(){
@@ -1805,7 +2251,12 @@ function pauseRace(){if(phase==='race'){phase='paused';clearInput();display()}el
 ids('resume').onclick=pauseRace;
 const keys=new Set(),mapKeys={KeyA:-1,ArrowLeft:-1,KeyD:1,ArrowRight:1};const pedals=new Map(),braking=()=>keys.has("Space")||keys.has("ArrowDown")||keys.has("KeyS")||Array.from(pedals.values()).includes("Space");let drag=0,pointer=null,px=0;
 function clearInput(){keys.clear();pedals.clear();drag=0;pointer=null;}
-addEventListener('keydown',e=>{if(ids("rules").open||e.ctrlKey||e.metaKey||e.altKey)return;if((e.code in mapKeys||["Space","KeyS","ArrowDown"].includes(e.code))&&['race','ready'].includes(phase)){e.preventDefault();keys.add(e.code);}
+const airKeys={ArrowUp:'back',KeyW:'back',ArrowDown:'front',KeyS:'front',KeyZ:'left',KeyX:'right',KeyC:'spin'};
+let swipe=null;
+addEventListener('keydown',e=>{if(ids("board").open||ids("rules").open||e.ctrlKey||e.metaKey||e.altKey)return;if(phase==='race'&&race.state.airborne&&airKeys[e.code]){
+  e.preventDefault();if(!e.repeat)stageTrick(airKeys[e.code]);return;
+ }
+ if((e.code in mapKeys||["Space","KeyS","ArrowDown"].includes(e.code))&&['race','ready'].includes(phase)){e.preventDefault();keys.add(e.code);}
  else if(!e.repeat&&e.code==='Escape')pauseRace();
  else if(!e.repeat&&e.code==='KeyR'&&phase!=='intro'){e.preventDefault();begin(true);}
  else if(!e.repeat&&e.code==='KeyV')easeEffects();
@@ -1814,9 +2265,20 @@ addEventListener('keydown',e=>{if(ids("rules").open||e.ctrlKey||e.metaKey||e.alt
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{clearInput();if(phase==='race')pauseRace()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(phase==='race')pauseRace()}});
-cvs.onpointerdown=e=>{if(phase!=='race')return;pointer=e.pointerId;px=e.clientX;cvs.setPointerCapture(pointer);};
+cvs.onpointerdown=e=>{if(phase!=='race')return;pointer=e.pointerId;px=e.clientX;swipe=race.state.airborne?[px,e.clientY,performance.now()]:null;cvs.setPointerCapture(pointer);};
 cvs.onpointermove=e=>{if(e.pointerId===pointer)drag=clamp((e.clientX-px)/(e.pointerType==='touch'?58:92),-1,1);};
+cvs.addEventListener('pointerup',e=>{
+ if(!swipe||e.pointerId!==pointer)return;
+ const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1],d=Math.hypot(dx,dy),ms=performance.now()-swipe[2];swipe=null;
+ if(ms>380)return;
+ if(d<14)stageTrick('spin');
+ else if(d>31)stageTrick(Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front');
+});
 for(const e of ['pointerup','pointercancel','lostpointercapture'])cvs.addEventListener(e,e=>{if(e.pointerId===pointer){drag=0;pointer=null}});
+ids('gates').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-lane]');
+ if(phase==='race'&&b){tapLane=Number(b.dataset.lane)+2;b.blur()}
+});
 for(const [k,code] of [['left','ArrowLeft'],['right','ArrowRight'],['brake','Space']]){const el=ids(k);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pedals.set(e.pointerId,code);};for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>pedals.delete(e.pointerId));}
 const zoneIndex=s=>{let k=0;for(let i=1;i<sectors.length;i++)if(s>=sectors[i].s)k=i;return k;};
 const burrow=s=>!s.airborne&&!s.roof&&!s.out&&tunnels.some(T=>s.s>=T.from&&s.s<T.to);
@@ -1828,12 +2290,12 @@ function meters(){const s=race.state, k=zoneIndex(s.s), ratio=clamp(s.s/end,0,1)
  const q=s.s,nearLoop=q>park.loop-180&&q<park.loop&&!s.airborne;
  const name={loop:'360°ループ',bowl:'ぐるぐるプール',peel:'ループ失速',drain:'救済チューブ',skip:'水切りジャンプ'}[s.special];
  if(name)U.sector.textContent=name;
- else if(q>park.exit&&q<park.bottom)U.sector.textContent='垂直ダイブ';
- else if(q>park.fork&&q<park.join)U.sector.textContent=s.branch;
+ else if(!s.out&&q>park.exit&&q<park.bottom)U.sector.textContent='垂直ダイブ';
+ else if(!s.out&&q>park.fork&&q<park.join)U.sector.textContent=s.branch;
  let alert='',shade='';
  if(nearLoop){
    shade=km>=250?'green':km>=200?'yellow':'red';
-   alert='↻ '+Math.ceil(park.loop-q)+' m　'+(km>=250?'成功圏':km>=200?'ギリギリ':'失速注意')+'　'+km+' km/h';
+   alert='↻ '+Math.ceil(park.loop-q)+' m　'+(km>=250?'成功圏':km>=200?'中央へ':'失速注意')+'　'+km+' km/h';
  }else if(s.special==='bowl'){alert='脱出 '+Math.floor(s.spiral*100)+'%';shade='green'}
  else if(s.special==='skip'){alert='水切り '+s.skipCount+' / 3　'+(Math.abs(s.x)<1.65?'中央！':s.x>0?'◀ 左へ':'右へ ▶');shade=Math.abs(s.x)<1.65?'green':'yellow'}
  else if(s.special==='loop'){alert='進入 '+s.entry+' km/h';shade=s.entry>=250?'green':s.entry>=200?'yellow':'red'}
@@ -1843,16 +2305,46 @@ function meters(){const s=race.state, k=zoneIndex(s.s), ratio=clamp(s.s/end,0,1)
  }else if(s.edgeMeter>.45&&!s.airborne){alert='ギリギリ加速！';shade='yellow'}
  else if(km>=600&&!s.airborne){alert='LIMIT BREAK';shade='red'}
  a.hidden=!alert||phase==='ready';a.textContent=alert;a.dataset.shade=shade;
- ids('points').textContent=s.practice?'練習':Math.floor(s.stuntScore)+' pt';
+ ids('points').textContent=s.practice?'練習':Math.floor(s.stuntScore).toLocaleString("ja-JP")+' pt';
  ids('brake').firstElementChild.textContent=s.airborne&&s.special!=='peel'?'空中技':'ブレーキ';
+ ids('brake').setAttribute('aria-label',ids('brake').firstElementChild.textContent);
  mpActor.setAttribute('cx',clamp(p[0],5,107));mpActor.setAttribute('cy',clamp(p[1],5,86));
  const pb=personalAt(s.time);
  if(ghostVisible&&pb){const q=toMap(pb.pos);mpPB.setAttribute('cx',clamp(q[0],5,107));mpPB.setAttribute('cy',clamp(q[1],5,86));mpPB.setAttribute('opacity',.88);}
  else mpPB.setAttribute('opacity',0);
- if(k>sectorShown&&phase==='race'){sectorShown=k;toast(sectors[k].name);snd.event('sector');}
- const h=s.out?'コースに復帰します':s.special==='peel'?'すり鉢にダイブ！':s.skidCount?'水切り × '+s.skidCount:s.falling?'水面まで '+Math.round(s.altitude)+' m　空中技はブレーキ':s.airborne?'左右で調整  /  ブレーキで空中技':s.hint||'';
+ const delta=ids('duel');
+ delta.hidden=!opponent||phase!=='race';
+ if(!delta.hidden){
+   const target=opponent.path;
+   let lo=0,hi=target.length-1;
+   while(lo<hi){const m=(lo+hi)>>1;if(target[m][6]<s.s)lo=m+1;else hi=m}
+   const gap=s.time-target[lo][16];
+   delta.textContent=opponent.name+'　'+(gap>0?'+':'−')+Math.abs(gap).toFixed(2)+'秒';
+ }
+ if(k>sectorShown&&phase==='race'){sectorShown=k;snd.event('sector');}
+ let h=s.out?'コースに復帰します':s.special==='peel'?'すり鉢にダイブ！':s.skidCount?'水切り × '+s.skidCount:s.falling?'水面まで '+Math.round(s.altitude)+' m　空中技はブレーキ':s.airborne?'左右で調整  /  ブレーキで空中技':s.hint||'';
  ids('brake').classList.toggle('active',s.braking);
   ids('brake').setAttribute('aria-pressed',String(s.braking));
+  const g=ids('gates'),j=s.board||(!s.airborne&&!s.roof&&pads3.find(p=>p.s>s.s&&p.s-s.s<Math.max(35,s.v*1.07)));
+  g.hidden=!s.board||!j||phase!=='race';
+  if(!g.hidden){
+    const key=j.i+':'+s.lane+':'+s.bonusGates[j.i];
+    if(g.dataset.key!==key){
+      g.dataset.key=key;
+      g.innerHTML=[-1,0,1].map(x=>'<button data-lane="'+x+'" aria-pressed="'+(s.lane===x)+'" class="'+(s.lane===x?'chosen':'')+'"><i style="--mark:#'+gateHex(j,x)+'"></i>'+(s.bonusGates[j.i]===x?'★ ':'')+gateRoute(j,x)+'</button>').join('');
+    }
+    a.hidden=true;h=s.board?'左右操作かタップで選ぼう':'ジャンプ台！　★ はボーナス';
+  }else if(j){a.hidden=true;h='ジャンプ台！　★ はボーナス'}
+  else if(s.special==='tube'){
+    h=s.laps?'回転ブースト × '+s.laps:'左右どちらかを長押しで一回転';
+    a.hidden=true;
+  }else if(s.magnetic){a.hidden=true;h='着地アシスト！'}
+  else if(s.special==='bowl'){a.hidden=true;h=(s.swirlDir>0?'右 ▶':'◀ 左')+' 長押し　脱出 '+Math.floor(s.spiral*100)+'%'}
+  else if(s.airborne&&!s.falling&&s.special!=='peel'){
+    h=(s.lucky?'★ ':'')+(s.gateName?s.gateName+'へ　':'')+(s.combo?'コンボ × '+s.combo:mobile||innerWidth<701?'フリックで空中技':'↑ ↓ Z X C で空中技');
+  }
+  if(s.out){a.hidden=true;g.hidden=true;h='まもなくコースに復帰'}
+  if(!a.hidden)h='';
   U.hint.hidden=!h||phase==='ready';U.hint.textContent=h;
 }
 function chase(s,dt,t){
@@ -1870,6 +2362,18 @@ function chase(s,dt,t){
  const p=s.pos, flat=norm([s.f[0],0,s.f[2]]),fast=clamp((s.v-24)/99,0,1);
  const fly=s.airborne||s.out;
  const focus=(e,aim,angle,up=upY)=>{cam=e;target=aim;heading=p.slice();fov=angle;croll=0;return {e,aim,angle,up,roll:0,actor:s}};
+ if(s.special==='tube'){
+   // Keep the horizon steady. The rider traces the full circumference on screen.
+   const h=s.barrel.h*.5,back=frame(s.s-(phone?Math.max(7.65,3.53/aspect):6.55)),midP=frame(s.s+1.4);
+   const e=atTrack(back,0,h),g=atTrack(midP,0,h-.08);
+   return focus(e,g,phone?1.63:1.21);
+ }
+ if(s.special==='fly'&&s.board){
+   const j=s.board,flat=norm([j.axis.f[0],0,j.axis.f[2]]);
+   const e=add(p,add(mul(flat,phone?-8.9:-6.8),[0,2.95,0]));
+   const dest=add(gatePoint(j,0),[0,.35,0]),g=mix(add(p,add(mul(flat,6),[0,.98,0])),dest,.27);
+   return focus(e,g,phone?1.64:1.08)
+ }
  if(s.special==='peel'){
     const b=bowlP(2.48,21),f=norm(sub(b,p)),e=add(p,[-5,6,-3.3]);
     return focus(e,add(p,[1.3,-1.3,1.15]),1.24);
@@ -1930,6 +2434,14 @@ function streaks(s,t,w,h){
  const W=w,H=h;
  if(C.width!==W||C.height!==H){C.width=W;C.height=H}
  R.clearRect(0,0,W,H);
+ if(!calm&&phase==='race'&&s.nearFlash>0){
+    const k=s.nearFlash/.52;
+    for(let side of [0,1]){
+       let g=R.createLinearGradient(side*W,0,side?W*.82:W*.18,0);
+       g.addColorStop(0,'rgba(255,233,60,'+(.7*k)+')');g.addColorStop(1,'rgba(255,255,125,0)');
+       R.fillStyle=g;R.fillRect(0,0,W,H)
+    }
+ }
  if(calm||phase!=='race'||s.out||s.v*3.6<RUSH_START)return;
  const speed=s.v*3.6,fast=clamp((speed-RUSH_START)/475,0,1);
  if(speed>=500){
@@ -1983,7 +2495,7 @@ function raf(ms){
  }
  if(phase==='race'){
    const fingers=Array.from(pedals.values()),axis=clamp((keys.has('KeyD')||keys.has('ArrowRight')||fingers.includes('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')||fingers.includes('ArrowLeft')?1:0)+drag,-1,1);
-   acc+=dt;while(acc>=1/120&&phase==='race'){race.step(1/120,axis,braking());acc-=1/120;remember(race.state);maxSpeed=Math.max(maxSpeed,race.state.peakWaterSpeed);}
+   acc+=dt;while(acc>=1/120&&phase==='race'){recordTick(axis,braking());acc-=1/120;remember(race.state);maxSpeed=Math.max(maxSpeed,race.state.peakWaterSpeed);}
  }
  if(ms-uiAt>42&&['race','ready'].includes(phase)){uiAt=ms;meters();}
  const s=race.state, live=phase!=='paused';
@@ -1995,7 +2507,7 @@ function raf(ms){
   if(v.shift)for(let i=0;i<16;i+=4){view[i]+=v.shift[0]*view[i+3];view[i+1]+=v.shift[1]*view[i+3]}
   gl.uniformMatrix4fv(vp,false,new Float32Array(view));gl.uniform3fv(eye,v.e);gl.uniform1f(tick,phase==='intro'?fx*.44:fx*(.80)+s.s*.010);
  draw(statBuf,world.length,{e:v.e,l:v.aim,up:v.up,angle:v.angle+(v.shift?.52:.12)});const dyn=stream;dyn.length=0;drawRider(dyn,v.actor,fx,live?dt:0);if(phase!=="intro")parkProps(dyn,s);
- if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);gl.bufferData(gl.ARRAY_BUFFER,dyn.data.subarray(0,dyn.length),gl.DYNAMIC_DRAW);draw(dynBuf,dyn.length);
+ if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);gl.bufferData(gl.ARRAY_BUFFER,dyn.data.subarray(0,dyn.length),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);draw(dynBuf,dyn.length);gl.disable(gl.BLEND);
     gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
     gl.uniform1f(outline,phase==='intro'?.0054:.0038);
     draw(dynBuf,dyn.length);gl.uniform1f(outline,0);gl.disable(gl.CULL_FACE);
@@ -2004,6 +2516,171 @@ function raf(ms){
  streaks(s,fx,w,h);requestAnimationFrame(raf);
 }
 gl.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();goMenu();ids('start').disabled=true;ids('silent').disabled=true;ids('courseInfo').textContent='3D描画が停止しました。ページを再読み込みしてください。';});
+// Season 01 • ranked ghosts store compact changes of input at 120 Hz.
+const firebaseConfig={apiKey:"AIzaSyDZ94Gy36atRB3S2kkCbX86_xVcyVbzriM",authDomain:"splash-loop-2e3ba.firebaseapp.com",projectId:"splash-loop-2e3ba",storageBucket:"splash-loop-2e3ba.firebasestorage.app",messagingSenderId:"212727122205",appId:"1:212727122205:web:0993eeecb139a0256af9f4"};
+const rankKinds={time:'タイム',style:'スコア',speed:'最高速',air:'飛距離'};
+const rankUI=ids('board'),localKey='season7:history',nickKey='season7:nick';
+let metric='time',online=true,requestIndex=0,cloudPromise=null,uploading=false;
+const formatRank=(k,n)=>k==='time'?fmt(n/1000):k==='style'?n.toLocaleString('ja-JP')+' pt':(n/10).toFixed(1)+(k==='speed'?' km/h':' m');
+const improves=(k,a,b)=>!b||(k==='time'?a.value<b.value:a.value>b.value);
+const boardName=(scope,k)=>scope+'_'+k;
+function registerRun(s){
+ ids('rankActions').hidden=false;
+ const tape=tapeEncode(inputRuns);
+ if(tape.length>128000||s.elapsed>540){ids('seeRank').textContent='ランキングを見る';return}
+ rankTicket={mode:s.mode,tape,values:statsFor(s)};
+ ids('seeRank').textContent='ランキングに登録';
+ const history=read(localKey,{});
+ for(const k in rankKinds){
+    const key=boardName(s.mode,k),item={mode:s.mode,value:rankTicket.values[k],tape};
+    if(improves(k,item,history[key]))history[key]=item;
+ }
+ save(localKey,history);
+}
+function cloud(){
+ if(!cloudPromise)cloudPromise=(async()=>{
+  const url='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+  const [app,A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(url+n+'.js')));
+  const instance=app.initializeApp(firebaseConfig);
+  const auth=A.getAuth(instance);
+  await auth.authStateReady();
+  const user=auth.currentUser||(await A.signInAnonymously(auth)).user;
+  return {F,db:F.getFirestore(instance),uid:user.uid};
+ })().catch(e=>{cloudPromise=null;throw e});
+ return cloudPromise;
+}
+function limitWait(p,ms=12000){
+ let tid;
+ return Promise.race([p,new Promise((_,reject)=>{tid=setTimeout(()=>reject(Error('timeout')),ms)})]).finally(()=>clearTimeout(tid))
+}
+function boardRef(c,scope,k){return c.F.collection(c.db,'splash7',boardName(scope,k),'runs')}
+function problem(e){
+ if(/configuration-not-found|operation-not-allowed|admin-restricted|CONFIGURATION_NOT_FOUND/.test(e.code||e.message))return 'Firebaseの匿名認証が未設定です。';
+ if(e.code==='permission-denied')return '書き込みの間隔を空けるか、Firestoreのルールを確認してください。';
+ if(e.code==='resource-exhausted')return '本日の利用上限に達しました。';
+ if(e.message==='invalid replay')return '走行記録を再現できませんでした。';
+ return '世界ランキングに接続できません。';
+}
+function confirmEntry(item,k,withPath){
+ if(!item||!Number.isInteger(item.value)||typeof item.name!=='string'||item.name.length>24)return null;
+ try{
+   const verified=verifyTape(item.mode,item.tape,withPath);
+   if(verified.values[k]!==item.value)return null;
+   return verified;
+ }catch{return null}
+}
+async function publish(){
+ if(uploading||!rankTicket)return;
+ const name=ids('nick').value.normalize('NFKC').trim();
+ if(!/^[a-zA-Z0-9ぁ-ゖァ-ヺ一-鿿々ー._・-]{1,12}$/u.test(name)){ids('rankNote').textContent='日本語・英数字など1〜12文字で入力してください。';return}
+ const ticket=rankTicket,stamp=++requestIndex;
+ ids('publish').disabled=uploading=true;
+ ids('rankNote').textContent='走行を検証しています…';
+ try{
+    const check=verifyTape(ticket.mode,ticket.tape,false);
+    if(JSON.stringify(check.values)!==JSON.stringify(ticket.values))throw Error('invalid replay');
+    const c=await limitWait(cloud()),{F,db,uid}=c;
+    const docs=[];
+    for(const scope of [ticket.mode,'all'])for(const k in rankKinds){
+      const ref=F.doc(boardRef(c,scope,k),uid);
+      docs.push({ref,k,run:{mode:ticket.mode,value:check.values[k],name,tape:ticket.tape}})
+    }
+    const changes=await limitWait(F.runTransaction(db,async tx=>{
+       const old=await Promise.all(docs.map(d=>tx.get(d.ref)));
+       let count=0;
+       docs.forEach(({ref,k,run},i)=>{
+         if(!improves(k,run,old[i].data()))return;
+         tx.set(ref,{...run,at:F.serverTimestamp()});count++;
+       });
+       return count
+    }),24000);
+    save(nickKey,name);
+    if(stamp===requestIndex)await refreshRanks(changes?'自己ベストを登録しました！':'登録済みのベスト記録を維持しました。');
+ }catch(e){if(stamp===requestIndex)ids('rankNote').textContent=problem(e)+' 「更新」で送信状況を確認できます。'}
+ finally{ids('publish').disabled=uploading=false}
+}
+function raceAgainst(row,k){
+ const ghost=confirmEntry(row,k,true);
+ if(!ghost){ids('rankNote').textContent='ゴーストを再現できませんでした。';return}
+ rankUI.close();opponent={...ghost,name:row.name};
+ ghostVisible=true;showGhostOption();
+ choose(row.mode);sound(on);begin(false,false)
+}
+function rankRow(row,k,place){
+ const el=document.createElement('div');el.className='rankRow';
+ el.innerHTML='<span class="position"></span>'+rideArt(row.mode)+'<div></div><strong></strong><button>対戦</button>';
+ el.firstChild.textContent=place;
+ const who=el.querySelector('div');who.textContent=row.name;
+ const small=document.createElement('small');small.textContent=shortNames[row.mode]+(row.me?' ・ 自分':'');who.append(small);
+ el.querySelector('strong').textContent=formatRank(k,row.value);
+ el.querySelector('button').onclick=()=>raceAgainst(row,k);ids('rankList').append(el);
+}
+async function refreshRanks(message=''){
+ const id=++requestIndex,k=metric,scope=ids('scope').value;
+ const note=ids('rankNote'),mine=ids('rankMine'),list=ids('rankList'),chase=ids('nearRival');
+ list.replaceChildren();mine.textContent='';chase.hidden=true;
+ ids('world').setAttribute('aria-pressed',online);ids('local').setAttribute('aria-pressed',!online);
+ ids('rankSend').hidden=!online||!rankTicket;
+ for(const b of ids('rankTabs').children)b.setAttribute('aria-pressed',b.dataset.key===k);
+ note.textContent=online?'世界ランキングを取得中…':'この端末の自己ベスト';
+ let rows=[],self,place,nearest;
+ try{
+   if(online){
+     const c=await limitWait(cloud()),{F,uid}=c;
+     if(id!==requestIndex)return;
+     const ref=boardRef(c,scope,k),ascending=k==='time';
+     const [top,own]=await limitWait(Promise.all([F.getDocsFromServer(F.query(ref,F.orderBy('value',ascending?'asc':'desc'),F.limit(12))),F.getDocFromServer(F.doc(ref,uid))]));
+     if(id!==requestIndex)return;
+     rows=top.docs.map(d=>({...d.data(),me:d.id===uid}));
+     self=own.data();
+     if(self){
+       const q=F.query(ref,F.where('value',ascending?'<':'>',self.value));
+       const ahead=await limitWait(F.getCountFromServer(q));
+       place=ahead.data().count+1;
+       if(k==='time'&&place>1){
+         const rival=await limitWait(F.getDocsFromServer(F.query(q,F.orderBy('value','desc'),F.limit(1))));
+         nearest=rival.docs[0]?.data()
+       }
+     }
+   }else{
+     const all=read(localKey,{});
+     rows=modeKeys.filter(m=>scope==='all'||scope===m).map(m=>all[boardName(m,k)]).filter(Boolean).map(row=>({...row,name:read(nickKey,'マイゴースト')})).sort((a,b)=>k==='time'?a.value-b.value:b.value-a.value);
+   }
+   if(id!==requestIndex)return;
+   const lead=rows[0]?.value;
+   if(self&&lead!==undefined)mine.textContent='自分 '+place+'位　'+formatRank(k,self.value)+(self.value===lead?'　トップ！':'　1位まで '+formatRank(k,Math.abs(self.value-lead)));
+   if(nearest){chase.hidden=false;chase.onclick=()=>raceAgainst(nearest,k)}
+   note.textContent=message||(rows.length?'ゴーストを選んで対戦しよう！':online?'最初の記録を登録しよう！':'完走するとここに記録されます。');
+   let previous,rank,shown=0;
+   for(const row of rows){
+     if(id!==requestIndex)return;
+     if(!confirmEntry(row,k,false))continue;
+     shown++;if(row.value!==previous)rank=shown;
+     previous=row.value;rankRow(row,k,rank);
+     await new Promise(resolve=>setTimeout(resolve,0));
+   }
+   if(id===requestIndex&&rows.length!==shown)note.textContent='再現できない記録は非表示です。順位は暫定です。';
+ }catch(e){
+    if(id!==requestIndex)return;
+    note.textContent=problem(e)+' 「この端末」で自分の記録と対戦できます。';
+ }
+}
+for(const m of modeKeys)ids('scope').add(new Option(shortNames[m],m));
+for(const [key,name] of Object.entries(rankKinds)){
+ const b=document.createElement('button');b.dataset.key=key;b.textContent=name;b.onclick=()=>{metric=key;refreshRanks()};ids('rankTabs').append(b)
+}
+function openRanks(){
+ if(phase==='intro')rankTicket=null;
+ ids('nick').value=read(nickKey,'');online=true;metric='time';ids('scope').value='all';
+ rankUI.showModal();rankUI.scrollTop=0;refreshRanks()
+}
+ids('rankOpen').onclick=ids('seeRank').onclick=openRanks;
+ids('rankClose').onclick=()=>rankUI.close();rankUI.onclose=()=>requestIndex++;
+ids('publish').onclick=publish;
+ids('world').onclick=()=>{online=true;refreshRanks()};
+ids('local').onclick=()=>{online=false;refreshRanks()};
+ids('scope').onchange=ids('refresh').onclick=()=>refreshRanks();
+
 display();requestAnimationFrame(raf);
 }
 </script></html>
