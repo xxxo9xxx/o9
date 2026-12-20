@@ -3,35 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#2a182e">
-  <title>URBAN VOXEL TRAIL — BMX＆スケボー・ダウンヒル</title>
+  <title>URBAN VOXEL TRAIL</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
+  <canvas id="gesture-canvas"></canvas>
 
-  <!-- Compact Live Controls -->
-  <div class="top-controls">
-    <button id="btn-ride" class="ctrl-pill accent" type="button">スケボー [R]</button>
-    <button id="btn-photo" class="ctrl-pill" type="button">📷 瞬間停止 [F]</button>
-    <button id="btn-atmosphere" class="ctrl-pill" type="button">夕暮れ街 [T]</button>
-    <button id="btn-pixel" class="ctrl-pill" type="button">高精細 [P]</button>
-    <button id="btn-mute" class="ctrl-pill" type="button">音ON [M]</button>
+  <!-- Minimal Mobile Top-Right Icon Buttons (Photo Freeze & Settings/Pause) -->
+  <div class="top-icons">
+    <button id="btn-photo" class="icon-btn hidden" type="button" aria-label="瞬間停止">📷</button>
+    <button id="btn-menu" class="icon-btn" type="button" aria-label="メニュー・設定">⚙</button>
   </div>
 
-  <!-- Callout Banner (PERFECT!! / BACKFLIP!! / CHECKPOINT) -->
+  <!-- Callout Banner (PERFECT!! / CHRIST AIR!! / REVERT MANUAL!!) -->
   <div id="callout-banner" class="callout" aria-live="polite"></div>
 
-  <!-- Gameplay HUD + Mobile-First Thumb Controls -->
+  <!-- Gameplay HUD + Smartphone Native Dual-Zone Gesture Deck -->
   <div id="hud" class="hud hidden">
+    <!-- Top Left: Compact Score & Speed -->
     <div class="hud-top-left">
-      <div class="score-chip">
-        <span>SCORE</span>
+      <div class="score-wrap">
+        <span class="score-tag">SCORE</span>
         <strong id="score-text">0</strong>
       </div>
-      <div class="speed-chip" id="speed-text">0 km/h</div>
+      <div id="speed-text" class="speed-pill">0 km/h</div>
     </div>
 
+    <!-- Top Center: Sleek Trail Progress Line -->
     <div class="hud-progress">
       <div class="progress-track">
         <div id="progress-fill" class="progress-fill" style="width:0%"></div>
@@ -39,96 +40,146 @@
       <div id="dist-text" class="dist-text">0m / 602m</div>
     </div>
 
+    <!-- First-Run Contextual Coach Hint (auto-dismisses after learning!) -->
+    <div id="coach-tip" class="coach-tip hidden"></div>
+
+    <!-- Full-Screen Invisible Touch Gesture Zones (Left = Flow/Flip, Right = Jump/Swipe Tricks) -->
+    <div id="zone-left" class="touch-zone zone-left"></div>
+    <div id="zone-right" class="touch-zone zone-right"></div>
+
     <!-- Live Combo Ticker -->
     <div id="combo-box" class="combo-box hidden">
       <div id="combo-calc" class="combo-calc">380 × 1</div>
-      <div id="combo-list" class="combo-list">BARSPIN</div>
+      <div id="combo-list" class="combo-list">KICKFLIP</div>
     </div>
 
-    <!-- Mobile-First 2-Thumb Control Deck (works on touch AND desktop click + keyboard!) -->
-    <div class="thumb-deck">
-      <div class="thumb-left">
-        <button id="btn-back" class="pad-btn pad-back" type="button">
-          <strong>◀ BACK</strong>
-          <small>溜め / 後傾バク転</small>
-        </button>
-        <button id="btn-push" class="pad-btn pad-push" type="button">
-          <strong>▶ PEDAL</strong>
-          <small>加速 / 前傾</small>
-        </button>
-      </div>
-
-      <div class="thumb-right">
-        <div class="trick-row">
-          <button id="btn-flip" class="pad-btn pad-flip" type="button">
-            <strong>BARSPIN</strong>
-            <small>[J]</small>
-          </button>
-          <button id="btn-whip" class="pad-btn pad-whip" type="button">
-            <strong>TAILWHIP</strong>
-            <small>[K]</small>
-          </button>
+    <!-- Clean Floating Circular Mobile Thumb Anchors (visual cues + direct touch/click!) -->
+    <div class="thumb-anchors">
+      <!-- Left Thumb Anchor: Hold = Push/Pedal, Drag Down = Crouch, Air L/R = Backflip/Frontflip -->
+      <div id="anchor-left" class="thumb-ring left-ring">
+        <span id="ldir-l" class="ring-dir dir-l dim">◀ 後転</span>
+        <span id="ldir-r" class="ring-dir dir-r dim">前転 ▶</span>
+        <span id="ldir-d" class="ring-dir dir-d">▼ 溜め</span>
+        <div id="knob-left" class="thumb-knob">
+          <strong id="left-knob-label">PUSH</strong>
+          <small id="left-knob-sub">長押し</small>
         </div>
-        <button id="btn-jump" class="pad-btn pad-jump" type="button">
-          <strong>JUMP / LAND</strong>
-          <small>大ジャンプ＆着地合わせ [Space]</small>
-        </button>
+      </div>
+
+      <!-- Right Thumb Anchor: Tap = Jump/Perfect Land, 4-Way Flick = Tricks / Revert / Grind Switch -->
+      <div id="anchor-right" class="thumb-ring right-ring">
+        <span id="dir-up" class="ring-dir dir-u">↑ JUMP</span>
+        <span id="dir-down" class="ring-dir dir-d">↓ MANUAL</span>
+        <span id="dir-left" class="ring-dir dir-l">← 180°</span>
+        <span id="dir-right" class="ring-dir dir-r">180° →</span>
+        <div id="knob-right" class="thumb-knob action-knob">
+          <strong id="right-knob-label">JUMP</strong>
+          <small id="right-knob-sub">タップ / 技</small>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Title Screen (Compact so the tall pedaling BMX / pushing Skater shines live!) -->
-  <div id="screen-title" class="overlay-screen title-screen">
-    <div class="title-card">
-      <div class="title-kicker">URBAN DOWNHILL × GREEDY MESHING VOXEL</div>
+  <!-- Clean Mobile Title Overlay (Middle stays 100% OPEN so 3D Skater shines!) -->
+  <div id="screen-title" class="title-overlay">
+    <div class="title-top">
+      <div class="title-badge">STREET VOXEL DOWNHILL</div>
       <h1 class="game-title">URBAN VOXEL TRAIL</h1>
-      <p class="game-subtitle">高層ビル屋上 → 空中クレーン → バス飛び越し → 22m大運河メガジャンプ！</p>
+      <div id="title-best" class="title-best hidden">BEST SCORE <strong>0</strong></div>
+    </div>
 
-      <div class="ride-picker">
-        <button class="ride-choice" type="button">
-          <span class="ride-emoji">🚲</span>
-          <strong>BMX</strong>
-          <small>立ち漕ぎ / Superman / Tailwhip</small>
+    <div class="title-bottom">
+      <div class="ride-segment">
+        <button class="ride-choice" type="button" data-ride="0">
+          <span>🚲</span><strong>BMX</strong>
         </button>
-        <button class="ride-choice active" type="button">
-          <span class="ride-emoji">🛹</span>
-          <strong>スケボー</strong>
-          <small>重心プッシュ / Christ Air / Benihana</small>
+        <button class="ride-choice active" type="button" data-ride="1">
+          <span>🛹</span><strong>SKATE</strong>
         </button>
       </div>
 
-      <div class="guide-compact">
-        <div><strong>左親指 [A/D]</strong>：地上＝溜め＆重心加速（着地時押し続けで<strong>マニュアル継続！</strong>）／ 空中＝バク転＆角度合わせ</div>
-        <div><strong>右親指 [Space/J/K]</strong>：大ジャンプ・<strong>180°リバート</strong>・<strong>レール上技切替</strong>・空中◀▶＋J/Kで必殺技12種！</div>
-      </div>
+      <button id="btn-start" class="play-btn" type="button">
+        <span>DROP IN!</span>
+        <small>タップしてスタート</small>
+      </button>
 
-      <button id="btn-start" class="primary-btn" type="button">DROP IN!（高層ビルから飛び出す）</button>
-      <div class="title-tip">空中技の途中で [F]（📷瞬間停止）を押すと、カッコいい1枚をじっくり眺められます！</div>
+      <div class="title-mini-guide">
+        <span><strong>左半分</strong> 押して加速・空中バク転</span>
+        <span class="dot">•</span>
+        <span><strong>右半分</strong> タップでジャンプ・フリックで技</span>
+      </div>
     </div>
   </div>
 
-  <!-- Finish Screen -->
-  <div id="screen-result" class="overlay-screen hidden">
-    <div class="result-card">
-      <h2 id="result-title">FINISH!</h2>
+  <!-- Sleek Mobile Settings / Pause Sheet (Holds Style, Theme, Pixel Mode, Audio, Controls & Tech Stats!) -->
+  <div id="screen-menu" class="modal-backdrop hidden">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h2>MENU &amp; STYLE</h2>
+        <button id="btn-menu-close" class="close-x" type="button" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">スタイル</div>
+        <div class="seg-row">
+          <button id="opt-ride-skate" class="seg-btn active" type="button">🛹 スケボー</button>
+          <button id="opt-ride-bmx" class="seg-btn" type="button">🚲 BMX</button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">時間帯・雰囲気</div>
+        <div class="seg-row">
+          <button class="seg-btn atm-opt active" data-atm="0" type="button">🌇 夕暮れ</button>
+          <button class="seg-btn atm-opt" data-atm="1" type="button">🌃 ネオン</button>
+          <button class="seg-btn atm-opt" data-atm="2" type="button">☀ 晴天</button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">描画 ＆ サウンド</div>
+        <div class="seg-row">
+          <button id="opt-pixel" class="seg-btn" type="button">描画: 高精細</button>
+          <button id="opt-mute" class="seg-btn active" type="button">サウンド: ON</button>
+        </div>
+      </div>
+
+      <div class="sheet-guide">
+        <div><strong>左親指（画面左）</strong>：長押し＝加速 / 下スワイプ＝溜め / 着地長押し＝マニュアル / 空中左右＝バク転・角度</div>
+        <div><strong>右親指（画面右）</strong>：タップ＝大ジャンプ＆着地PERFECT / 地上横フリック＝180°リバート / 空中4方向フリック＝必殺技12種 / レール横フリック＝技切替</div>
+        <div class="pc-note">PCキー：A/D（傾き・加速）、Space（ジャンプ/着地）、J/K/矢印（トリック）、F（瞬間停止）</div>
+      </div>
+
+      <div id="tech-stats" class="sheet-tech">Loading voxel trail...</div>
+
+      <div class="sheet-actions">
+        <button id="btn-menu-resume" class="play-btn compact" type="button">つづける</button>
+        <button id="btn-menu-restart" class="ghost-btn" type="button">最初から</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finish Result Modal (3-Star Rating + High Score!) -->
+  <div id="screen-result" class="modal-backdrop hidden">
+    <div class="sheet-card result-card">
+      <div id="result-new-best" class="new-best-pill hidden">NEW RECORD!!</div>
+      <div id="result-stars" class="stars-row">★★★</div>
+      <h2 id="result-title">TRAIL CLEARED!</h2>
       <div id="result-stats" class="result-stats"></div>
-      <div class="result-actions">
-        <button id="btn-retry" class="primary-btn" type="button">もう一本 下る！</button>
-        <button id="btn-back-title" class="secondary-btn" type="button">スタイル変更へ</button>
+      <div class="sheet-actions">
+        <button id="btn-retry" class="play-btn compact" type="button">もう一本 下る！</button>
+        <button id="btn-back-title" class="ghost-btn" type="button">タイトルへ</button>
       </div>
     </div>
   </div>
 
   <!-- Load Error Fallback -->
-  <div id="load-error" class="overlay-screen hidden">
-    <div class="result-card">
+  <div id="load-error" class="modal-backdrop hidden">
+    <div class="sheet-card">
       <h2>Three.js の読み込みに失敗しました</h2>
-      <p class="game-subtitle">インターネット接続を確認して再読み込みしてください。</p>
+      <p class="sheet-label" style="margin-top:8px">通信環境を確認して再読み込みしてください。</p>
     </div>
   </div>
-
-  <!-- Compact Greedy Meshing Tech Readout (top-left under score on mobile-safe position) -->
-  <div id="tech-stats" class="tech-stats">Loading voxel trail...</div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"
           onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/three@0.147.0/build/three.min.js';s.onload=function(){if(window.__bootTrailGame)window.__bootTrailGame();};s.onerror=function(){var e=document.getElementById('load-error');if(e)e.classList.remove('hidden');};document.head.appendChild(s);"></script>
