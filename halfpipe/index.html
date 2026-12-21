@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1e1228">
+  <title>VOXEL VERT JAM — ストリート・ハーフパイプ</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <canvas id="gesture-canvas"></canvas>
+
+  <!-- Minimal Top-Right Street-Sticker Icon Buttons -->
+  <div class="top-icons">
+    <button id="btn-photo" class="icon-btn hidden" type="button" aria-label="瞬間停止">📷</button>
+    <button id="btn-menu" class="icon-btn" type="button" aria-label="メニュー・設定">⚙</button>
+  </div>
+
+  <!-- Wildstyle Graffiti Callout, Landing Posture Verdict & Cross-Air Link Sub-Banner -->
+  <div id="callout-banner" class="callout" aria-live="polite"></div>
+  <div id="posture-verdict" class="posture-verdict" aria-live="polite"></div>
+  <div id="link-banner" class="link-banner" aria-live="polite"></div>
+
+  <!-- Gameplay HUD + Smartphone Dual-Zone Gesture Surface -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left: Graffiti Sticker Score + Escalating GEAR 1-5 Tachometer -->
+    <div class="hud-top-left">
+      <div class="score-wrap">
+        <span class="score-tag">SCORE</span>
+        <strong id="score-text">0</strong>
+      </div>
+      <div id="gear-badge" class="gear-badge gear-1">
+        <div class="gear-row">
+          <span id="gear-label" class="gear-label">GEAR 1</span>
+          <span id="gear-mult" class="gear-mult">×1.0</span>
+        </div>
+        <div class="gear-bars" aria-hidden="true">
+          <span class="g-seg on"></span>
+          <span class="g-seg"></span>
+          <span class="g-seg"></span>
+          <span class="g-seg"></span>
+          <span class="g-seg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Center: 6-Air Contest Run Stencil Tracker + Unbroken Cross-Wall Chain -->
+    <div class="hud-hits">
+      <div id="hits-label" class="hits-label">AIR 1 / 6</div>
+      <div id="hits-pips" class="hits-pips">
+        <span class="hit-pip active">1</span>
+        <span class="hit-pip">2</span>
+        <span class="hit-pip">3</span>
+        <span class="hit-pip">4</span>
+        <span class="hit-pip">5</span>
+        <span class="hit-pip">6</span>
+      </div>
+      <div id="chain-pill" class="chain-pill hidden">CHAIN ×2</div>
+    </div>
+
+    <!-- First-Run Contextual Coach Tip -->
+    <div id="coach-tip" class="coach-tip hidden"></div>
+
+    <!-- Full-Screen Invisible Touch Gesture Zones -->
+    <div id="zone-left" class="touch-zone zone-left"></div>
+    <div id="zone-right" class="touch-zone zone-right"></div>
+
+    <!-- Live On-Pipe PUMP CHARGE Meter -->
+    <div id="pump-meter" class="pump-meter hidden">
+      <div class="pump-head">
+        <span id="pump-status" class="pump-status">PUMP CHARGE</span>
+        <span id="pump-boost-tag" class="pump-boost-tag">+0.0m</span>
+      </div>
+      <div class="pump-track">
+        <div id="pump-fill" class="pump-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Live Air Trick & Height Combo Sticker -->
+    <div id="combo-box" class="combo-box hidden">
+      <div class="combo-top-row">
+        <span id="combo-alt" class="combo-alt">4.2m AIR</span>
+        <span id="combo-calc" class="combo-calc">420 × 2</span>
+      </div>
+      <div id="combo-list" class="combo-list">KICKFLIP</div>
+    </div>
+
+    <!-- Clean Floating Circular Mobile Thumb Anchors -->
+    <div class="thumb-anchors">
+      <div id="anchor-left" class="thumb-ring left-ring">
+        <span id="ldir-l" class="ring-dir dir-l dim">◀ 後転</span>
+        <span id="ldir-r" class="ring-dir dir-r dim">前転 ▶</span>
+        <span id="ldir-d" class="ring-dir dir-d">▼ パンプ</span>
+        <div id="knob-left" class="thumb-knob">
+          <strong id="left-knob-label">PUMP</strong>
+          <small id="left-knob-sub">長押し加速</small>
+        </div>
+      </div>
+
+      <div id="anchor-right" class="thumb-ring right-ring">
+        <span id="dir-up" class="ring-dir dir-u">↑ POP</span>
+        <span id="dir-down" class="ring-dir dir-d">↓ MANUAL</span>
+        <span id="dir-left" class="ring-dir dir-l">← 180°</span>
+        <span id="dir-right" class="ring-dir dir-r">180° →</span>
+        <div id="knob-right" class="thumb-knob action-knob">
+          <strong id="right-knob-label">POP</strong>
+          <small id="right-knob-sub">タップ / 技</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graffiti Street-Zine Title Overlay (Adapts seamlessly to Portrait & Phone Landscape!) -->
+  <div id="screen-title" class="title-overlay">
+    <div class="title-top">
+      <div class="title-badge">★ 6-AIR HALFPIPE STREET JAM ★</div>
+      <h1 class="game-title-sr">VOXEL VERT JAM</h1>
+      <!-- Crisp Zero-Dependency Inline SVG Wildstyle Graffiti Logo -->
+      <svg class="graffiti-logo" viewBox="0 0 560 176" role="img" aria-label="VOXEL VERT JAM">
+        <defs>
+          <linearGradient id="gVox" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8ffff"/>
+            <stop offset="50%" stop-color="#48f0ff"/>
+            <stop offset="100%" stop-color="#b6f249"/>
+          </linearGradient>
+          <linearGradient id="gJam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fffce0"/>
+            <stop offset="48%" stop-color="#ffd15c"/>
+            <stop offset="100%" stop-color="#ff4f5a"/>
+          </linearGradient>
+        </defs>
+        <!-- Spray paint splash & neon slash accent -->
+        <polygon points="36,118 526,64 514,96 24,142" fill="#ff4f5a" opacity="0.28"/>
+        <circle cx="96" cy="54" r="7" fill="#48f0ff"/>
+        <circle cx="80" cy="64" r="3.5" fill="#b6f249"/>
+        <circle cx="478" cy="46" r="6" fill="#ffd15c"/>
+        <circle cx="494" cy="58" r="3" fill="#ff5e57"/>
+        <!-- Paint drips -->
+        <rect x="116" y="136" width="6" height="22" rx="3" fill="#ff5855"/>
+        <rect x="268" y="140" width="7" height="26" rx="3.5" fill="#ff5855"/>
+        <rect x="424" y="132" width="6" height="20" rx="3" fill="#ff5855"/>
+        <!-- Top tag: VOXEL -->
+        <g transform="translate(274, 54) rotate(-4) skewX(-12)">
+          <text x="5" y="6" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="46" letter-spacing="4" fill="#0b0d16">VOXEL</text>
+          <text x="0" y="0" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="46" letter-spacing="4" fill="url(#gVox)" stroke="#0b0d16" stroke-width="11" paint-order="stroke fill" stroke-linejoin="round">VOXEL</text>
+        </g>
+        <!-- Main wildstyle tag: VERT JAM! -->
+        <g transform="translate(282, 126) rotate(-3) skewX(-10)">
+          <text x="8" y="9" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="80" letter-spacing="2" fill="#0b0d16">VERT JAM!</text>
+          <text x="0" y="0" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="80" letter-spacing="2" fill="url(#gJam)" stroke="#0b0d16" stroke-width="15" paint-order="stroke fill" stroke-linejoin="round">VERT JAM!</text>
+        </g>
+      </svg>
+      <div id="title-best" class="title-best hidden">BEST SCORE <strong>0</strong></div>
+    </div>
+
+    <div class="title-bottom">
+      <div class="ride-segment">
+        <button class="ride-choice" type="button" data-ride="0">
+          <span>🚲</span><strong>BMX</strong>
+        </button>
+        <button class="ride-choice active" type="button" data-ride="1">
+          <span>🛹</span><strong>SKATE</strong>
+        </button>
+      </div>
+
+      <button id="btn-start" class="play-btn" type="button">
+        <span>DROP IN!</span>
+        <small>全6回のジャンプでスコアを競え！</small>
+      </button>
+
+      <div class="title-mini-guide">
+        <span><strong>ギア1→5速</strong> 高速＆高倍率！</span>
+        <span class="dot">★</span>
+        <span><strong>連続CHAIN</strong> 技を繋いでハイスコア</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Street-Zine Settings / Pause Drawer -->
+  <div id="screen-menu" class="modal-backdrop hidden">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h2>MENU &amp; STYLE</h2>
+        <button id="btn-menu-close" class="close-x" type="button" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="sheet-body-grid">
+        <div class="sheet-col">
+          <div class="sheet-section">
+            <div class="sheet-label">スタイル</div>
+            <div class="seg-row">
+              <button id="opt-ride-skate" class="seg-btn active" type="button">🛹 スケボー</button>
+              <button id="opt-ride-bmx" class="seg-btn" type="button">🚲 BMX</button>
+            </div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="sheet-label">時間帯・ステージ</div>
+            <div class="seg-row">
+              <button class="seg-btn atm-opt active" data-atm="0" type="button">🌇 夕暮れ</button>
+              <button class="seg-btn atm-opt" data-atm="1" type="button">🌃 ネオン</button>
+              <button class="seg-btn atm-opt" data-atm="2" type="button">☀ 晴天</button>
+            </div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="sheet-label">描画 ＆ サウンド</div>
+            <div class="seg-row">
+              <button id="opt-pixel" class="seg-btn" type="button">描画: 高精細</button>
+              <button id="opt-mute" class="seg-btn active" type="button">サウンド: ON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-col">
+          <div class="sheet-guide">
+            <div><strong>高さUP（パンプ）</strong>：光る曲面で<strong>左長押し</strong>チャージ → 上りで<strong>パッと離す（or 右タップPOP）</strong>で大ジャンプ！</div>
+            <div><strong>トリック＆回転</strong>：<strong>右4方向フリック</strong>（連続OK！）で必殺技、<strong>左ドラッグ</strong>で回転（水平離しで <strong>LEVEL LOCK!</strong>）</div>
+            <div><strong>着地＆ギアUP</strong>：空中の<strong>角度ゲージ安全域</strong>に戻し、金色リングで<strong>右タップ（STOMP!）</strong>で <strong>PERFECT＆ギアUP!!</strong></div>
+            <div class="pc-note">PC：A/D（回転・パンプ）、S（パンプ）、Space（ポップ／着地）、J/K/Z/X/↑（技）、F（瞬間停止）</div>
+          </div>
+          <div id="tech-stats" class="sheet-tech">Loading halfpipe arena...</div>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button id="btn-menu-resume" class="play-btn compact" type="button">つづける</button>
+        <button id="btn-menu-restart" class="ghost-btn" type="button">最初から</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Air Contest Finish Scorecard Modal -->
+  <div id="screen-result" class="modal-backdrop hidden">
+    <div class="sheet-card result-card">
+      <div id="result-new-best" class="new-best-pill hidden">★ NEW RECORD!! ★</div>
+      <div class="result-head-row">
+        <div id="result-rank" class="rank-badge">S</div>
+        <div class="result-title-col">
+          <div id="result-stars" class="stars-row">★★★</div>
+          <h2 id="result-title">VERT LEGEND!</h2>
+        </div>
+      </div>
+      <div id="result-stats" class="result-stats"></div>
+      <div id="result-airs" class="result-airs"></div>
+      <div class="sheet-actions">
+        <button id="btn-retry" class="play-btn compact" type="button">もう1ラン挑戦！</button>
+        <button id="btn-back-title" class="ghost-btn" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Error Fallback -->
+  <div id="load-error" class="modal-backdrop hidden">
+    <div class="sheet-card">
+      <h2>Three.js の読み込みに失敗しました</h2>
+      <p class="sheet-label" style="margin-top:8px">通信環境を確認して再読み込みしてください。</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"
+          onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/three@0.147.0/build/three.min.js';s.onload=function(){if(window.__bootVertGame)window.__bootVertGame();};s.onerror=function(){var e=document.getElementById('load-error');if(e)e.classList.remove('hidden');};document.head.appendChild(s);"></script>
+  <script src="./voxel-engine.js"></script>
+  <script src="./voxel-models.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./halfpipe.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
