@@ -17,6 +17,7 @@
 
   <!-- Minimal Top-Right Street-Sticker Icon Buttons -->
   <div class="top-icons">
+    <button id="btn-help" class="icon-btn help-btn" type="button" aria-label="遊び方・チュートリアル">?</button>
     <button id="btn-photo" class="icon-btn hidden" type="button" aria-label="瞬間停止">📷</button>
     <button id="btn-menu" class="icon-btn" type="button" aria-label="メニュー・設定">⚙</button>
   </div>
@@ -59,22 +60,47 @@
       </div>
     </div>
 
-    <!-- Top Center: 6-Air Contest Run Stencil Tracker + Unbroken Cross-Wall Chain -->
+    <!-- Top Center: 6-Air Contest Run Stencil Tracker OR Free Ride Practice Controls -->
     <div class="hud-hits">
-      <div id="hits-label" class="hits-label">AIR 1 / 6</div>
-      <div id="hits-pips" class="hits-pips">
-        <span class="hit-pip active">1</span>
-        <span class="hit-pip">2</span>
-        <span class="hit-pip">3</span>
-        <span class="hit-pip">4</span>
-        <span class="hit-pip">5</span>
-        <span class="hit-pip">6</span>
+      <div id="contest-tracker" class="contest-tracker">
+        <div id="hits-label" class="hits-label">AIR 1 / 6</div>
+        <div id="hits-pips" class="hits-pips">
+          <span class="hit-pip active">1</span>
+          <span class="hit-pip">2</span>
+          <span class="hit-pip">3</span>
+          <span class="hit-pip">4</span>
+          <span class="hit-pip">5</span>
+          <span class="hit-pip">6</span>
+        </div>
+        <div id="chain-pill" class="chain-pill hidden">CHAIN ×2</div>
       </div>
-      <div id="chain-pill" class="chain-pill hidden">CHAIN ×2</div>
+
+      <div id="freeride-bar" class="freeride-bar hidden">
+        <div class="fr-row">
+          <span class="fr-badge">FREE RIDE</span>
+          <button id="btn-fr-replay" class="fr-btn fr-rep" type="button">🎬リプレイ</button>
+          <button id="btn-fr-contest" class="fr-btn fr-go" type="button">🏁本番へ</button>
+        </div>
+      </div>
+
+      <div id="tutorial-bar" class="tutorial-bar hidden">
+        <div class="fr-row">
+          <span id="tut-badge" class="fr-badge tut-badge">TUTORIAL 1/4</span>
+          <div id="tut-pips" class="hits-pips">
+            <span class="hit-pip active">1</span>
+            <span class="hit-pip">2</span>
+            <span class="hit-pip">3</span>
+            <span class="hit-pip">4</span>
+          </div>
+          <button id="btn-tut-contest" class="fr-btn fr-go" type="button">🏁本番へ</button>
+        </div>
+        <div id="tut-goal" class="tut-goal">STEP 1: 曲面で左長押し → 上りで離して大ジャンプ！</div>
+      </div>
     </div>
 
-    <!-- First-Run Contextual Coach Tip -->
+    <!-- First-Run Contextual Coach Tip & Real-Time Rhythm Pump Timing Cue -->
     <div id="coach-tip" class="coach-tip hidden"></div>
+    <div id="timing-cue" class="timing-cue hidden" aria-live="polite"></div>
 
     <!-- Full-Screen Invisible Touch Gesture Zones -->
     <div id="zone-left" class="touch-zone zone-left"></div>
@@ -179,15 +205,27 @@
         </button>
       </div>
 
-      <button id="btn-start" class="play-btn" type="button">
-        <span>DROP IN!</span>
-        <small>全6回のジャンプでスコアを競え！</small>
-      </button>
+      <div class="title-actions">
+        <button id="btn-start" class="play-btn" type="button">
+          <span>DROP IN!</span>
+          <small>全6回のジャンプでスコアを競え！</small>
+        </button>
+        <div class="title-sub-actions">
+          <button id="btn-freeride" class="freeride-start-btn" type="button">
+            <span>FREE RIDE</span>
+            <small>無制限フリー練習</small>
+          </button>
+          <button id="btn-tutorial" class="tutorial-start-btn" type="button">
+            <span>TUTORIAL</span>
+            <small>ガイド付き操作練習</small>
+          </button>
+        </div>
+      </div>
 
       <div class="title-mini-guide">
-        <span><strong>ギア1→5速</strong> 高速＆高倍率！</span>
+        <span><strong>右4方向＋長押しグラブ</strong></span>
         <span class="dot">★</span>
-        <span><strong>連続CHAIN</strong> 技を繋いでハイスコア</span>
+        <span><strong>360°リプレイ＆UIなしスクショ</strong></span>
       </div>
     </div>
   </div>
@@ -231,10 +269,10 @@
         <div class="sheet-col">
           <div class="sheet-guide">
             <div><strong>高さUP（パンプ）</strong>：光る曲面で<strong>左長押し</strong>チャージ → 上りで<strong>離す（or 右タップPOP）</strong>で超巨大ジャンプ！</div>
-            <div><strong>フリップ＆スピン（左親指）</strong>：空中で<strong>上下＝BACKFLIP/FRONTFLIP</strong>、<strong>左右＝180°〜1440° SPIN</strong>（ほんのりスローで操作快適！）</div>
-            <div><strong>技＆グラブ（右親指）</strong>：<strong>4方向フリック</strong>（指を離さず連続OK！）で極端な必殺技を連発！<strong>違う技</strong>は <strong>NEW ×1.35</strong>！</div>
-            <div><strong>壁面90°着地＆スピードUP</strong>：<strong>壁に垂直（90°）</strong>へ合わせて着地するとスピード爆発→次のジャンプが超高空に！</div>
-            <div class="pc-note">PC：W/S（フリップ）・A/D（スピン）・Shift/S（パンプ）・Space（ポップ／着地）・J/K/Z/X（技）・F（瞬間停止）</div>
+            <div><strong>フリップ＆スピン（左親指）</strong>：空中で<strong>上下＝BACKFLIP/FRONTFLIP</strong>、<strong>左右＝180°〜1440° SPIN</strong>（回転中の技は合体ボーナス！）</div>
+            <div><strong>技＆ホールドグラブ（右親指）</strong>：<strong>4方向フリック</strong>（連続OK！）＋<strong>長押しでグラブ持続</strong>！勢いが乗ると上位大技も解禁！</div>
+            <div><strong>壁面90°着地＆リプレイ</strong>：一体型3Dジャイロを金・水色に揃えて着地！リザルトから<strong>360°リプレイ＆UIなしスクショ</strong>可能！</div>
+            <div class="pc-note">PC：W/S（フリップ）・A/D（スピン）・Shift/S（パンプ）・Space（ポップ／着地／長押しグラブ）・J/K/Z/X（技）・F（瞬間停止）</div>
           </div>
           <div id="tech-stats" class="sheet-tech">Loading halfpipe arena...</div>
         </div>
@@ -265,7 +303,99 @@
       <div id="result-air-detail" class="air-detail hidden"></div>
       <div class="sheet-actions">
         <button id="btn-retry" class="play-btn compact" type="button">もう1ラン挑戦！</button>
+        <button id="btn-result-replay-all" class="replay-open-btn" type="button">🎬 リプレイ</button>
         <button id="btn-back-title" class="ghost-btn" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 360° Free-Orbit 3D Replay Studio & Clean UI-Free Screenshot Capture -->
+  <div id="screen-replay" class="replay-overlay hidden">
+    <div id="replay-surface" class="replay-surface" aria-label="3Dリプレイ回転エリア"></div>
+    <div id="replay-ui" class="replay-ui">
+      <div class="replay-top">
+        <div class="replay-badge-wrap">
+          <span class="replay-tag">🎬 3D REPLAY</span>
+          <strong id="replay-clip-title">AIR 1</strong>
+        </div>
+        <div class="replay-top-btns">
+          <button id="btn-replay-shot" class="rep-pill-btn shot" type="button">📸 UIなしスクショ</button>
+          <button id="btn-replay-hide" class="rep-pill-btn" type="button">👁 UI非表示</button>
+          <button id="btn-replay-close" class="close-x" type="button" aria-label="リプレイ終了">✕</button>
+        </div>
+      </div>
+
+      <div class="replay-dock">
+        <div class="replay-hint">1本指ドラッグで360°カメラ回転 · ピンチ／ホイールでズーム</div>
+        <div class="replay-seek-row">
+          <input id="replay-seek" class="replay-seek" type="range" min="0" max="100" value="0" step="1" aria-label="再生位置">
+          <span id="replay-time" class="replay-time">0.0s / 0.0s</span>
+        </div>
+        <div class="replay-ctrl-row">
+          <button id="btn-rep-prev" class="rep-ctrl" type="button" title="1コマ戻す">⏮</button>
+          <button id="btn-rep-play" class="rep-ctrl primary" type="button" title="再生/一時停止">⏸</button>
+          <button id="btn-rep-next" class="rep-ctrl" type="button" title="1コマ進む">⏭</button>
+          <button id="btn-rep-speed" class="rep-ctrl speed" type="button">0.5x</button>
+          <button id="btn-rep-zout" class="rep-ctrl" type="button" title="ズームアウト">🔍－</button>
+          <button id="btn-rep-zin" class="rep-ctrl" type="button" title="ズームイン">🔍＋</button>
+          <button id="btn-rep-resetcam" class="rep-ctrl" type="button" title="視点リセット">↺</button>
+        </div>
+      </div>
+    </div>
+    <button id="btn-replay-show-ui" class="replay-restore-ui hidden" type="button">👁 UIを表示</button>
+  </div>
+
+  <!-- Clean UI-Free Screenshot Preview & Download Modal -->
+  <div id="shot-modal" class="modal-backdrop hidden">
+    <div class="sheet-card shot-card">
+      <div class="sheet-header">
+        <h2>📸 CLEAN SHOT (UIなし)</h2>
+        <button id="btn-shot-close" class="close-x" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="shot-frame">
+        <img id="shot-img" alt="UIなしのプレイスクリーンショット">
+      </div>
+      <p class="shot-tip">スマホは画像を長押しでも保存できます！</p>
+      <div class="sheet-actions">
+        <a id="btn-shot-download" class="play-btn compact shot-dl-link" download="voxel-vert-jam.png" href="#">PNGを保存</a>
+        <button id="btn-shot-ok" class="ghost-btn" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive 3-Step Visual Beginner Tutorial Modal -->
+  <div id="screen-help" class="modal-backdrop hidden">
+    <div class="sheet-card help-card">
+      <div class="sheet-header">
+        <h2>HOW TO SHRED!! (3ステップ解説)</h2>
+        <button id="btn-help-close" class="close-x" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="help-steps">
+        <div class="help-step step-1">
+          <div class="hs-num">STEP 1</div>
+          <div class="hs-body">
+            <h3>曲面で溜めて → 上りで離す（PUMP!）</h3>
+            <p>光る曲面で<strong>左画面を長押し</strong>チャージ → 壁を上りながら<strong>離す</strong>とバネ解放！直前に<strong>右タップ（POP）</strong>を重ねると <strong>MAX PUMP LAUNCH!!</strong> で超高空ジャンプ！</p>
+          </div>
+        </div>
+        <div class="help-step step-2">
+          <div class="hs-num">STEP 2</div>
+          <div class="hs-body">
+            <h3>空中で4方向フリック＆長押しグラブ！</h3>
+            <p><strong>右4方向フリック</strong>で技を連発、<strong>右長押し</strong>でグラブ持続！<strong>左の上下／左右</strong>でフリップ＆スピンしながら技を出すと<strong>合体ボーナス +35%</strong>！</p>
+          </div>
+        </div>
+        <div class="help-step step-3">
+          <div class="hs-num">STEP 3</div>
+          <div class="hs-body">
+            <h3>壁面90°着地 ＆ AIR 6 超必殺花火!!</h3>
+            <p><strong>一体型3Dジャイロ</strong>を金・水色に揃えて着地すると加速＆ギアUP！さらに最終<strong>AIR 6</strong>で <strong>MAX PUMP LAUNCH!!</strong> を決めると<strong>人知を超えた超必殺＆夜空の花火</strong>が解禁！！</p>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button id="btn-help-tutorial" class="replay-open-btn" type="button">🎓 チュートリアルへ</button>
+        <button id="btn-help-ok" class="play-btn compact" type="button">OK！ 滑ってみる！</button>
       </div>
     </div>
   </div>

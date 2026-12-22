@@ -208,6 +208,45 @@
       });
       this.crowdCheer(1.2);
     }
+
+    finalOverdrive() {
+      // SSX-style booming drop + cosmic rising fanfare on AIR 6 MAX PUMP LAUNCH!
+      this._tone('sawtooth', 98, 42, 0.36, 0.16);
+      this._noise(0.28, 1200, 0.9, 0.12);
+      [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f, i) => {
+        this._tone('triangle', f, f * 1.12, 0.34, 0.11, i * 0.045);
+      });
+      this.crowdCheer(1.5);
+    }
+
+    finisherTrick() {
+      // Electric rainbow chord for beyond-human FINAL FINISHER tricks!
+      [587.33, 880, 1174.66, 1760].forEach((f, i) => {
+        this._tone('sine', f, f * 1.28, 0.32, 0.11, i * 0.035);
+      });
+      this._noise(0.18, 2800, 2.2, 0.08, 0.04);
+    }
+
+    fireworkLaunch() {
+      this._tone('sine', 520, 1680, 0.34, 0.055);
+      this._noise(0.22, 2400, 3.0, 0.04);
+    }
+
+    fireworkBoom() {
+      // Deep sky boom + sparkling crackle tails!
+      this._tone('sine', 120, 32, 0.38, 0.18);
+      this._noise(0.32, 480, 0.8, 0.15);
+      for (let i = 0; i < 4; i++) {
+        this._noise(0.08, 2200 + i * 520, 2.8, 0.065, 0.10 + i * 0.06);
+      }
+    }
+
+    bmxPivot() {
+      // Crisp BMX freehub ratchet + front-tire pivot chirp!
+      this._tone('triangle', 460, 680, 0.07, 0.08);
+      this._noise(0.09, 1850, 2.5, 0.075);
+      this._tone('sine', 820, 1080, 0.08, 0.06, 0.04);
+    }
   }
 
   global.VertAudio = VertAudio;

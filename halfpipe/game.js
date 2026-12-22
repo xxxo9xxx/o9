@@ -15,6 +15,12 @@
   const TOTAL_AIRS = 6;
   const G_PIPE = 19.5;
   const G_AIR = 14.5;
+  const GRAB_TRICKS = new Set([
+    'indy', 'melon', 'benihana', 'christair', 'method', 'japan', 'stalefish', 'darkslide', 'nosegrab',
+    'heavens_christ', 'hyper_darkslide',
+    'superman', 'nohander', 'toboggan', 'tabletop', 'nothing', 'seatgrab', 'onehander', 'tiregrab',
+    'cosmic_nothing', 'nova_seatgrab',
+  ]);
 
   // Escalating Risk & Reward Gear Table (Gear 2+ rockets into thrilling mega-air heights!)
   const GEARS = [
@@ -179,10 +185,14 @@
       this.freezePhotoMode = false;
       this.freezeOrbit = 0;
       this.paused = false;
-      this.state = 'title'; // 'title' | 'playing' | 'finished'
+      this.state = 'title'; // 'title' | 'playing' | 'finished' | 'replay'
+      this.runMode = 'contest'; // 'contest' | 'free'
 
-      this.coach = { pumped: false, tricked: false, stomped: false, reverted: false };
+      this.coach = { pumped: false, maxPumped: false, tricked: false, stomped: false, reverted: false };
       this.bestData = this._loadBest();
+      this.fireworks = [];
+      this._helpPausedWas = false;
+      this.tutorialStep = 0; // 0:Pump, 1:Trick, 2:Rot+GearUp, 3:FinalOverdrive+Fireworks, 4:Complete!
 
       this.elapsed = 0;
       this.lastFrameTs = performance.now();
@@ -197,11 +207,32 @@
       this.trickBuffer = null;
       this._projVec = new THREE.Vector3();
 
-      this.input = { pump: false, spinLeft: false, spinRight: false, flipUp: false, flipDown: false };
+      this.input = { pump: false, spinLeft: false, spinRight: false, flipUp: false, flipDown: false, holdGrab: false };
       this.leftPtr = null;
       this.rightPtr = null;
       this.keys = Object.create(null);
       this.landRings = [];
+
+      // Lightweight 3D Replay Recorder & 360° Free-Orbit Studio State
+      this.preAirRing = [];
+      this.activeAirFrames = null;
+      this.postLandRecordAir = null;
+      this.postLandFramesLeft = 0;
+      this.replay = {
+        active: false,
+        returnTo: 'result',
+        frames: [],
+        idx: 0,
+        playing: true,
+        speed: 0.5,
+        uiHidden: false,
+        yaw: 0.25,
+        pitch: 0.22,
+        dist: 7.4,
+        ptrs: new Map(),
+        pinchDist: 0,
+        clipTitle: 'AIR 1',
+      };
 
       this._bindUI();
       this._initRenderer();
@@ -298,8 +329,8 @@
     }
 
     _initParticles() {
-      this.MAX_SPARKS = 360;
-      const geo = new THREE.BoxGeometry(0.10, 0.10, 0.10);
+      this.MAX_SPARKS = 900;
+      const geo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
       const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       this.sparkMesh = new THREE.InstancedMesh(geo, mat, this.MAX_SPARKS);
       this.sparkMesh.frustumCulled = false;
@@ -313,7 +344,7 @@
       for (let i = 0; i < this.MAX_SPARKS; i++) {
         this.sparkMesh.setMatrixAt(i, this._zeroMat);
         this.sparkMesh.setColorAt(i, this._tmpColor.setHex(0xffffff));
-        this.sparks.push({ alive: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, scale: 1, life: 0, maxLife: 1 });
+        this.sparks.push({ alive: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, scale: 1, life: 0, maxLife: 1, grav: 17, drag: 1 });
       }
       this.sparkMesh.instanceMatrix.needsUpdate = true;
       this.sparkMesh.instanceColor.needsUpdate = true;
@@ -339,10 +370,68 @@
         p.scale = randRange(0.7, 1.45);
         p.maxLife = randRange(0.26, 0.65);
         p.life = p.maxLife;
+        p.grav = 17;
+        p.drag = 1;
         this._tmpColor.set(pick(colors));
         this.sparkMesh.setColorAt(idx, this._tmpColor);
       }
       this.sparkMesh.instanceColor.needsUpdate = true;
+    }
+
+    _spawnFireworkBurst(x, y, z, colors, count) {
+      for (let i = 0; i < count; i++) {
+        const idx = this.sparkCursor;
+        this.sparkCursor = (this.sparkCursor + 1) % this.MAX_SPARKS;
+        const p = this.sparks[idx];
+        // True 3D spherical blossom distribution!
+        const u = Math.random();
+        const v = Math.random();
+        const theta = u * Math.PI * 2;
+        const phi = Math.acos(2 * v - 1);
+        const spd = randRange(5.5, 13.5);
+        p.alive = true;
+        p.x = x;
+        p.y = y;
+        p.z = z;
+        p.vx = Math.sin(phi) * Math.cos(theta) * spd;
+        p.vy = Math.cos(phi) * spd + 1.5;
+        p.vz = Math.sin(phi) * Math.sin(theta) * spd * 0.7;
+        p.rx = Math.random() * 6;
+        p.ry = Math.random() * 6;
+        p.scale = randRange(1.6, 3.0);
+        p.maxLife = randRange(0.95, 1.75);
+        p.life = p.maxLife;
+        p.grav = 4.2;
+        p.drag = 0.96;
+        this._tmpColor.set(pick(colors));
+        this.sparkMesh.setColorAt(idx, this._tmpColor);
+      }
+      this.sparkMesh.instanceColor.needsUpdate = true;
+    }
+
+    _launchFireworksShow() {
+      const palettes = [
+        ['#ffe86e', '#ffffff', '#ff9f43'],
+        ['#48f0ff', '#ff5ef6', '#ffffff'],
+        ['#b6f249', '#ffe066', '#48f0ff'],
+        ['#ff4f5a', '#ffd15c', '#ffffff'],
+      ];
+      // Launch 12 staggered SSX-style celebratory skyline fireworks framed dead-center above the halfpipe!
+      for (let i = 0; i < 12; i++) {
+        this.fireworks.push({
+          delay: i < 3 ? i * 0.12 : 0.36 + (i - 3) * 0.20 + randRange(0, 0.06),
+          launched: false,
+          x: randRange(-12.5, 12.5),
+          y: 3.2,
+          z: randRange(-7.5, -13.5),
+          vx: randRange(-1.8, 1.8),
+          vy: randRange(13.5, 18.5),
+          fuse: randRange(0.42, 0.64),
+          colors: palettes[i % palettes.length],
+        });
+      }
+      this.crowdHype = 2.6;
+      this.speakerPulse = 1.4;
     }
 
     _spawnLandRing(x, y, colorHex, radius) {
@@ -585,6 +674,10 @@
       };
 
       this.comicFreezeTimer = 0;
+      this.preAirRing = [];
+      this.activeAirFrames = null;
+      this.postLandRecordAir = null;
+      this.postLandFramesLeft = 0;
       if (this.ui && this.ui.comicSplash) this.ui.comicSplash.classList.add('hidden');
       if (this.ui && this.ui.resultAirDetail) this.ui.resultAirDetail.classList.add('hidden');
 
@@ -640,6 +733,18 @@
         wheelAngle: 0,
         pedalAngle: 0,
         bailTimer: 0,
+        finalOverdrive: false,
+        launchedMaxPump: false,
+        launchedWithPump: false,
+        finisherCycle: 0,
+        landCompTimer: 0,
+        landCompAmt: 0,
+        bmxFlow: null,
+        bmxFlowPitch: 0,
+        bmxFlowYaw: 0,
+        skFlow: null,
+        skFlowPitch: 0,
+        switchStance: false,
       };
 
       const p = A.samplePipe(this.rider.s);
@@ -660,24 +765,84 @@
       this._updateDynamicButtonLabels();
     }
 
-    startRun() {
+    startRun(mode) {
+      this.runMode = mode || 'contest';
       this.freezePhotoMode = false;
       this.paused = false;
+      if (this.replay) this.replay.active = false;
       document.body.classList.remove('photo-mode');
       this.state = 'playing';
+      this.fireworks = [];
+      if (this.runMode === 'tutorial') this.tutorialStep = 0;
       this.ui.titleScreen.classList.add('hidden');
       this.ui.resultScreen.classList.add('hidden');
       this.ui.menuScreen.classList.add('hidden');
+      if (this.ui.helpScreen) this.ui.helpScreen.classList.add('hidden');
+      if (this.ui.timingCue) this.ui.timingCue.classList.add('hidden');
+      if (this.ui.coachTip) this.ui.coachTip.classList.add('hidden');
+      if (this.ui.replayScreen) this.ui.replayScreen.classList.add('hidden');
+      if (this.ui.shotModal) this.ui.shotModal.classList.add('hidden');
       this.ui.hud.classList.remove('hidden');
       this.ui.btnPhoto.classList.remove('hidden');
       this.ui.btnPhoto.textContent = '📷';
       this.ui.btnPhoto.classList.remove('active-photo');
+      if (this.ui.contestTracker) this.ui.contestTracker.classList.toggle('hidden', this.runMode !== 'contest');
+      if (this.ui.freerideBar) this.ui.freerideBar.classList.toggle('hidden', this.runMode !== 'free');
+      if (this.ui.tutorialBar) this.ui.tutorialBar.classList.toggle('hidden', this.runMode !== 'tutorial');
       this._resetRun();
+      if (this.runMode === 'tutorial') this._refreshTutorialHUD();
       const isPortrait = window.innerWidth < window.innerHeight;
       this.camTarget.set(0, isPortrait ? 2.1 : 3.0, 0);
       this.camPosCur.set(0, isPortrait ? 5.2 : 5.8, isPortrait ? 24.8 : 24.5);
-      this._showCallout('DROP IN!! — 6 AIRS', 'gold');
+      const startMsg = this.runMode === 'tutorial'
+        ? 'TUTORIAL!! — 4ステップ練習'
+        : this.runMode === 'free'
+        ? 'FREE RIDE!! — 無制限練習'
+        : 'DROP IN!! — 6 AIRS';
+      this._showCallout(startMsg, this.runMode === 'tutorial' ? 'lime' : this.runMode === 'free' ? 'cyan' : 'gold');
       this.audio.launch(1, false);
+    }
+
+    _refreshTutorialHUD() {
+      if (!this.ui.tutorialBar) return;
+      const goals = [
+        'STEP 1: 曲面で左長押し → 上りで離して大ジャンプ！',
+        'STEP 2: 空中で右4方向フリック（or 長押し）で技を決めろ！',
+        'STEP 3: 回転＋技 → 3Dジャイロを揃えて着地しギアUP！',
+        'STEP 4: MAX PUMP LAUNCH!!で超必殺＆夜空の花火を出そう！',
+        '🎉 全ステップ完了!! 右上の「🏁本番へ」で6 AIR挑戦！',
+      ];
+      const step = clamp(this.tutorialStep, 0, 4);
+      if (this.ui.tutBadge) {
+        this.ui.tutBadge.textContent = step >= 4 ? 'TUTORIAL CLEAR!' : `TUTORIAL ${step + 1}/4`;
+      }
+      if (this.ui.tutGoal) {
+        this.ui.tutGoal.textContent = goals[step];
+        this.ui.tutGoal.classList.toggle('cleared', step >= 4);
+      }
+      if (this.ui.tutPips) {
+        this.ui.tutPips.querySelectorAll('.hit-pip').forEach((pip, i) => {
+          pip.className = 'hit-pip';
+          if (i < step) {
+            pip.classList.add('perfect');
+            pip.textContent = '✓';
+          } else if (i === step && step < 4) {
+            pip.classList.add('active');
+            pip.textContent = String(i + 1);
+          } else {
+            pip.textContent = String(i + 1);
+          }
+        });
+      }
+    }
+
+    _advanceTutorial(completedStep, msg) {
+      if (this.runMode !== 'tutorial' || this.tutorialStep !== completedStep) return;
+      this.tutorialStep = completedStep + 1;
+      this.audio.lineCombo();
+      this._haptic([16, 24, 18]);
+      this._showLinkBanner(`✅ STEP ${completedStep + 1} CLEAR!! ${msg}`);
+      this._refreshTutorialHUD();
     }
 
     // =========================================================================
@@ -701,14 +866,140 @@
       const speedAbs = r.mode === 'pipe' ? Math.abs(r.vs) : Math.hypot(r.vx, r.vy);
       r.wheelAngle -= speedAbs * dt * 2.5 * r.dir;
 
-      const wantCrouch = (r.mode === 'pipe' && this.input.pump) ? 1 : 0;
-      r.crouchAmt = lerp(r.crouchAmt, wantCrouch, Math.min(1, dt * 11));
+      if (r.landCompTimer > 0) r.landCompTimer = Math.max(0, r.landCompTimer - dt);
+      const landSquat = r.landCompTimer > 0 ? Math.sin((r.landCompTimer / 0.34) * Math.PI) * r.landCompAmt * 0.72 : 0;
+
+      // Update BMX Rear-Wheel -> Front-Wheel Nose Pivot & Fakie G-Turn Flow Transitions!
+      if (r.mode === 'pipe' && r.bmxFlow) {
+        const bf = r.bmxFlow;
+        bf.t += dt;
+        const u = clamp(bf.t / bf.dur, 0, 1);
+        if (bf.kind === 'fakie_gturn') {
+          // 0.0..0.40 roll Fakie backwards -> 0.40..0.85 shift onto FRONT WHEEL & whip 180° G-Turn -> 0.85..1.0 set down!
+          if (u < 0.40) {
+            r.bmxFlowYaw = Math.PI;
+            r.bmxFlowPitch = Math.sin((u / 0.40) * Math.PI) * 0.16;
+            r.pedalAngle += dt * 11.5; // Pedals spin backwards while rolling Fakie!
+          } else if (u < 0.86) {
+            const pTurn = (u - 0.40) / 0.46;
+            const sm = pTurn * pTurn * (3 - 2 * pTurn);
+            r.bmxFlowYaw = Math.PI * (1 - sm);
+            r.bmxFlowPitch = -Math.sin(pTurn * Math.PI) * 0.36; // Balanced on FRONT tire during 180° G-turn!
+            if (!bf.rewarded && pTurn > 0.15) {
+              bf.rewarded = true;
+              const pts = Math.round(1800 * GEARS[this.run.gear].mult);
+              this.run.score += pts;
+              r.pumpCharge = Math.min(1, r.pumpCharge + 0.25);
+              this.audio.bmxPivot();
+              this.spawnSparks(r.x, r.y + 0.1, 0, ['#ffe066', '#48f0ff', '#ffffff'], 12, 0.9);
+              this._showLinkBanner(`🔄 FAKIE G-TURN PIVOT!! +${pts.toLocaleString()}`);
+            }
+          } else {
+            r.bmxFlowYaw = 0;
+            r.bmxFlowPitch = lerp(r.bmxFlowPitch, 0, Math.min(1, dt * 18));
+          }
+        } else if (bf.kind === 'rear_to_front') {
+          // 0.0..0.36 Rear-Wheel Manual Touchdown (+pitch) -> 0.36..0.84 Rock forward onto FRONT Wheel (-pitch Nose Switch!) -> 0.84..1.0 settle!
+          if (u < 0.36) {
+            r.bmxFlowPitch = Math.sin((u / 0.36) * Math.PI) * 0.34;
+            r.bmxFlowYaw = 0;
+          } else if (u < 0.84) {
+            const pNose = (u - 0.36) / 0.48;
+            r.bmxFlowPitch = -Math.sin(pNose * Math.PI) * 0.35; // Smoothly switches weight onto FRONT WHEEL!
+            r.bmxFlowYaw = 0;
+            if (!bf.rewarded && pNose > 0.15) {
+              bf.rewarded = true;
+              const pts = Math.round(1400 * GEARS[this.run.gear].mult);
+              this.run.score += pts;
+              r.pumpCharge = Math.min(1, r.pumpCharge + 0.22);
+              this.audio.bmxPivot();
+              this.spawnSparks(r.x, r.y + 0.1, 0, ['#b6f249', '#ffe066', '#ffffff'], 10, 0.85);
+              this._showLinkBanner(`🚲 NOSE WHEEL SWITCH!! +${pts.toLocaleString()}`);
+            }
+          } else {
+            r.bmxFlowPitch = lerp(r.bmxFlowPitch, 0, Math.min(1, dt * 18));
+            r.bmxFlowYaw = 0;
+          }
+        }
+        if (u >= 1) {
+          r.bmxFlow = null;
+          r.bmxFlowPitch = 0;
+          r.bmxFlowYaw = 0;
+        }
+      } else {
+        r.bmxFlowPitch = lerp(r.bmxFlowPitch || 0, 0, Math.min(1, dt * 14));
+        r.bmxFlowYaw = lerp(r.bmxFlowYaw || 0, 0, Math.min(1, dt * 14));
+      }
+
+      // Update Skateboard Tail-Manual -> Nose-Manual Switch Flow!
+      if (r.mode === 'pipe' && r.skFlow) {
+        const sf = r.skFlow;
+        sf.t += dt;
+        const u = clamp(sf.t / sf.dur, 0, 1);
+        if (u < 0.42) {
+          r.skFlowPitch = Math.sin((u / 0.42) * Math.PI) * 0.28 * r.dir;
+        } else if (u < 0.86) {
+          const pN = (u - 0.42) / 0.44;
+          r.skFlowPitch = -Math.sin(pN * Math.PI) * 0.26 * r.dir;
+          if (!sf.rewarded && pN > 0.2) {
+            sf.rewarded = true;
+            const pts = Math.round(1200 * GEARS[this.run.gear].mult);
+            this.run.score += pts;
+            r.pumpCharge = Math.min(1, r.pumpCharge + 0.20);
+            this.audio.catchStomp();
+            this.spawnSparks(r.x, r.y + 0.08, 0, ['#48f0ff', '#ffe066'], 8, 0.8);
+            this._showLinkBanner(`🛹 MANUAL SWITCH FLOW!! +${pts.toLocaleString()}`);
+          }
+        } else {
+          r.skFlowPitch = 0;
+        }
+        if (u >= 1) { r.skFlow = null; r.skFlowPitch = 0; }
+      } else {
+        r.skFlowPitch = lerp(r.skFlowPitch || 0, 0, Math.min(1, dt * 14));
+      }
+
+      // FINAL OVERDRIVE rainbow aura spark stream in mid-air!
+      if (r.mode === 'air' && r.finalOverdrive && Math.random() < dt * 30) {
+        this.spawnSparks(r.x, r.y + 0.45, 0, ['#ffe86e', '#48f0ff', '#ff5ef6', '#b6f249', '#ffffff'], 2, 1.05);
+      }
+
+      const wantCrouch = clamp(((r.mode === 'pipe' && this.input.pump) ? 0.92 : 0) + landSquat, 0, 1.15);
+      r.crouchAmt = lerp(r.crouchAmt, wantCrouch, Math.min(1, dt * 13));
 
       let trk = null;
       let trkP = 0;
       let trkEnv = 0;
       if (r.activeTrick) {
-        r.activeTrick.elapsed += dt;
+        const airH = Math.max(0, r.y - this.arena.Y_LIP);
+        const holdingNow = this.state === 'playing' && r.mode === 'air' && GRAB_TRICKS.has(r.activeTrick.kind)
+          && (this.input.holdGrab || (this.rightPtr && (performance.now() - this.rightPtr.downTs > 170)))
+          && airH > 1.6;
+        if (holdingNow && r.activeTrick.elapsed >= r.activeTrick.duration * 0.44) {
+          // HOLD-GRAB APEX SUSTAIN! Freeze extreme silhouette & tick bonus pts continuously!
+          r.activeTrick.elapsed = r.activeTrick.duration * 0.50;
+          r.activeTrick.holding = true;
+          r.activeTrick.holdTime = (r.activeTrick.holdTime || 0) + dt;
+          if (this.rightPtr) this.rightPtr.didHold = true;
+          const addPts = Math.round(520 * dt);
+          if (addPts > 0) {
+            r.airBasePts += addPts;
+            const rec = r.airTricks[r.airTricks.length - 1];
+            if (rec && rec.kind === r.activeTrick.kind) {
+              rec.pts += addPts;
+              rec.holdTime = r.activeTrick.holdTime;
+            }
+            r.airComboNames = r.airTricks
+              .filter((t) => t.kind !== 'pop')
+              .map((t) => `${t.name}${t.holdTime >= 0.2 ? `[HOLD ${t.holdTime.toFixed(1)}s]` : ''}(+${t.pts.toLocaleString()})`);
+          }
+          if (Math.random() < dt * 22) {
+            this.spawnSparks(r.x, r.y + 0.4, 0, ['#ffe066', '#48f0ff', '#ffffff'], 1, 0.75);
+          }
+        } else {
+          const releaseBoost = r.activeTrick.holding ? 1.85 : 1.0;
+          if (!holdingNow) r.activeTrick.holding = false;
+          r.activeTrick.elapsed += dt * releaseBoost;
+        }
         trk = r.activeTrick.kind;
         trkP = clamp(r.activeTrick.elapsed / r.activeTrick.duration, 0, 1);
         // Snappy arcade attack & longer iconic apex hold so extreme poses read unmistakably!
@@ -720,61 +1011,99 @@
         }
       }
 
+      this._applyPoseFromState(dt, trk, trkP, trkEnv);
+    }
+
+    _applyPoseFromState(dt, trk, trkP, trkEnv) {
+      const r = this.rider;
+      const ride = RIDES[this.rideIdx];
+      const VS = window.VoxelModels.VOXEL_SIZE;
+      const speedAbs = r.mode === 'pipe' ? Math.abs(r.vs || 0) : Math.hypot(r.vx || 0, r.vy || 0);
+
       if (ride.isBmx) {
-        // Smooth 180° Vert Air Turn + Player Horizontal Spin
+        // Smooth 180° Vert Air Turn + Player Horizontal Spin + Fakie G-Turn Yaw + Decade Rider Orbit!
         const targetYaw = r.dir >= 0 ? 0 : Math.PI;
         r.bmxYaw = lerp(r.bmxYaw, targetYaw, Math.min(1, dt * 9.5));
-        const totalBmxYaw = r.bmxYaw + (r.mode === 'air' ? r.spinY : 0);
-        this.riderGroup.rotation.y = totalBmxYaw;
+        const totalBmxYaw = r.bmxYaw + (r.mode === 'air' ? r.spinY : (r.bmxFlowYaw || 0));
+        const decadeYaw = trk === 'decade' ? trkP * Math.PI * 2 : 0;
+        this.riderGroup.rotation.y = totalBmxYaw + decadeYaw;
         this.vehicleGroup.rotation.y = totalBmxYaw;
 
         if (this.veh.rearWheel) this.veh.rearWheel.rotation.z = r.wheelAngle;
         if (this.veh.frontWheel) this.veh.frontWheel.rotation.z = r.wheelAngle;
 
-        const isPedaling = r.mode === 'pipe' && this.input.pump;
+        const isPedaling = r.mode === 'pipe' && this.input.pump && !(r.bmxFlow && r.bmxFlow.kind === 'fakie_gturn');
         if (isPedaling) r.pedalAngle -= dt * 11.5;
         if (this.veh.crankPivot) this.veh.crankPivot.rotation.z = r.pedalAngle;
 
         if (this.veh.bmxForkPivot) {
           if (trk === 'barspin') this.veh.bmxForkPivot.rotation.y = trkP * Math.PI * 2;
+          else if (trk === 'dblbar') this.veh.bmxForkPivot.rotation.y = trkP * Math.PI * 4;
           else if (trk === 'xup') this.veh.bmxForkPivot.rotation.y = trkEnv * Math.PI * 1.08;
           else if (trk === 'toboggan') this.veh.bmxForkPivot.rotation.y = trkEnv * 1.45;
+          else if (r.mode === 'pipe' && Math.abs(r.bmxFlowPitch || 0) > 0.08) this.veh.bmxForkPivot.rotation.y = (r.bmxFlowPitch < 0 ? 0.25 : -0.15);
           else this.veh.bmxForkPivot.rotation.y = 0;
         }
         if (this.veh.bmxFramePivot) {
           if (trk === 'tailwhip') this.veh.bmxFramePivot.rotation.y = trkP * Math.PI * 2;
           else if (trk === 'dblwhip') this.veh.bmxFramePivot.rotation.y = trkP * Math.PI * 4;
+          else if (trk === 'trplwhip') this.veh.bmxFramePivot.rotation.y = trkP * Math.PI * 6;
+          else if (trk === 'heli_whip') this.veh.bmxFramePivot.rotation.y = trkP * Math.PI * 8; // 1440° HELICOPTER ROTOR!!
           else this.veh.bmxFramePivot.rotation.y = 0;
         }
+        this.vehicleGroup.position.y = trk === 'nothing' ? -0.42 * trkEnv
+          : trk === 'cosmic_nothing' ? -0.68 * trkEnv
+          : (r.mode === 'pipe' && Math.abs(r.bmxFlowPitch || 0) > 0.05) ? Math.abs(r.bmxFlowPitch) * 0.34
+          : 0;
         this.vehicleGroup.rotation.x = trk === 'tabletop' ? trkEnv * 1.48 : trk === 'xup' ? trkEnv * 0.42 : 0;
-        this.vehicleGroup.rotation.z = trk === 'toboggan' ? -trkEnv * 0.82 : trk === 'superman' ? trkEnv * 0.20 : 0;
+        this.vehicleGroup.rotation.z = trk === 'toboggan' ? -trkEnv * 0.82
+          : (trk === 'superman' || trk === 'seatgrab' || trk === 'nova_seatgrab') ? trkEnv * 0.24
+          : trk === 'nothing' ? -trkEnv * 0.25
+          : trk === 'cosmic_nothing' ? trkP * Math.PI * 2 // Bike does a full solo 360° flip beneath floating rider!!
+          : (r.mode === 'pipe' ? (r.bmxFlowPitch || 0) : 0);
 
         const bbX = 0.0;
         const bbY = 0.36;
         const crankR = 0.17;
         const pedalPump = isPedaling ? Math.abs(Math.sin(r.pedalAngle)) * 0.08 : 0;
-        let hipX = -0.18 - r.crouchAmt * 0.11;
-        let hipY = 0.96 + pedalPump - r.crouchAmt * 0.22 + r.cogSpringY + (r.mode === 'air' ? 0.09 : 0);
-        let torsoLean = -0.46 - r.crouchAmt * 0.24;
+        const flowPitch = r.mode === 'pipe' ? (r.bmxFlowPitch || 0) : 0;
+        // Shift rider weight forward over handlebars when riding Front-Wheel Nose Switch, or back on Rear-Wheel Manual!
+        let hipX = -0.18 - r.crouchAmt * 0.11 - flowPitch * 0.62;
+        let hipY = 0.96 + pedalPump - r.crouchAmt * 0.22 + r.cogSpringY + (r.mode === 'air' ? 0.09 : 0) + Math.abs(flowPitch) * 0.16;
+        let torsoLean = -0.46 - r.crouchAmt * 0.24 - flowPitch * 0.48;
 
-        if (trk === 'superman') {
-          // EXTREME ROCKET SUPERMAN! Fully horizontal sky-flight off the rear of the bike!
-          hipX = lerp(hipX, -1.06, trkEnv);
-          hipY = lerp(hipY, 1.32, trkEnv);
-          torsoLean = lerp(torsoLean, -1.52, trkEnv);
-        } else if (trk === 'nohander') {
-          // EXTREME WIDE EAGLE NO-HANDER! Chest tall, both arms flung wide to the sky!
-          hipX = lerp(hipX, -0.32, trkEnv);
-          hipY = lerp(hipY, 1.20, trkEnv);
-          torsoLean = lerp(torsoLean, 0.38, trkEnv);
+        if (trk === 'superman' || trk === 'seatgrab' || trk === 'nova_seatgrab') {
+          hipX = lerp(hipX, trk === 'nova_seatgrab' ? -1.24 : trk === 'seatgrab' ? -1.14 : -1.06, trkEnv);
+          hipY = lerp(hipY, trk === 'nova_seatgrab' ? 1.50 : trk === 'seatgrab' ? 1.38 : 1.32, trkEnv);
+          torsoLean = lerp(torsoLean, trk === 'nova_seatgrab' ? -1.66 : -1.54, trkEnv);
+        } else if (trk === 'nothing' || trk === 'cosmic_nothing') {
+          hipX = lerp(hipX, -0.06, trkEnv);
+          hipY = lerp(hipY, trk === 'cosmic_nothing' ? 1.88 : 1.56, trkEnv);
+          torsoLean = lerp(torsoLean, trk === 'cosmic_nothing' ? Math.sin(trkP * Math.PI * 2) * 0.55 : 0.18, trkEnv);
+        } else if (trk === 'heli_whip') {
+          // BEYOND-HUMAN HELICOPTER WHIP! Rider floats horizontally off the spinning bike with 1 hand!
+          hipX = lerp(hipX, -0.74, trkEnv);
+          hipY = lerp(hipY, 1.52, trkEnv);
+          torsoLean = lerp(torsoLean, -1.25, trkEnv);
+        } else if (trk === 'nohander' || trk === 'onehander') {
+          hipX = lerp(hipX, trk === 'onehander' ? -0.24 : -0.32, trkEnv);
+          hipY = lerp(hipY, trk === 'onehander' ? 1.12 : 1.20, trkEnv);
+          torsoLean = lerp(torsoLean, trk === 'onehander' ? -0.06 : 0.38, trkEnv);
+        } else if (trk === 'tiregrab') {
+          hipX = lerp(hipX, 0.04, trkEnv);
+          hipY = lerp(hipY, 0.90, trkEnv);
+          torsoLean = lerp(torsoLean, -0.82, trkEnv);
         } else if (trk === 'toboggan') {
-          // EXTREME STEEP NOSE-DIVE TOBOGGAN!
           hipX = lerp(hipX, -0.68, trkEnv);
           hipY = lerp(hipY, 0.84, trkEnv);
           torsoLean = lerp(torsoLean, -0.12, trkEnv);
-        } else if (trk === 'tailwhip' || trk === 'dblwhip') {
-          hipY = lerp(hipY, 1.24, trkEnv);
+        } else if (trk === 'tailwhip' || trk === 'dblwhip' || trk === 'trplwhip') {
+          hipY = lerp(hipY, 1.26, trkEnv);
           torsoLean = lerp(torsoLean, -0.62, trkEnv);
+        } else if (trk === 'decade') {
+          hipX = lerp(hipX, 0.10, trkEnv);
+          hipY = lerp(hipY, 1.34, trkEnv);
+          torsoLean = lerp(torsoLean, -0.35, trkEnv);
         } else if (trk === 'tabletop') {
           hipX = lerp(hipX, -0.30, trkEnv);
           hipY = lerp(hipY, 0.86, trkEnv);
@@ -784,7 +1113,10 @@
         this.skel.hips.position.set(hipX, hipY, 0);
         this.skel.torsoPivot.rotation.z = torsoLean;
         this.skel.headPivot.rotation.z = -torsoLean * 0.78;
-        const bmxLookYaw = this.state === 'title' ? -0.58 : (trk === 'nohander' || trk === 'cancan') ? -0.52 : -0.24;
+        const bmxLookYaw = this.state === 'title' ? -0.58
+          : (r.bmxFlow && r.bmxFlow.kind === 'fakie_gturn' && r.bmxFlowYaw > 1.2) ? -1.1
+          : (trk === 'nohander' || trk === 'cancan' || trk === 'nothing' || trk === 'cosmic_nothing' || trk === 'onehander') ? -0.52
+          : -0.24;
         this.skel.headPivot.rotation.y = lerp(this.skel.headPivot.rotation.y, bmxLookYaw, Math.min(1, dt * 10));
 
         const shDist = 9.0 * VS;
@@ -796,14 +1128,17 @@
           let footX = bbX + Math.cos(ang) * crankR;
           let footY = bbY + Math.sin(ang) * crankR;
           leg.thighPivot.rotation.x = 0;
-          if (trk === 'superman') {
-            footX = lerp(footX, hipX - 0.88, trkEnv);
-            footY = lerp(footY, hipY + 0.14 + i * 0.08, trkEnv);
-          } else if (trk === 'tailwhip' || trk === 'dblwhip') {
+          if (trk === 'superman' || trk === 'seatgrab' || trk === 'nova_seatgrab' || trk === 'heli_whip') {
+            footX = lerp(footX, hipX - 0.92, trkEnv);
+            footY = lerp(footY, hipY + 0.16 + i * 0.08, trkEnv);
+          } else if (trk === 'nothing' || trk === 'cosmic_nothing') {
+            footX = lerp(footX, hipX + (i === 0 ? 0.62 : -0.62), trkEnv);
+            footY = lerp(footY, hipY - 0.32, trkEnv);
+            leg.thighPivot.rotation.x = (i === 0 ? -0.58 : 0.58) * trkEnv;
+          } else if (trk === 'tailwhip' || trk === 'dblwhip' || trk === 'trplwhip' || trk === 'decade') {
             footX = lerp(footX, hipX - 0.12 + i * 0.18, trkEnv);
             footY = lerp(footY, hipY - 0.16, trkEnv);
           } else if (trk === 'cancan' && i === 0) {
-            // EXTREME HIGH FRONT KARATE CAN-CAN KICK!
             footX = lerp(footX, 0.72, trkEnv);
             footY = lerp(footY, 0.96, trkEnv);
             leg.thighPivot.rotation.x = -0.88 * trkEnv;
@@ -817,17 +1152,37 @@
           let handX = 0.36;
           let handY = 1.07;
           arm.upperPivot.rotation.x = 0;
-          if (trk === 'nohander') {
-            handX = lerp(handX, shX - 0.68, trkEnv);
-            handY = lerp(handY, shY + 0.42, trkEnv);
-            arm.upperPivot.rotation.x = (idx === 0 ? 0.85 : -0.85) * trkEnv;
+          if (trk === 'nohander' || trk === 'nothing' || trk === 'cosmic_nothing') {
+            const wide = (trk === 'nothing' || trk === 'cosmic_nothing') ? (idx === 0 ? 0.68 : -0.68) : -0.68;
+            handX = lerp(handX, shX + wide, trkEnv);
+            handY = lerp(handY, shY + 0.54, trkEnv);
+            arm.upperPivot.rotation.x = (idx === 0 ? 0.92 : -0.92) * trkEnv;
+          } else if (trk === 'onehander' && idx === 1) {
+            handX = lerp(handX, shX - 0.62, trkEnv);
+            handY = lerp(handY, shY + 0.50, trkEnv);
+            arm.upperPivot.rotation.x = -0.82 * trkEnv;
+          } else if (trk === 'tiregrab' && idx === 0) {
+            handX = lerp(handX, 0.58, trkEnv);
+            handY = lerp(handY, 0.60, trkEnv);
+          } else if (trk === 'heli_whip') {
+            if (idx === 0) { handX = lerp(handX, 0.32, trkEnv); handY = lerp(handY, 1.06, trkEnv); }
+            else { handX = lerp(handX, shX + 0.52, trkEnv); handY = lerp(handY, shY + 0.64, trkEnv); arm.upperPivot.rotation.x = -0.78 * trkEnv; }
           } else if (trk === 'superman') {
             handX = lerp(handX, 0.32, trkEnv);
             handY = lerp(handY, 1.04, trkEnv);
+          } else if (trk === 'seatgrab' || trk === 'nova_seatgrab') {
+            if (idx === 0) {
+              handX = lerp(handX, -0.22, trkEnv);
+              handY = lerp(handY, 0.82, trkEnv);
+            } else {
+              handX = lerp(handX, shX + 0.54, trkEnv);
+              handY = lerp(handY, shY + 0.66, trkEnv);
+              arm.upperPivot.rotation.x = -0.74 * trkEnv;
+            }
           } else if (trk === 'toboggan' && idx === 0) {
             handX = lerp(handX, -0.32, trkEnv);
             handY = lerp(handY, 0.72, trkEnv);
-          } else if (trk === 'barspin') {
+          } else if (trk === 'barspin' || trk === 'dblbar') {
             handX = lerp(handX, 0.14, trkEnv);
             handY = lerp(handY, 1.28, trkEnv);
             arm.upperPivot.rotation.x = (idx === 0 ? 0.36 : -0.36) * trkEnv;
@@ -872,7 +1227,8 @@
 
         if (this.veh.deckPivot && !trk) {
           this.veh.deckPivot.position.set(0, 0.12, 0);
-          const targetZ = r.manualMode ? (0.24 * dir + Math.sin(this.elapsed * 9) * 0.04) : (r.mode === 'air' ? -0.14 * dir : 0);
+          const flowZ = r.mode === 'pipe' ? (r.skFlowPitch || 0) : 0;
+          const targetZ = r.manualMode ? (0.24 * dir + Math.sin(this.elapsed * 9) * 0.04) : (r.mode === 'air' ? -0.14 * dir : flowZ);
           this.veh.deckPivot.rotation.z = lerp(this.veh.deckPivot.rotation.z, targetZ, Math.min(1, dt * 16));
           this.veh.deckPivot.rotation.x = lerp(this.veh.deckPivot.rotation.x, 0, Math.min(1, dt * 16));
           this.veh.deckPivot.rotation.y = lerp(this.veh.deckPivot.rotation.y, 0, Math.min(1, dt * 16));
@@ -919,39 +1275,40 @@
           if (this.veh.deckPivot && !trk) this.veh.deckPivot.position.y = 0.22;
         }
 
-        // EXTREME EXAGGERATED Signature Skate Air Tricks! (Bold arcade silhouettes!)
+        // EXTREME EXAGGERATED Signature Skate Air Tricks! (19 bold arcade silhouettes!)
         if (trk && this.veh.deckPivot) {
           this.veh.deckPivot.position.set(0, 0.22, 0);
           this.veh.deckPivot.rotation.set(0, 0, 0);
-          if (trk === 'kickflip' || trk === 'heelflip') {
-            // Exaggerated high ninja knee-tuck + clear air gap beneath spinning deck!
-            this.veh.deckPivot.position.y = lerp(0.22, 0.08, trkEnv);
-            this.veh.deckPivot.rotation.x = (trk === 'kickflip' ? 1 : -1) * trkP * Math.PI * 2;
-            this.veh.deckPivot.rotation.z = (trk === 'kickflip' ? -0.24 : 0.24) * dir * trkEnv;
-            tHipY = lerp(tHipY, 0.95, trkEnv);
-            tFY = lerp(tFY, 0.72, trkEnv);
-            tBY = lerp(tBY, 0.68, trkEnv);
-            tFX = lerp(tFX, 0.30, trkEnv);
-            tBX = lerp(tBX, -0.28, trkEnv);
-            tFHX = 0.62; tFHY = 0.58; tBHX = -0.62; tBHY = 0.58;
-          } else if (trk === 'varial' || trk === 'treflip' || trk === 'laserflip') {
-            const spinY = (trk === 'varial' ? 1 : 2) * (trk === 'laserflip' ? -1 : 1);
+          if (trk === 'kickflip' || trk === 'heelflip' || trk === 'dblkick' || trk === 'dblheel') {
+            const revs = (trk === 'dblkick' || trk === 'dblheel') ? 4 : 2;
+            const sign = (trk === 'kickflip' || trk === 'dblkick') ? 1 : -1;
             this.veh.deckPivot.position.y = lerp(0.22, 0.06, trkEnv);
-            this.veh.deckPivot.rotation.x = (trk === 'laserflip' ? -1 : 1) * trkP * Math.PI * 2;
-            this.veh.deckPivot.rotation.y = trkP * Math.PI * spinY;
+            this.veh.deckPivot.rotation.x = sign * trkP * Math.PI * revs;
+            this.veh.deckPivot.rotation.z = -sign * 0.28 * dir * trkEnv;
             tHipY = lerp(tHipY, 0.96, trkEnv);
-            tTorsoYawY = lerp(tTorsoYawY, -0.55 * dir, trkEnv);
-            tFY = lerp(tFY, 0.76, trkEnv);
-            tBY = lerp(tBY, 0.72, trkEnv);
-            tFHX = 0.66; tFHY = 0.62; tBHX = -0.66; tBHY = 0.62;
-          } else if (trk === 'impossible') {
-            // Wild 360° vertical wrap around back foot!
-            this.veh.deckPivot.position.y = 0.22 + 0.24 * trkEnv;
-            this.veh.deckPivot.rotation.z = trkP * Math.PI * 2 * dir;
+            tFY = lerp(tFY, 0.75, trkEnv);
+            tBY = lerp(tBY, 0.71, trkEnv);
+            tFX = lerp(tFX, 0.31, trkEnv);
+            tBX = lerp(tBX, -0.29, trkEnv);
+            tFHX = 0.64; tFHY = 0.60; tBHX = -0.64; tBHY = 0.60;
+          } else if (trk === 'varial' || trk === 'treflip' || trk === 'laserflip' || trk === 'gazelle') {
+            const spinY = (trk === 'gazelle' ? 4 : trk === 'varial' ? 1 : 2) * (trk === 'laserflip' ? -1 : 1);
+            this.veh.deckPivot.position.y = lerp(0.22, 0.05, trkEnv);
+            this.veh.deckPivot.rotation.x = (trk === 'laserflip' ? -1 : 1) * trkP * Math.PI * (trk === 'gazelle' ? 4 : 2);
+            this.veh.deckPivot.rotation.y = trkP * Math.PI * spinY;
             tHipY = lerp(tHipY, 0.98, trkEnv);
-            tBY = lerp(tBY, 0.74, trkEnv);
+            tTorsoYawY = lerp(tTorsoYawY, -0.62 * dir, trkEnv);
             tFY = lerp(tFY, 0.78, trkEnv);
-            tFHX = 0.64; tFHY = 0.66; tBHX = -0.64; tBHY = 0.66;
+            tBY = lerp(tBY, 0.74, trkEnv);
+            tFHX = 0.68; tFHY = 0.65; tBHX = -0.68; tBHY = 0.65;
+          } else if (trk === 'impossible' || trk === 'miracle') {
+            this.veh.deckPivot.position.y = 0.22 + (trk === 'miracle' ? 0.34 : 0.24) * trkEnv;
+            this.veh.deckPivot.rotation.z = trkP * Math.PI * (trk === 'miracle' ? 4 : 2) * dir;
+            if (trk === 'miracle') this.veh.deckPivot.rotation.x = trkP * Math.PI * 2;
+            tHipY = lerp(tHipY, 0.99, trkEnv);
+            tBY = lerp(tBY, 0.76, trkEnv);
+            tFY = lerp(tFY, 0.80, trkEnv);
+            tFHX = 0.68; tFHY = 0.70; tBHX = -0.68; tBHY = 0.70;
           } else if (trk === 'hardflip') {
             this.veh.deckPivot.position.y = lerp(0.22, 0.12, trkEnv);
             this.veh.deckPivot.rotation.x = trkP * Math.PI * 2;
@@ -965,23 +1322,57 @@
             this.veh.deckPivot.rotation.y = trkP * Math.PI * 2;
             tFY = lerp(tFY, 0.70, trkEnv); tBY = lerp(tBY, 0.68, trkEnv);
             tFHX = 0.58; tFHY = 0.54; tBHX = -0.58; tBHY = 0.54;
-          } else if (trk === 'indy' || trk === 'melon') {
-            // ULTRA-TWEAKED BONED-OUT GRAB! Deep aero ball-tuck + tilted deck + sky-punching free arm!
+          } else if (trk === 'indy' || trk === 'melon' || trk === 'stalefish') {
             this.veh.deckPivot.position.y = lerp(0.22, 0.44, trkEnv);
-            this.veh.deckPivot.rotation.x = (trk === 'indy' ? 0.68 : -0.66) * trkEnv;
-            this.veh.deckPivot.rotation.z = (trk === 'indy' ? -0.34 : 0.34) * dir * trkEnv;
+            this.veh.deckPivot.rotation.x = (trk === 'indy' ? 0.68 : trk === 'stalefish' ? -0.78 : -0.66) * trkEnv;
+            this.veh.deckPivot.rotation.z = (trk === 'indy' ? -0.34 : 0.40) * dir * trkEnv;
             tHipY = lerp(tHipY, 0.64, trkEnv);
-            tTorsoPitchX = lerp(tTorsoPitchX, 0.66, trkEnv);
+            tTorsoPitchX = lerp(tTorsoPitchX, 0.68, trkEnv);
             tFY = lerp(tFY, 0.64, trkEnv); tBY = lerp(tBY, 0.64, trkEnv);
-            if (trk === 'indy') {
-              tBHX = lerp(tBHX, 0.06, trkEnv); tBHY = lerp(tBHY, -0.06, trkEnv); tBHZ = lerp(tBHZ, 0.30, trkEnv);
-              tFHX = lerp(tFHX, 0.66, trkEnv); tFHY = lerp(tFHY, 0.86, trkEnv);
+            if (trk === 'indy' || trk === 'stalefish') {
+              tBHX = lerp(tBHX, trk === 'stalefish' ? -0.06 : 0.06, trkEnv);
+              tBHY = lerp(tBHY, -0.08, trkEnv);
+              tBHZ = lerp(tBHZ, trk === 'stalefish' ? -0.18 : 0.30, trkEnv);
+              tFHX = lerp(tFHX, 0.68, trkEnv); tFHY = lerp(tFHY, 0.88, trkEnv);
             } else {
               tFHX = lerp(tFHX, -0.08, trkEnv); tFHY = lerp(tFHY, -0.08, trkEnv); tFHZ = lerp(tFHZ, -0.14, trkEnv);
               tBHX = lerp(tBHX, -0.66, trkEnv); tBHY = lerp(tBHY, 0.86, trkEnv);
             }
+          } else if (trk === 'method') {
+            // LEGENDARY METHOD AIR! Arched back sideways tweak + deck pulled way up behind + sky arm!
+            this.veh.deckPivot.position.set(-0.22 * dir * trkEnv, 0.22 + 0.38 * trkEnv, -0.18 * trkEnv);
+            this.veh.deckPivot.rotation.x = -0.95 * trkEnv;
+            this.veh.deckPivot.rotation.z = 0.72 * dir * trkEnv;
+            tHipY = lerp(tHipY, 0.82, trkEnv);
+            tTorsoPitchX = lerp(tTorsoPitchX, -0.28, trkEnv);
+            tTorsoLeanZ = lerp(tTorsoLeanZ, 0.36 * dir, trkEnv);
+            tFX = lerp(tFX, 0.12, trkEnv); tFY = lerp(tFY, 0.70, trkEnv); tFZ = lerp(tFZ, -0.22, trkEnv);
+            tBX = lerp(tBX, -0.34, trkEnv); tBY = lerp(tBY, 0.66, trkEnv); tBZ = lerp(tBZ, -0.24, trkEnv);
+            tFHX = lerp(tFHX, -0.12, trkEnv); tFHY = lerp(tFHY, 0.16, trkEnv); tFHZ = lerp(tFHZ, -0.22, trkEnv);
+            tBHX = lerp(tBHX, -0.70, trkEnv); tBHY = lerp(tBHY, 0.90, trkEnv);
+          } else if (trk === 'japan') {
+            // ICONIC JAPAN AIR! Knees bent wildly under body + vertical board pulled behind!
+            this.veh.deckPivot.position.set(0.14 * dir * trkEnv, 0.22 + 0.42 * trkEnv, -0.14 * trkEnv);
+            this.veh.deckPivot.rotation.x = 1.24 * trkEnv;
+            this.veh.deckPivot.rotation.z = -0.62 * dir * trkEnv;
+            tHipY = lerp(tHipY, 0.70, trkEnv);
+            tTorsoPitchX = lerp(tTorsoPitchX, 0.56, trkEnv);
+            tFX = lerp(tFX, 0.28, trkEnv); tFY = lerp(tFY, 0.68, trkEnv); tFZ = lerp(tFZ, 0.20, trkEnv);
+            tBX = lerp(tBX, -0.20, trkEnv); tBY = lerp(tBY, 0.74, trkEnv); tBZ = lerp(tBZ, -0.22, trkEnv);
+            tFHX = lerp(tFHX, 0.08, trkEnv); tFHY = lerp(tFHY, 0.04, trkEnv); tFHZ = lerp(tFHZ, 0.20, trkEnv);
+            tBHX = lerp(tBHX, -0.72, trkEnv); tBHY = lerp(tBHY, 0.88, trkEnv);
+          } else if (trk === 'darkslide') {
+            // INSANE DARKSLIDE AIR! Upside-down board locked under boots while spreading wide!
+            this.veh.deckPivot.position.set(0, 0.22 + 0.10 * trkEnv, 0);
+            this.veh.deckPivot.rotation.x = Math.PI * trkEnv;
+            this.veh.deckPivot.rotation.z = 0.28 * dir * trkEnv;
+            tHipY = lerp(tHipY, 0.78, trkEnv);
+            tTorsoPitchX = lerp(tTorsoPitchX, 0.34, trkEnv);
+            tFX = lerp(tFX, 0.30, trkEnv); tFY = lerp(tFY, 0.46, trkEnv);
+            tBX = lerp(tBX, -0.30, trkEnv); tBY = lerp(tBY, 0.46, trkEnv);
+            tFHX = lerp(tFHX, 0.74, trkEnv); tFHY = lerp(tFHY, 0.48, trkEnv);
+            tBHX = lerp(tBHX, -0.74, trkEnv); tBHY = lerp(tBHY, 0.48, trkEnv);
           } else if (trk === 'benihana') {
-            // EXTREME KARATE AIR-SPLIT BENIHANA! Back leg launches WAY out while back hand locks the tail!
             this.veh.deckPivot.position.set(0.26 * dir * trkEnv, 0.22 + 0.22 * trkEnv, 0);
             this.veh.deckPivot.rotation.z = -0.96 * dir * trkEnv;
             tHipY = lerp(tHipY, 0.88, trkEnv);
@@ -991,7 +1382,6 @@
             tBHX = lerp(tBHX, 0.14, trkEnv); tBHY = lerp(tBHY, -0.04, trkEnv); tBHZ = lerp(tBHZ, 0.22, trkEnv);
             tFHX = lerp(tFHX, 0.68, trkEnv); tFHY = lerp(tFHY, 0.80, trkEnv);
           } else if (trk === 'christair') {
-            // LEGENDARY FULL WIDE CRUCIFIX SKY-DIVE CHRIST AIR!!
             this.veh.deckPivot.position.set(-0.84 * dir * trkEnv, 0.22 + 0.86 * trkEnv, 0.14 * trkEnv);
             this.veh.deckPivot.rotation.z = 1.56 * dir * trkEnv;
             tHipY = lerp(tHipY, 1.00, trkEnv);
@@ -1001,6 +1391,59 @@
             tBX = lerp(tBX, -0.10, trkEnv); tBY = lerp(tBY, 0.08, trkEnv);
             tFHX = lerp(tFHX, 0.76, trkEnv); tFHY = lerp(tFHY, 0.64, trkEnv); tFHZ = lerp(tFHZ, 0.06, trkEnv);
             tBHX = lerp(tBHX, -0.76, trkEnv); tBHY = lerp(tBHY, 0.64, trkEnv); tBHZ = lerp(tBHZ, 0.06, trkEnv);
+          } else if (trk === 'ollienorth') {
+            // Crisp technical OLLIE NORTH! Front foot kicks way forward off the nose!
+            this.veh.deckPivot.position.y = lerp(0.22, 0.18, trkEnv);
+            this.veh.deckPivot.rotation.z = 0.28 * dir * trkEnv;
+            tFX = lerp(tFX, 0.66, trkEnv); tFY = lerp(tFY, 0.44, trkEnv);
+            tBX = lerp(tBX, -0.26, trkEnv); tBY = lerp(tBY, 0.42, trkEnv);
+            tFHX = 0.56; tFHY = 0.50; tBHX = -0.56; tBHY = 0.50;
+          } else if (trk === 'nosegrab') {
+            // Snappy NOSEGRAB! Front hand lunges to grab the nose while kicking tail high!
+            this.veh.deckPivot.position.set(0.14 * dir * trkEnv, 0.22 + 0.18 * trkEnv, 0);
+            this.veh.deckPivot.rotation.z = 0.52 * dir * trkEnv;
+            tHipY = lerp(tHipY, 0.72, trkEnv);
+            tTorsoPitchX = lerp(tTorsoPitchX, 0.48, trkEnv);
+            tFHX = lerp(tFHX, 0.34, trkEnv); tFHY = lerp(tFHY, 0.02, trkEnv);
+            tBHX = lerp(tBHX, -0.62, trkEnv); tBHY = lerp(tBHY, 0.76, trkEnv);
+          } else if (trk === 'heavens_christ') {
+            // BEYOND-HUMAN FINISHER: HEAVEN'S CHRIST!! Deck spins overhead like a glowing halo while skater ascends!
+            this.veh.deckPivot.position.set(0, 0.22 + 1.62 * trkEnv, 0.08 * trkEnv);
+            this.veh.deckPivot.rotation.y = trkP * Math.PI * 6;
+            this.veh.deckPivot.rotation.x = 0.25 * trkEnv;
+            tHipY = lerp(tHipY, 1.12, trkEnv);
+            tTorsoPitchX = lerp(tTorsoPitchX, -0.22, trkEnv);
+            tFX = lerp(tFX, 0.08, trkEnv); tFY = lerp(tFY, 0.02, trkEnv);
+            tBX = lerp(tBX, -0.08, trkEnv); tBY = lerp(tBY, 0.02, trkEnv);
+            tFHX = lerp(tFHX, 0.80, trkEnv); tFHY = lerp(tFHY, 0.78, trkEnv);
+            tBHX = lerp(tBHX, -0.80, trkEnv); tBHY = lerp(tBHY, 0.78, trkEnv);
+          } else if (trk === 'meteor_flip') {
+            // BEYOND-HUMAN FINISHER: METEOR STORM FLIP!! Board orbits skater's entire body like a blazing comet!!
+            const orb = trkP * Math.PI * 6;
+            this.veh.deckPivot.position.set(Math.cos(orb) * 1.12 * trkEnv, 0.88 + Math.sin(orb) * 0.62 * trkEnv, Math.sin(orb) * 0.68 * trkEnv);
+            this.veh.deckPivot.rotation.set(trkP * Math.PI * 8, trkP * Math.PI * 6, trkP * Math.PI * 4);
+            tHipY = lerp(tHipY, 1.06, trkEnv);
+            tFX = lerp(tFX, 0.68, trkEnv); tFY = lerp(tFY, 0.58, trkEnv);
+            tBX = lerp(tBX, -0.68, trkEnv); tBY = lerp(tBY, 0.58, trkEnv);
+            tFHX = lerp(tFHX, 0.76, trkEnv); tFHY = lerp(tFHY, 0.84, trkEnv);
+            tBHX = lerp(tBHX, -0.76, trkEnv); tBHY = lerp(tBHY, 0.84, trkEnv);
+          } else if (trk === 'hyper_darkslide') {
+            // BEYOND-HUMAN FINISHER: HYPER DARKSLIDE!! Board hyper-spins upside down while rider spreads heroically!
+            this.veh.deckPivot.position.set(0, 0.22 + 0.14 * trkEnv, 0);
+            this.veh.deckPivot.rotation.x = Math.PI * trkEnv;
+            this.veh.deckPivot.rotation.y = trkP * Math.PI * 8;
+            tHipY = lerp(tHipY, 0.74, trkEnv);
+            tTorsoPitchX = lerp(tTorsoPitchX, 0.42, trkEnv);
+            tFX = lerp(tFX, 0.36, trkEnv); tFY = lerp(tFY, 0.52, trkEnv);
+            tBX = lerp(tBX, -0.36, trkEnv); tBY = lerp(tBY, 0.52, trkEnv);
+            tFHX = lerp(tFHX, 0.82, trkEnv); tFHY = lerp(tFHY, 0.68, trkEnv);
+            tBHX = lerp(tBHX, -0.82, trkEnv); tBHY = lerp(tBHY, 0.68, trkEnv);
+          }
+          // Crisp Flip-Catch Snap right as non-grab flip tricks finish (0.80 -> 1.0)!
+          if (!GRAB_TRICKS.has(trk) && trkP > 0.80) {
+            const snap = (trkP - 0.80) / 0.20;
+            tFY = lerp(tFY, 0.44, snap * 0.7);
+            tBY = lerp(tBY, 0.44, snap * 0.7);
           }
         }
 
@@ -1119,7 +1562,7 @@
         this.vehicleGroup.position.x += dt * 0.9 * r.dir;
 
         if (r.bailTimer <= 0) {
-          if (this.run.airIndex >= TOTAL_AIRS) {
+          if (this.runMode === 'contest' && this.run.airIndex >= TOTAL_AIRS) {
             this._finishRun();
             return;
           }
@@ -1274,6 +1717,13 @@
         }
       }
 
+      // Auto-start Signature Hold-Grab when player holds Right Zone (or Space) >= 180ms in air!
+      const holdWanted = (this.rightPtr && !this.rightPtr.flicked && (performance.now() - this.rightPtr.downTs > 180)) || this.input.holdGrab;
+      if (holdWanted && !r.activeTrick && airH > 1.8) {
+        if (this.rightPtr) this.rightPtr.didHold = true;
+        this.actionDirectionTrick('down', true);
+      }
+
       // 1) VERTICAL FLIP (BACKFLIP / FRONTFLIP via Left Up/Down or W/S — electric even in gentle bullet-time!)
       const flipRate = gCfg.spinSpeed * 1.12;
       if (r.levelLockTimer > 0) r.levelLockTimer -= dt;
@@ -1421,12 +1871,24 @@
       const isMaxPump = r.pumpReleaseBonus >= 1.35 || (r.pumpMaxed && totalBoost >= 1.5) || (r.lipPopTimer > 0 && r.pumpCharge >= 0.55);
       const megaPop = isMaxPump || totalBoost >= 0.95;
 
+      const isFinalAir = (this.runMode === 'contest' && this.run.airIndex === TOTAL_AIRS - 1)
+        || (this.runMode === 'tutorial' && this.tutorialStep === 3);
+      r.launchedMaxPump = isMaxPump;
+      r.launchedWithPump = isMaxPump || megaPop || r.pumpReleaseBonus > 0;
+      r.finalOverdrive = isFinalAir && isMaxPump;
+      if (this.runMode === 'tutorial' && this.tutorialStep === 0 && (isMaxPump || megaPop || r.pumpReleaseBonus > 0)) {
+        this._advanceTutorial(0, 'ナイスパンプ！次は空中で技を決めよう！');
+      }
       r.mode = 'air';
       r.airWall = wall;
+      // Seed new Air Replay clip with ~0.55s of dramatic coping approach frames!
+      this.activeAirFrames = this.preAirRing.slice();
+      this.postLandRecordAir = null;
+      this.postLandFramesLeft = 0;
       r.s = wall * A.S_MAX;
       r.x = wall * (A.X_LIP - 0.12);
       r.y = A.Y_LIP + 0.05;
-      r.vy = gCfg.launchVy + totalBoost;
+      r.vy = gCfg.launchVy + totalBoost + (r.finalOverdrive ? 4.5 : 0);
       r.airTime = 0;
       r.airPeakH = 0;
       // Launch right in the wall's vertical posture (slight 7° natural lip exit arc, NO snap to 0° flat ground!)
@@ -1458,7 +1920,16 @@
       this._haptic(isMaxPump ? 20 : 14);
       this.spawnSparks(r.x, A.Y_LIP, 0, isMaxPump ? ['#ffe066', '#b6f249', '#ffffff'] : [gCfg.col, '#ffe066', '#ffffff'], isMaxPump ? 20 : (megaPop ? 14 : 8), isMaxPump ? 1.2 : 1.0);
 
-      if (isMaxPump) {
+      if (r.finalOverdrive) {
+        this.coach.maxPumped = true;
+        this.fovPunch = 6.5;
+        this.audio.finalOverdrive();
+        this.spawnSparks(r.x, A.Y_LIP, 0, ['#ffe86e', '#48f0ff', '#ff5ef6', '#b6f249', '#ffffff'], 34, 1.45);
+        this._addAirTrick('pop', 'FINAL OVERDRIVE LAUNCH', 900, true, '超ブースト');
+        this._showCallout('★ FINAL OVERDRIVE!! ★', 'gold');
+        this._showLinkBanner('🔥 右フリックで人知を超えた超必殺＆夜空の花火!!');
+      } else if (isMaxPump) {
+        this.coach.maxPumped = true;
         this.fovPunch = 4.2;
         this._addAirTrick('pop', 'MAX PUMP LAUNCH', 340, false, 'ブースト');
         this._showCallout('MAX PUMP LAUNCH!!', 'lime');
@@ -1616,6 +2087,12 @@
       }
 
       const realTricks = r.airTricks.filter((t) => t.kind !== 'pop');
+      const didTrickOrRot = realTricks.length > 0;
+      const didActiveAir = didTrickOrRot || !!r.launchedMaxPump;
+      // Hands-off empty straight airs (no trick, no spin/flip, no MAX PUMP) never earn undeserved PERFECT!
+      if (!didActiveAir && grade === 'perfect') {
+        grade = 'clean';
+      }
       const mainTrick = realTricks.length ? realTricks[realTricks.length - 1].name : `${r.airPeakH.toFixed(1)}m AIR`;
       const altBonus = Math.round(r.airPeakH * 65);
 
@@ -1626,7 +2103,7 @@
         this.run.bails++;
         this.run.lastAirTricks = [];
         this.run.lastAirHadFlip = false;
-        this.run.airLog.push({
+        const bailRec = {
           airNum,
           score: 0,
           grade: 'bail',
@@ -1637,7 +2114,13 @@
           peakH: r.airPeakH,
           mainTrick: 'CRASH',
           tricks: realTricks.map((t) => ({ ...t })),
-        });
+          replayFrames: this.activeAirFrames ? this.activeAirFrames.slice() : [],
+        };
+        this.run.airLog.push(bailRec);
+        this.activeAirFrames = null;
+        this.postLandRecordAir = bailRec;
+        this.postLandFramesLeft = 30;
+        if (this.runMode === 'free' && this.run.airLog.length > 10) this.run.airLog.shift();
         this.run.airIndex++;
 
         r.mode = 'bail';
@@ -1689,16 +2172,18 @@
         this.coach.stomped = true;
       }
 
-      // GEAR SHIFT LOGIC: Nailing Vertical Wall Alignment rockets you up a Gear -> Higher Next Air!
+      // GEAR SHIFT LOGIC: Requires active Tricks / Rotations (or MAX PUMP on Gear 1) + Clean 90° Wall Landing!
+      // Passive hands-off empty jumps NEVER level up your Gear!
       let gearChanged = 0;
       const prevGear = this.run.gear;
-      if (grade === 'perfect') {
+      const canGearUp = this.run.gear === 1 ? (didTrickOrRot || !!r.launchedMaxPump) : didTrickOrRot;
+      if (grade === 'perfect' && canGearUp) {
         if (this.run.gear < 5) {
           this.run.gear++;
           gearChanged = +1;
         }
-      } else if (grade === 'clean') {
-        if ((r.pumpCharge >= 0.58 || alignErr <= gCfg.landTol * 0.58 || this.run.gear === 1) && this.run.gear < 5) {
+      } else if (grade === 'clean' && canGearUp) {
+        if ((r.launchedWithPump || alignErr <= gCfg.landTol * 0.58 || this.run.gear === 1) && this.run.gear < 5) {
           this.run.gear++;
           gearChanged = +1;
         }
@@ -1710,6 +2195,17 @@
       }
       if (this.run.gear > this.run.maxGear) this.run.maxGear = this.run.gear;
 
+      // Tutorial Mode Step Progression (Steps 2 -> 3 -> 4!)
+      if (this.runMode === 'tutorial') {
+        if (this.tutorialStep === 1 && didTrickOrRot && (grade === 'perfect' || grade === 'clean')) {
+          this._advanceTutorial(1, 'ナイス技！次は回転＋技でギアUPしよう！');
+        } else if (this.tutorialStep === 2 && (gearChanged > 0 || (didTrickOrRot && (r.airFlipsDone > 0 || r.airSpinDeg >= 180)))) {
+          this._advanceTutorial(2, 'ギアUP成功！最後はMAX PUMPで超必殺＆花火!!');
+        } else if (this.tutorialStep === 3 && r.finalOverdrive && (grade === 'perfect' || grade === 'clean')) {
+          this._advanceTutorial(3, '超必殺＆夜空の花火マスター！本番へ挑もう!!');
+        }
+      }
+
       // Record trick usage counts for variety bonus / repeat decay!
       const landedTricksSnapshot = realTricks.map((t) => ({ ...t }));
       const landedWall = r.airWall;
@@ -1720,7 +2216,7 @@
         this.run.trickCounts[t.kind] = (this.run.trickCounts[t.kind] || 0) + 1;
       });
 
-      this.run.airLog.push({
+      const landedRec = {
         airNum,
         score: earned,
         grade,
@@ -1731,10 +2227,19 @@
         peakH: r.airPeakH,
         mainTrick,
         tricks: landedTricksSnapshot,
-      });
+        replayFrames: this.activeAirFrames ? this.activeAirFrames.slice() : [],
+      };
+      this.run.airLog.push(landedRec);
+      this.activeAirFrames = null;
+      this.postLandRecordAir = landedRec;
+      this.postLandFramesLeft = 34;
       this.run.airIndex++;
 
       // Transition smoothly back onto the vertical coping wall heading down into the flat!
+      const wasFinalOverdrive = !!r.finalOverdrive;
+      const landedFlipSigned = r.flipAngle * r.airWall;
+      const landedOdd180 = (Math.round(r.airSpinDeg / 180) % 2) === 1;
+      const isBmxNow = RIDES[this.rideIdx].isBmx;
       const nextG = GEARS[this.run.gear];
       r.mode = 'pipe';
       r.dir = -r.airWall;
@@ -1747,6 +2252,24 @@
       r.airSpinDeg = 0;
       r.pitch = r.airWall * (Math.PI * 0.5);
       r.activeTrick = null;
+      r.finalOverdrive = false;
+      r.landCompTimer = 0.34;
+      r.landCompAmt = grade === 'perfect' ? 1.0 : 0.72;
+
+      // Authentic BMX / Skate Landing-to-Jump Flow Transitions!
+      if ((grade === 'perfect' || grade === 'clean') && this.run.airIndex < TOTAL_AIRS) {
+        if (isBmxNow && landedOdd180) {
+          // Landed Fakie (180°/540° backwards) on BMX -> Fakie Rollback into Front-Wheel 180° G-Turn Pivot!
+          r.bmxFlow = { kind: 'fakie_gturn', t: 0, dur: 1.05, rewarded: false };
+        } else if (isBmxNow && landedFlipSigned > 0.05) {
+          // Landed Rear-Wheel First on BMX -> Rear Manual smoothly shifts onto FRONT WHEEL into next jump!
+          r.bmxFlow = { kind: 'rear_to_front', t: 0, dur: 0.95, rewarded: false };
+        } else if (!isBmxNow && landedFlipSigned > 0.07) {
+          // Skateboard tail-first landing -> Tail-to-Nose Manual Switch Flow!
+          r.skFlow = { kind: 'manual_switch', t: 0, dur: 0.85, rewarded: false };
+        }
+        if (!isBmxNow && landedOdd180) r.switchStance = !r.switchStance;
+      }
       r.pumpCharge = grade === 'perfect' ? 0.35 : 0; // Perfect vert re-entry carries instant speed momentum!
       r.pumpMaxed = false;
       r.pumpReleaseBonus = 0;
@@ -1783,7 +2306,10 @@
         this._haptic(12);
         this._spawnLandRing(r.x, A.Y_LIP, nextG.hex, 1.15);
         this.spawnSparks(r.x, A.Y_LIP, 0, [nextG.col, '#ffffff'], 12, 0.95);
-        this._showPostureVerdict(`壁面キャッチ良好（ズレ ${errDeg}°）`, 'clean');
+        this._showPostureVerdict(
+          didActiveAir ? `壁面キャッチ良好（ズレ ${errDeg}°）` : 'ストレートエア（技・回転を決めて着地するとギアUP!）',
+          'clean'
+        );
       } else {
         this._haptic(20);
         this.spawnSparks(r.x, A.Y_LIP, 0, ['#ffa94d', '#d8dee8'], 8, 0.75);
@@ -1793,10 +2319,12 @@
 
       // AMERICAN-COMIC IMPACT FREEZE-FRAME SPEECH BUBBLE whenever you stomp Tricks / Rotations!
       if (landedTricksSnapshot.length > 0 && (grade === 'perfect' || grade === 'clean')) {
-        const stampText = grade === 'perfect'
+        const stampText = wasFinalOverdrive
+          ? '★ FINAL FINISHER!! ★'
+          : grade === 'perfect'
           ? (gearChanged > 0 ? (this.run.gear === 5 ? 'OVERDRIVE GEAR 5!!' : `PERFECT VERT!! → GEAR ${this.run.gear}`) : 'PERFECT VERT!!')
           : (gearChanged > 0 ? `CLEAN STOMP! → GEAR ${this.run.gear}` : 'CLEAN STOMP!');
-        this._triggerComicFreeze(stampText, landedTricksSnapshot, earned, grade === 'perfect', landedWall, freshMul > 1);
+        this._triggerComicFreeze(stampText, landedTricksSnapshot, earned, grade === 'perfect', landedWall, freshMul > 1, wasFinalOverdrive);
       } else {
         const msg = grade === 'perfect'
           ? (gearChanged > 0 ? `PERFECT → GEAR ${this.run.gear}!!` : `PERFECT!! +${earned.toLocaleString()}`)
@@ -1811,43 +2339,52 @@
         }
       }
 
+      // SSX-STYLE SKYLINE FIREWORKS FINALE when nailing AIR 6 FINAL OVERDRIVE!!
+      if (wasFinalOverdrive && (grade === 'perfect' || grade === 'clean')) {
+        this._launchFireworksShow();
+      }
+
       this._refreshGearHUD(gearChanged !== 0);
       this._refreshHitsHUD();
       this._updateComboHUD();
       this._updateDynamicButtonLabels();
 
-      // Did we finish all 6 Jump Chances?!
-      if (this.run.airIndex >= TOTAL_AIRS) {
+      // Did we finish all 6 Jump Chances? (Contest mode finishes; FREE RIDE loops endlessly!)
+      if (this.runMode === 'contest' && this.run.airIndex >= TOTAL_AIRS) {
         if (this.run.bails === 0) {
-          this.run.score += 15000;
-          this._showLinkBanner('🏆 6-AIR FULL CLEAN LINE BONUS!! +15,000');
+          this.run.score += 150000;
+          this._showLinkBanner('🏆 6-AIR FULL CLEAN LINE BONUS!! +150,000');
         }
         r.mode = 'celebrate';
+        const waitMs = (wasFinalOverdrive && (grade === 'perfect' || grade === 'clean')) ? 2450 : 1250;
         setTimeout(() => {
           if (this.state === 'playing') this._finishRun();
-        }, 1250);
+        }, waitMs);
+      } else if (this.runMode === 'free' && this.run.airLog.length > 10) {
+        // Keep Free Ride replay memory super lightweight (latest 10 Airs!)
+        this.run.airLog.shift();
       }
     }
 
-    _triggerComicFreeze(stampText, tricks, earned, isPerfect, wall, isFresh) {
+    _triggerComicFreeze(stampText, tricks, earned, isPerfect, wall, isFresh, isFinisher) {
       if (!this.ui.comicSplash) return;
-      this.comicFreezeTimer = Math.min(1.05, 0.72 + Math.max(0, tricks.length - 2) * 0.08); // Crisp auto-resuming comic splash!
+      this.comicFreezeTimer = isFinisher ? 1.15 : Math.min(1.05, 0.72 + Math.max(0, tricks.length - 2) * 0.08);
       this.comicWall = wall;
-      this.audio.comicImpact(isPerfect);
+      this.audio.comicImpact(isPerfect || isFinisher);
 
       // Hide competing transient banners during the comic splash so the bubble owns the moment!
       this.ui.callout.classList.remove('show');
       this.ui.postureVerdict.classList.remove('show');
 
       const bubble = this.ui.comicBubble;
-      bubble.className = 'comic-bubble';
+      bubble.className = 'comic-bubble' + (isFinisher ? ' finisher' : '');
       if (window.innerWidth >= 600) {
         // Place bubble cleanly on the opposite half of the landed wall so it never covers the skater!
         bubble.classList.add(wall > 0 ? 'side-left' : 'side-right');
       }
 
       this.ui.comicStamp.textContent = stampText;
-      this.ui.comicStamp.className = 'comic-stamp' + (isPerfect ? '' : ' clean');
+      this.ui.comicStamp.className = 'comic-stamp' + (isFinisher ? ' finisher' : isPerfect ? '' : ' clean');
 
       // Render ALL entered tricks, flips, spins & grabs with individual points (ZERO truncation!)
       this.ui.comicTricks.classList.toggle('many', tricks.length >= 4);
@@ -1907,26 +2444,62 @@
       }
       this._flashDirLabel(dir);
 
+      const gear = this.run.gear;
       let t;
-      if (isBmx) {
+      let isFinisherMove = false;
+      if (r.finalOverdrive && dir !== 'tap') {
+        // AIR 6 FINAL OVERDRIVE BEYOND-HUMAN FINISHERS!!
+        const finList = isBmx ? [
+          { kind: 'cosmic_nothing', name: '★ COSMIC NOTHING', cat: '超必殺', pts: 3500, dur: 0.62, sig: true },
+          { kind: 'heli_whip', name: '★ HELICOPTER WHIP', cat: '超必殺', pts: 3300, dur: 0.58, sig: true },
+          { kind: 'nova_seatgrab', name: '★ SUPERNOVA SEATGRAB', cat: '超必殺', pts: 3200, dur: 0.58, sig: true },
+        ] : [
+          { kind: 'heavens_christ', name: "★ HEAVEN'S CHRIST", cat: '超必殺', pts: 3200, dur: 0.60, sig: true },
+          { kind: 'meteor_flip', name: '★ METEOR STORM FLIP', cat: '超必殺', pts: 3400, dur: 0.58, sig: true },
+          { kind: 'hyper_darkslide', name: '★ HYPER DARKSLIDE', cat: '超必殺', pts: 3100, dur: 0.56, sig: true },
+        ];
+        t = finList[r.finisherCycle++ % finList.length];
+        isFinisherMove = true;
+      } else if (isBmx) {
         if (dir === 'up') {
-          t = r.flipCycle++ % 2 === 0
-            ? { kind: 'barspin', name: 'BARSPIN', cat: 'ハンドル技', pts: 420, dur: 0.30 }
-            : { kind: 'xup', name: 'X-UP', cat: 'ハンドル技', pts: 460, dur: 0.34 };
+          const list = [
+            { kind: 'barspin', name: 'BARSPIN', cat: 'ハンドル技', pts: 420, dur: 0.30 },
+            { kind: 'xup', name: 'X-UP', cat: 'ハンドル技', pts: 480, dur: 0.34 },
+          ];
+          if (gear >= 3) list.push({ kind: 'dblbar', name: 'DOUBLE BARSPIN', cat: '上位ハンドル', pts: 920, dur: 0.42, sig: true });
+          t = list[r.flipCycle++ % list.length];
         } else if (dir === 'left') {
-          t = r.flipCycle++ % 2 === 0
-            ? { kind: 'nohander', name: 'NO-HANDER', cat: '大技', pts: 640, dur: 0.44, sig: true }
-            : { kind: 'tabletop', name: 'TABLETOP', cat: 'グラブスタイル', pts: 460, dur: 0.34 };
+          const list = [
+            { kind: 'nohander', name: 'NO-HANDER', cat: '大技', pts: 640, dur: 0.44, sig: true },
+            { kind: 'tabletop', name: 'TABLETOP', cat: 'グラブ', pts: 480, dur: 0.34 },
+          ];
+          if (gear >= 3) list.push({ kind: 'nothing', name: 'THE NOTHING', cat: '超必殺', pts: 1280, dur: 0.56, sig: true });
+          t = list[r.flipCycle++ % list.length];
         } else if (dir === 'right') {
-          t = r.whipCycle++ % 2 === 0
-            ? { kind: 'cancan', name: 'CAN-CAN', cat: 'フット技', pts: 680, dur: 0.46, sig: true }
-            : { kind: 'toboggan', name: 'TOBOGGAN GRAB', cat: 'シートグラブ', pts: 740, dur: 0.48, sig: true };
+          const list = [
+            { kind: 'cancan', name: 'CAN-CAN', cat: 'フット技', pts: 680, dur: 0.46, sig: true },
+            { kind: 'toboggan', name: 'TOBOGGAN GRAB', cat: 'シートグラブ', pts: 740, dur: 0.48, sig: true },
+          ];
+          if (gear >= 3) list.push({ kind: 'decade', name: 'DECADE AIR', cat: '超必殺', pts: 1220, dur: 0.54, sig: true });
+          t = list[r.whipCycle++ % list.length];
         } else if (dir === 'down') {
-          t = r.whipCycle++ % 2 === 0
-            ? { kind: 'superman', name: 'SUPERMAN GRAB', cat: '大技グラブ', pts: 860, dur: 0.54, sig: true }
-            : { kind: 'dblwhip', name: 'DOUBLE TAILWHIP', cat: '大技ウィップ', pts: 880, dur: 0.48, sig: true };
+          const list = [
+            { kind: 'superman', name: 'SUPERMAN GRAB', cat: '大技グラブ', pts: 860, dur: 0.54, sig: true },
+            { kind: 'dblwhip', name: 'DOUBLE TAILWHIP', cat: '大技ウィップ', pts: 880, dur: 0.48, sig: true },
+          ];
+          if (gear >= 3) {
+            list.push({ kind: 'seatgrab', name: 'SUPERMAN SEATGRAB', cat: '超必殺グラブ', pts: 1320, dur: 0.58, sig: true });
+            list.push({ kind: 'trplwhip', name: 'TRIPLE TAILWHIP', cat: '超必殺ウィップ', pts: 1380, dur: 0.56, sig: true });
+          }
+          t = list[r.whipCycle++ % list.length];
         } else {
-          t = { kind: 'tailwhip', name: 'TAILWHIP', cat: 'ウィップ', pts: 520, dur: 0.36 };
+          const list = [
+            { kind: 'onehander', name: 'ONE-HANDER', cat: '小技', pts: 380, dur: 0.30 },
+            { kind: 'tiregrab', name: 'TIRE GRAB', cat: '小技', pts: 410, dur: 0.32 },
+            { kind: 'tailwhip', name: 'TAILWHIP', cat: 'ウィップ', pts: 520, dur: 0.36 },
+            { kind: 'nohander', name: 'NO-HANDER', cat: 'グラブ', pts: 640, dur: 0.44, sig: true },
+          ];
+          t = list[r.whipCycle++ % list.length];
         }
       } else {
         if (dir === 'up') {
@@ -1935,38 +2508,87 @@
             { kind: 'varial', name: 'VARIAL FLIP', cat: 'フリップ', pts: 500, dur: 0.34 },
             { kind: 'treflip', name: '360 TRE FLIP', cat: 'フリップ', pts: 660, dur: 0.40 },
           ];
+          if (gear >= 3) {
+            list.push({ kind: 'dblkick', name: 'DOUBLE KICKFLIP', cat: '上位フリップ', pts: 980, dur: 0.42, sig: true });
+            list.push({ kind: 'gazelle', name: '720 GAZELLE FLIP', cat: '超必殺フリップ', pts: 1340, dur: 0.50, sig: true });
+          }
           t = list[r.flipCycle++ % list.length];
         } else if (dir === 'left') {
-          t = r.flipCycle++ % 2 === 0
-            ? { kind: 'heelflip', name: 'HEELFLIP', cat: 'フリップ', pts: 440, dur: 0.32 }
-            : { kind: 'laserflip', name: 'LASER FLIP', cat: 'フリップ', pts: 700, dur: 0.42 };
+          const list = [
+            { kind: 'heelflip', name: 'HEELFLIP', cat: 'フリップ', pts: 440, dur: 0.32 },
+            { kind: 'laserflip', name: 'LASER FLIP', cat: 'フリップ', pts: 700, dur: 0.42 },
+          ];
+          if (gear >= 3) {
+            list.push({ kind: 'method', name: 'METHOD AIR', cat: '超必殺グラブ', pts: 1160, dur: 0.52, sig: true });
+            list.push({ kind: 'dblheel', name: 'DOUBLE HEELFLIP', cat: '上位フリップ', pts: 980, dur: 0.42, sig: true });
+          }
+          t = list[r.flipCycle++ % list.length];
         } else if (dir === 'right') {
-          t = r.whipCycle++ % 2 === 0
-            ? { kind: 'benihana', name: 'BENIHANA GRAB', cat: 'グラブ', pts: 760, dur: 0.48, sig: true }
-            : { kind: 'hardflip', name: 'HARDFLIP', cat: 'フリップ', pts: 640, dur: 0.38 };
+          const list = [
+            { kind: 'benihana', name: 'BENIHANA GRAB', cat: 'グラブ', pts: 760, dur: 0.48, sig: true },
+            { kind: 'hardflip', name: 'HARDFLIP', cat: 'フリップ', pts: 640, dur: 0.38 },
+          ];
+          if (gear >= 3) {
+            list.push({ kind: 'japan', name: 'JAPAN AIR', cat: '超必殺グラブ', pts: 1220, dur: 0.54, sig: true });
+            list.push({ kind: 'stalefish', name: 'STALEFISH GRAB', cat: '上位グラブ', pts: 880, dur: 0.44 });
+          }
+          t = list[r.whipCycle++ % list.length];
         } else if (dir === 'down') {
-          t = r.whipCycle++ % 2 === 0
-            ? { kind: 'christair', name: 'CHRIST AIR', cat: '大技グラブ', pts: 880, dur: 0.54, sig: true }
-            : { kind: 'impossible', name: 'IMPOSSIBLE', cat: '大技フリップ', pts: 740, dur: 0.42, sig: true };
+          const list = [
+            { kind: 'christair', name: 'CHRIST AIR', cat: '大技グラブ', pts: 880, dur: 0.54, sig: true },
+            { kind: 'impossible', name: 'IMPOSSIBLE', cat: '大技フリップ', pts: 740, dur: 0.42, sig: true },
+          ];
+          if (gear >= 3) {
+            list.push({ kind: 'darkslide', name: 'DARKSLIDE AIR', cat: '超必殺', pts: 1280, dur: 0.54, sig: true });
+            list.push({ kind: 'miracle', name: 'MIRACLE WHIP', cat: '超必殺フリップ', pts: 1360, dur: 0.52, sig: true });
+          }
+          t = list[r.whipCycle++ % list.length];
         } else {
           const list = [
+            { kind: 'ollienorth', name: 'OLLIE NORTH', cat: '小技', pts: 380, dur: 0.28 },
+            { kind: 'nosegrab', name: 'NOSEGRAB', cat: 'グラブ', pts: 410, dur: 0.32 },
             { kind: 'indy', name: 'INDY GRAB', cat: 'グラブ', pts: 420, dur: 0.34 },
             { kind: 'shuvit', name: '360 SHUVIT', cat: 'スピン技', pts: 480, dur: 0.34 },
             { kind: 'melon', name: 'MELON GRAB', cat: 'グラブ', pts: 500, dur: 0.36 },
           ];
+          if (gear >= 3) list.push({ kind: 'method', name: 'METHOD AIR', cat: '超必殺グラブ', pts: 1160, dur: 0.52, sig: true });
           t = list[r.whipCycle++ % list.length];
         }
       }
 
+      // ROTATION + TRICK HYBRID COMBO NAME & +35% BONUS! (Zero extra input needed!)
+      let finalName = t.name;
+      let finalPts = t.pts;
+      let isHybrid = false;
+      const flippingNow = this.input.flipDown || this.input.flipUp;
+      const spinningNow = this.input.spinLeft || this.input.spinRight;
+      if (flippingNow) {
+        finalName = `${this.input.flipDown ? 'BACKFLIP' : 'FRONTFLIP'} ${t.name}`;
+        finalPts = Math.round(t.pts * 1.35);
+        isHybrid = true;
+      } else if (spinningNow && (r.airSpinDeg >= 180 || Math.abs(r.spinY) >= 1.15)) {
+        const degTag = Math.max(180, r.airSpinDeg || 180);
+        finalName = `${degTag}° ${t.name}`;
+        finalPts = Math.round(t.pts * 1.35);
+        isHybrid = true;
+      }
+
       this.coach.tricked = true;
-      r.activeTrick = { kind: t.kind, name: t.name, elapsed: 0, duration: t.dur };
-      r.vy += 0.35; // subtle hangtime cushion for crisp feel
-      this._addAirTrick(t.kind, t.name, t.pts, !!t.sig, t.cat);
-      this.audio.trick(r.airMult, !!t.sig);
-      this.spawnSparks(r.x, r.y + 0.4, 0, t.sig ? ['#ffe066', '#48f0ff', '#ffffff'] : ['#48f0ff', '#ffffff'], t.sig ? 14 : 7, 0.9);
-      if (t.sig) {
-        this.slowMoTimer = 0.20;
-        this._showCallout(t.name + '!!', 'gold');
+      r.activeTrick = { kind: t.kind, name: finalName, elapsed: 0, duration: t.dur, holding: false, holdTime: 0 };
+      r.vy += isFinisherMove ? 0.85 : 0.35; // Extra hangtime cushion on Finishers!
+      this._addAirTrick(t.kind, finalName, finalPts, !!(t.sig || isHybrid), isFinisherMove ? 'FINAL超必殺' : isHybrid ? '合体技' : t.cat);
+      if (isFinisherMove) {
+        this.audio.finisherTrick();
+        this.spawnSparks(r.x, r.y + 0.5, 0, ['#ffe86e', '#48f0ff', '#ff5ef6', '#b6f249', '#ffffff'], 28, 1.35);
+        this.slowMoTimer = 0.28;
+        this._showCallout(finalName + '!!', 'gold');
+      } else {
+        this.audio.trick(r.airMult, !!(t.sig || isHybrid));
+        this.spawnSparks(r.x, r.y + 0.4, 0, (t.sig || isHybrid) ? ['#ffe066', '#48f0ff', '#ff5ef6', '#ffffff'] : ['#48f0ff', '#ffffff'], (t.sig || isHybrid) ? 15 : 7, 0.95);
+        if (t.sig || isHybrid) {
+          this.slowMoTimer = 0.18;
+          this._showCallout(finalName + '!!', isHybrid ? 'lime' : 'gold');
+        }
       }
     }
 
@@ -2032,7 +2654,32 @@
         }
       }
 
-      // GPU-instanced voxel sparks
+      // Update SSX Skyline Voxel Fireworks (rising rocket shells -> huge 3D neon starbursts!)
+      for (let i = this.fireworks.length - 1; i >= 0; i--) {
+        const fw = this.fireworks[i];
+        if (fw.delay > 0) {
+          fw.delay -= dt;
+          continue;
+        }
+        if (!fw.launched) {
+          fw.launched = true;
+          this.audio.fireworkLaunch();
+        }
+        fw.fuse -= dt;
+        fw.vy -= 5.0 * dt;
+        fw.x += fw.vx * dt;
+        fw.y += fw.vy * dt;
+        if (Math.random() < dt * 45) {
+          this.spawnSparks(fw.x, fw.y, fw.z, ['#ffe86e', '#ffffff'], 1, 0.35);
+        }
+        if (fw.fuse <= 0) {
+          this._spawnFireworkBurst(fw.x, fw.y, fw.z, fw.colors, 52);
+          this.audio.fireworkBoom();
+          this.fireworks.splice(i, 1);
+        }
+      }
+
+      // GPU-instanced voxel sparks & firework blossoms
       let dirty = false;
       for (let i = 0; i < this.MAX_SPARKS; i++) {
         const p = this.sparks[i];
@@ -2044,13 +2691,19 @@
           this.sparkMesh.setMatrixAt(i, this._zeroMat);
           continue;
         }
-        p.vy -= 17 * dt;
+        if (p.drag < 1) {
+          const damp = Math.pow(p.drag, dt * 60);
+          p.vx *= damp;
+          p.vy *= damp;
+          p.vz *= damp;
+        }
+        p.vy -= (p.grav || 17) * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.z += p.vz * dt;
         p.rx += dt * 8;
         p.ry += dt * 7;
-        const sc = p.scale * (p.life < 0.16 ? p.life / 0.16 : 1);
+        const sc = p.scale * (p.life < 0.22 ? p.life / 0.22 : 1);
         this._dummy.position.set(p.x, p.y, p.z);
         this._dummy.rotation.set(p.rx, p.ry, 0);
         this._dummy.scale.setScalar(sc);
@@ -2084,10 +2737,15 @@
       }
 
       if (this.state === 'title') {
-        // Pull back slightly on title so BOTH our streetwear cap+shades skater AND the entire U-halfpipe shine!
+        // On Portrait, aim below rider so full skater stands centered wide-open BETWEEN Logo & Buttons!
         const sway = Math.sin(this.elapsed * 0.45) * 1.1;
-        this.camera.position.set(sway, isPortrait ? 3.2 : 2.9, isPortrait ? 13.4 : isPhoneLandscape ? 12.2 : 11.4);
-        this.camera.lookAt(0, isPortrait ? 1.55 : 1.35, 0);
+        if (isPortrait) {
+          this.camera.position.set(sway * 0.75, 2.05, 11.4);
+          this.camera.lookAt(0, -0.35, 0);
+        } else {
+          this.camera.position.set(sway, 2.9, isPhoneLandscape ? 12.2 : 11.4);
+          this.camera.lookAt(0, 1.35, 0);
+        }
         return;
       }
 
@@ -2131,6 +2789,14 @@
           desiredCamY = desiredTy + lerp(2.1, 1.05, zoomInAmt);
         }
         camSpeed = 6.2;
+      } else if (r.mode === 'celebrate' && (this.fireworks.length > 0 || this.crowdHype > 1.25)) {
+        // SSX Finale Celebration Camera: pull back & tilt slightly up so night-sky Fireworks fill the arena!
+        desiredTx = 0;
+        desiredTy = isPortrait ? 5.6 : 5.8;
+        desiredCamX = 0;
+        desiredCamY = 4.6;
+        desiredCamZ = isPortrait ? 27.0 : 26.8;
+        camSpeed = 3.6;
       } else {
         // PULL BACK WIDE on Start / Drop-In / Pipe Riding so the ENTIRE U-shaped Halfpipe & Pump Zones are super clear!
         if (isPortrait) {
@@ -2211,6 +2877,8 @@
         comicTricks: document.getElementById('comic-tricks'),
         comicScore: document.getElementById('comic-score'),
         coachTip: document.getElementById('coach-tip'),
+        timingCue: document.getElementById('timing-cue'),
+        helpScreen: document.getElementById('screen-help'),
         anchorLeft: document.getElementById('anchor-left'),
         anchorRight: document.getElementById('anchor-right'),
         knobLeft: document.getElementById('knob-left'),
@@ -2224,6 +2892,24 @@
         resultStats: document.getElementById('result-stats'),
         resultAirs: document.getElementById('result-airs'),
         resultAirDetail: document.getElementById('result-air-detail'),
+        contestTracker: document.getElementById('contest-tracker'),
+        freerideBar: document.getElementById('freeride-bar'),
+        tutorialBar: document.getElementById('tutorial-bar'),
+        tutBadge: document.getElementById('tut-badge'),
+        tutPips: document.getElementById('tut-pips'),
+        tutGoal: document.getElementById('tut-goal'),
+        replayScreen: document.getElementById('screen-replay'),
+        replaySurface: document.getElementById('replay-surface'),
+        replayUI: document.getElementById('replay-ui'),
+        replayClipTitle: document.getElementById('replay-clip-title'),
+        replaySeek: document.getElementById('replay-seek'),
+        replayTime: document.getElementById('replay-time'),
+        btnRepPlay: document.getElementById('btn-rep-play'),
+        btnRepSpeed: document.getElementById('btn-rep-speed'),
+        btnReplayShowUI: document.getElementById('btn-replay-show-ui'),
+        shotModal: document.getElementById('shot-modal'),
+        shotImg: document.getElementById('shot-img'),
+        btnShotDownload: document.getElementById('btn-shot-download'),
         techPill: document.getElementById('tech-stats'),
       };
 
@@ -2231,11 +2917,62 @@
 
       document.getElementById('btn-start').addEventListener('click', () => {
         this.audio.unlock();
-        this.startRun();
+        this.startRun('contest');
       });
+      const btnFree = document.getElementById('btn-freeride');
+      if (btnFree) {
+        btnFree.addEventListener('click', () => {
+          this.audio.unlock();
+          this.startRun('free');
+        });
+      }
+      const btnTut = document.getElementById('btn-tutorial');
+      if (btnTut) {
+        btnTut.addEventListener('click', () => {
+          this.audio.unlock();
+          this.startRun('tutorial');
+        });
+      }
+      const btnTutContest = document.getElementById('btn-tut-contest');
+      if (btnTutContest) {
+        btnTutContest.addEventListener('click', () => {
+          this.audio.unlock();
+          this.startRun('contest');
+        });
+      }
+      const btnHelpTut = document.getElementById('btn-help-tutorial');
+      if (btnHelpTut) {
+        btnHelpTut.addEventListener('click', () => {
+          this.audio.unlock();
+          this.startRun('tutorial');
+        });
+      }
+      const btnFrContest = document.getElementById('btn-fr-contest');
+      if (btnFrContest) {
+        btnFrContest.addEventListener('click', () => {
+          this.audio.unlock();
+          this.startRun('contest');
+        });
+      }
+      const btnFrReplay = document.getElementById('btn-fr-replay');
+      if (btnFrReplay) {
+        btnFrReplay.addEventListener('click', () => {
+          this.audio.unlock();
+          const last = this.run.airLog.length - 1;
+          if (last >= 0) this.openReplayAir(last, 'free');
+          else this._showCallout('まず1回ジャンプしよう！', 'cyan');
+        });
+      }
+      const btnRepAll = document.getElementById('btn-result-replay-all');
+      if (btnRepAll) {
+        btnRepAll.addEventListener('click', () => {
+          this.audio.unlock();
+          this.openReplayAll('result');
+        });
+      }
       document.getElementById('btn-retry').addEventListener('click', () => {
         this.audio.unlock();
-        this.startRun();
+        this.startRun('contest');
       });
       document.getElementById('btn-back-title').addEventListener('click', () => {
         this.freezePhotoMode = false;
@@ -2258,6 +2995,26 @@
       });
 
       this.ui.btnPhoto.addEventListener('click', () => this.toggleFreezePhoto());
+      const btnHelp = document.getElementById('btn-help');
+      const closeHelp = () => {
+        if (this.ui.helpScreen) this.ui.helpScreen.classList.add('hidden');
+        if (!this._helpPausedWas) {
+          this.paused = false;
+          this.lastFrameTs = performance.now();
+        }
+      };
+      if (btnHelp) {
+        btnHelp.addEventListener('click', () => {
+          this.audio.unlock();
+          this._helpPausedWas = this.paused;
+          if (this.state === 'playing') this.paused = true;
+          if (this.ui.helpScreen) this.ui.helpScreen.classList.remove('hidden');
+        });
+      }
+      const btnHelpClose = document.getElementById('btn-help-close');
+      const btnHelpOk = document.getElementById('btn-help-ok');
+      if (btnHelpClose) btnHelpClose.addEventListener('click', closeHelp);
+      if (btnHelpOk) btnHelpOk.addEventListener('click', closeHelp);
       document.getElementById('btn-menu').addEventListener('click', () => {
         if (this.paused) this.closeMenu(); else this.openMenu();
       });
@@ -2266,7 +3023,7 @@
       document.getElementById('btn-menu-restart').addEventListener('click', () => {
         this.closeMenu();
         this.audio.unlock();
-        this.startRun();
+        this.startRun(this.runMode);
       });
 
       document.getElementById('opt-ride-skate').addEventListener('click', () => {
@@ -2287,6 +3044,7 @@
       });
 
       this._bindTouchZones();
+      this._bindReplayControls();
     }
 
     _bindTouchZones() {
@@ -2305,7 +3063,7 @@
         document.addEventListener('touchstart', (e) => {
           if (e.touches.length > 1) {
             e.preventDefault();
-          } else if (this.state === 'playing' && !this.paused && !e.target.closest('button')) {
+          } else if (this.state === 'playing' && !this.paused && !e.target.closest('button, a, input, img')) {
             e.preventDefault();
           }
         }, { passive: false });
@@ -2313,7 +3071,7 @@
         document.addEventListener('touchmove', (e) => {
           if (e.touches.length > 1) {
             e.preventDefault();
-          } else if (this.state === 'playing' && !this.paused && !e.target.closest('.sheet-card')) {
+          } else if (this.state === 'playing' && !this.paused && !e.target.closest('.sheet-card, input')) {
             e.preventDefault();
           }
         }, { passive: false });
@@ -2321,14 +3079,15 @@
         let lastTouchEnd = 0;
         document.addEventListener('touchend', (e) => {
           const now = performance.now();
-          if (e.touches.length > 0 || (now - lastTouchEnd < 320 && !e.target.closest('button'))) {
-            if (!e.target.closest('button')) e.preventDefault();
+          const allowNative = !!e.target.closest('button, a, input, img');
+          if (!allowNative && (e.touches.length > 0 || now - lastTouchEnd < 320)) {
+            e.preventDefault();
           }
           lastTouchEnd = now;
         }, { passive: false });
 
         document.addEventListener('dblclick', (e) => {
-          if (!e.target.closest('button')) e.preventDefault();
+          if (!e.target.closest('button, a, input, img')) e.preventDefault();
         }, { passive: false });
       }
 
@@ -2409,7 +3168,17 @@
         this.audio.unlock();
         if (this.rightPtr) return;
         try { zRight.setPointerCapture(e.pointerId); } catch (_) {}
-        this.rightPtr = { id: e.pointerId, startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY, flicked: false, lastFlickTs: 0 };
+        this.rightPtr = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          curX: e.clientX,
+          curY: e.clientY,
+          flicked: false,
+          didHold: false,
+          downTs: performance.now(),
+          lastFlickTs: 0,
+        };
         this.ui.anchorRight.classList.add('active');
       });
       zRight.addEventListener('pointermove', (e) => {
@@ -2444,8 +3213,18 @@
         this.rightPtr = null;
         this.ui.anchorRight.classList.remove('active');
         this.ui.knobRight.style.transform = 'translate(0, 0)';
-        if (!ptr.flicked && this.state === 'playing' && !this.paused && !this.freezePhotoMode) {
-          this._handleRightTap(ptr.curX, ptr.curY);
+        if (this.state === 'playing' && !this.paused && !this.freezePhotoMode) {
+          if (ptr.didHold) {
+            // Releasing a Hold-Grab near coping doubles as a slick Catch-Stomp!
+            const r = this.rider;
+            const airH = Math.max(0, r.y - this.arena.Y_LIP);
+            if (r.mode === 'air' && r.vy < -0.3 && airH < 5.6) {
+              r.landTapTimer = GEARS[this.run.gear].perfectWin;
+              if (r.activeTrick) { r.activeTrick = null; this.audio.catchStomp(); }
+            }
+          } else if (!ptr.flicked) {
+            this._handleRightTap(ptr.curX, ptr.curY);
+          }
         }
       };
       zRight.addEventListener('pointerup', releaseRight);
@@ -2513,9 +3292,27 @@
         if (code === 'KeyW' || code === 'ArrowUp') { this.input.flipUp = true; }
         if (code === 'KeyS' || code === 'ArrowDown') { this.input.flipDown = true; this.input.pump = true; }
         if (code === 'ShiftLeft' || code === 'ShiftRight') { this.input.pump = true; }
+        if (code === 'Space' && this.rider && this.rider.mode === 'air') { this.input.holdGrab = true; }
 
         if (!first) return;
-        if (code === 'Escape') { this.paused ? this.closeMenu() : this.openMenu(); return; }
+        if (code === 'Escape') {
+          if (this.ui.shotModal && !this.ui.shotModal.classList.contains('hidden')) {
+            this.ui.shotModal.classList.add('hidden');
+            return;
+          }
+          if (this.ui.helpScreen && !this.ui.helpScreen.classList.contains('hidden')) {
+            this.ui.helpScreen.classList.add('hidden');
+            if (!this._helpPausedWas) { this.paused = false; this.lastFrameTs = performance.now(); }
+            return;
+          }
+          if (this.state === 'replay') {
+            if (this.replay.uiHidden) { this.replay.uiHidden = false; this._syncReplayUI(); }
+            else this.closeReplay();
+            return;
+          }
+          this.paused ? this.closeMenu() : this.openMenu();
+          return;
+        }
         if (code === 'KeyF') { this.toggleFreezePhoto(); return; }
         if (code === 'KeyT') { this.applyAtmosphere(this.atmIdx + 1); return; }
         if (code === 'KeyP') { this.togglePixelMode(); return; }
@@ -2565,6 +3362,7 @@
         this.input.flipUp = !!(this.keys.KeyW || this.keys.ArrowUp);
         this.input.flipDown = !!(this.keys.KeyS || this.keys.ArrowDown);
         this.input.pump = !!(this.keys.ShiftLeft || this.keys.ShiftRight || this.keys.KeyS || this.keys.ArrowDown || this.keys.KeyA || this.keys.KeyD || this.keys.ArrowLeft || this.keys.ArrowRight);
+        this.input.holdGrab = !!this.keys.Space;
       });
     }
 
@@ -2645,39 +3443,48 @@
     }
 
     _evalRank(score, bails) {
-      if (score >= 1200000 || (score >= 1000000 && bails === 0)) {
-        return { rank: 'SS', cls: 'rank-ss', stars: '★★★', title: 'HALFPIPE GOD!!', nextNote: '👑 最高ランク SS 達成!!' };
+      if (score >= 100000000 || (score >= 75000000 && bails === 0)) {
+        return { rank: 'SSS', cls: 'rank-sss', stars: '★★★', title: 'HALFPIPE GOD!!', nextNote: '👑 最高神ランク SSS 達成!!' };
       }
-      if (score >= 500000) {
-        const need = Math.max(0, 1000000 - score);
+      if (score >= 50000000) {
+        const need = Math.max(0, 75000000 - score);
         return {
-          rank: 'S+',
-          cls: 'rank-splus',
+          rank: 'SS',
+          cls: 'rank-ss',
           stars: '★★★',
-          title: 'OVERDRIVE LEGEND!!',
-          nextNote: need > 0 ? `次ランク SS まであと ${need.toLocaleString()} PTS（ノーミス100万）` : 'SSにはノーミス100万 or 120万PTS！',
+          title: 'SKYLINE EMPEROR!!',
+          nextNote: need > 0 ? `次ランク SSS まであと ${need.toLocaleString()} PTS（ノーミス7,500万）` : 'SSSにはノーミス7,500万 or 1億PTS！',
         };
       }
-      if (score >= 250000) {
-        return { rank: 'S', cls: 'rank-s', stars: '★★★', title: 'VERT PRO!!', nextNote: `次ランク S+ まであと ${(500000 - score).toLocaleString()} PTS` };
+      if (score >= 25000000) {
+        return { rank: 'S+', cls: 'rank-splus', stars: '★★★', title: 'OVERDRIVE LEGEND!!', nextNote: `次ランク SS まであと ${(50000000 - score).toLocaleString()} PTS` };
+      }
+      if (score >= 10000000) {
+        return { rank: 'S', cls: 'rank-s', stars: '★★★', title: 'VERT MASTER!!', nextNote: `次ランク S+ まであと ${(25000000 - score).toLocaleString()} PTS` };
+      }
+      if (score >= 3500000) {
+        return { rank: 'A', cls: 'rank-a', stars: '★★☆', title: 'HALFPIPE PRO!', nextNote: `次ランク S まであと ${(10000000 - score).toLocaleString()} PTS` };
+      }
+      if (score >= 1000000) {
+        return { rank: 'B', cls: 'rank-b', stars: '★★☆', title: 'SOLID SHREDDER!', nextNote: `次ランク A まであと ${(3500000 - score).toLocaleString()} PTS` };
+      }
+      if (score >= 300000) {
+        return { rank: 'C', cls: 'rank-c', stars: '★★☆', title: 'STREET RIDER', nextNote: `次ランク B まであと ${(1000000 - score).toLocaleString()} PTS` };
       }
       if (score >= 100000) {
-        return { rank: 'A', cls: 'rank-a', stars: '★★☆', title: 'HALFPIPE SHREDDER!', nextNote: `次ランク S まであと ${(250000 - score).toLocaleString()} PTS` };
+        return { rank: 'D', cls: 'rank-d', stars: '★☆☆', title: 'BEGINNER', nextNote: `次ランク C まであと ${(300000 - score).toLocaleString()} PTS` };
       }
-      if (score >= 40000) {
-        return { rank: 'B', cls: 'rank-b', stars: '★★☆', title: 'STREET RIDER!', nextNote: `次ランク A まであと ${(100000 - score).toLocaleString()} PTS` };
+      if (score >= 30000) {
+        return { rank: 'E', cls: 'rank-e', stars: '★☆☆', title: 'ROOKIE', nextNote: `次ランク D まであと ${(100000 - score).toLocaleString()} PTS` };
       }
-      if (score >= 15000) {
-        return { rank: 'C', cls: 'rank-c', stars: '★☆☆', title: 'ROOKIE RUN', nextNote: `次ランク B まであと ${(40000 - score).toLocaleString()} PTS` };
-      }
-      return { rank: 'D', cls: 'rank-d', stars: '☆☆☆', title: 'KEEP PRACTICING!', nextNote: `次ランク C まであと ${(15000 - score).toLocaleString()} PTS` };
+      return { rank: 'F', cls: 'rank-f', stars: '☆☆☆', title: 'WARM UP', nextNote: `次ランク E まであと ${(30000 - score).toLocaleString()} PTS` };
     }
 
     _refreshTitleBest() {
       if (!this.ui.titleBest) return;
       if (this.bestData.bestScore > 0) {
-        const displayRank = (this.bestData.bestRank === 'SS' && this.bestData.bestScore >= 1000000)
-          ? 'SS'
+        const displayRank = (this.bestData.bestRank === 'SSS' && this.bestData.bestScore >= 75000000)
+          ? 'SSS'
           : this._evalRank(this.bestData.bestScore, 1).rank;
         this.ui.titleBest.innerHTML = `BEST SCORE <strong>${this.bestData.bestScore.toLocaleString()}</strong> (${displayRank})`;
         this.ui.titleBest.classList.remove('hidden');
@@ -2793,9 +3600,13 @@
 
         const airH = Math.max(0, this.rider.y - this.arena.Y_LIP);
         const nearLand = this.rider.vy < -0.5 && airH < 3.4;
-        rLab.textContent = nearLand ? 'STOMP!' : 'GRAB';
-        rSub.textContent = nearLand ? '今タップ!' : '4方向技';
-        if (this.ui.anchorRight) this.ui.anchorRight.classList.toggle('perfect-ready', nearLand && airH < 2.2);
+        const isFin = !!this.rider.finalOverdrive;
+        rLab.textContent = nearLand ? 'STOMP!' : isFin ? '★FINISHER' : 'GRAB';
+        rSub.textContent = nearLand ? '今タップ!' : isFin ? '超必殺解禁!' : '長押し持続';
+        if (this.ui.anchorRight) {
+          this.ui.anchorRight.classList.toggle('perfect-ready', nearLand && airH < 2.2);
+          this.ui.anchorRight.classList.toggle('finisher-ready', isFin && !nearLand);
+        }
 
         if (isBmx) {
           if (dU) dU.textContent = '↑ BAR';
@@ -2813,7 +3624,10 @@
         lSub.textContent = '曲面長押し';
         rLab.textContent = 'POP';
         rSub.textContent = '横で180°';
-        if (this.ui.anchorRight) this.ui.anchorRight.classList.remove('perfect-ready');
+        if (this.ui.anchorRight) {
+          this.ui.anchorRight.classList.remove('perfect-ready');
+          this.ui.anchorRight.classList.remove('finisher-ready');
+        }
         if (dU) dU.textContent = '↑ POP';
         if (dD) dD.textContent = '↓ MANUAL';
         if (dL) dL.textContent = '← 180°';
@@ -2850,25 +3664,57 @@
         }
       }
 
-      if (this.ui.coachTip) {
-        let tip = '';
-        if (this.run.airIndex < 3) {
-          if (r.mode === 'pipe' && !this.coach.pumped) {
-            tip = '曲面で左長押しチャージ → 上りで離すと超高ジャンプ！';
-          } else if (r.mode === 'air' && !this.coach.tricked) {
-            tip = '右画面を 4方向フリック（連続OK！）で必殺トリック！';
-          } else if (r.mode === 'air' && r.vy < -0.4 && !this.coach.stomped) {
-            tip = '姿勢ゲージを安全域へ戻し、金色リングで右タップ＝ギアUP!!';
-          } else if (r.mode === 'pipe' && this.run.airIndex >= 1 && !this.coach.reverted) {
-            tip = '底面で 右横フリック＝180°リバート連携！';
+      // Interactive Real-Time Rhythm Timing Prompt: ONLY shown inside dedicated TUTORIAL mode!
+      // Keeps Contest & Free Ride gameplay 100% pure, clean, and clutter-free!
+      if (this.ui.timingCue) {
+        let cueText = '';
+        let cueCls = '';
+        if (this.runMode === 'tutorial' && this.state === 'playing' && !this.freezePhotoMode && this.comicFreezeTimer <= 0 && this.tutorialStep < 4) {
+          if (r.mode === 'pipe') {
+            const A = this.arena;
+            const p = A.samplePipe(r.s);
+            const inPumpZone = p.zone === 'trans_left' || p.zone === 'trans_right';
+            const onClimb = (r.dir > 0 && r.s > 2.2) || (r.dir < 0 && r.s < -2.2);
+            if (this.tutorialStep === 0 || this.tutorialStep === 3) {
+              const isFinStep = this.tutorialStep === 3;
+              if (r.pumpReleaseBonus > 0 && Math.abs(r.s) > A.S_MAX - 3.4 && !r.lipPopTimer) {
+                cueText = isFinStep ? '⚡ TAP POP!! 右タップで超必殺発動!!' : '⚡ TAP POP!! 右タップでMAX!!';
+                cueCls = isFinStep ? 'finisher' : 'pop';
+              } else if (r.pumpReleaseBonus > 0 || (r.pumpMaxed && Math.abs(r.s) > A.S_MAX - 3.0)) {
+                cueText = isFinStep ? '🔥 MAX PUMP準備OK! 超必殺＆花火発射!!' : '🔥 BOOST READY!! 飛び出せ!!';
+                cueCls = isFinStep ? 'finisher' : 'release';
+              } else if (onClimb && r.pumpCharge >= 0.40 && this.input.pump) {
+                cueText = isFinStep ? '🚀 RELEASE!! 今離して超必殺!!' : '🚀 RELEASE!! 今離して大ジャンプ!';
+                cueCls = 'release';
+              } else if (inPumpZone && r.pumpCharge < 0.92) {
+                cueText = '👇 HOLD!! 左画面を長押しで溜めろ!';
+                cueCls = isFinStep ? 'finisher' : 'hold';
+              }
+            }
+          } else if (r.mode === 'air') {
+            if (this.tutorialStep === 1 && r.airTricks.filter((t) => t.kind !== 'pop').length === 0) {
+              cueText = '✨ 右4方向フリック（or 長押しグラブ）を決めろ！';
+              cueCls = 'pop';
+            } else if (this.tutorialStep === 2) {
+              cueText = '🔄 左で回転＋右で技 → 3Dジャイロを揃えて着地！';
+              cueCls = 'hold';
+            } else if (this.tutorialStep === 3 && r.finalOverdrive && r.airTricks.length <= 1) {
+              cueText = '★ FINAL OVERDRIVE!! 右フリックで超必殺＆花火!! ★';
+              cueCls = 'finisher';
+            }
           }
         }
-        if (tip) {
-          this.ui.coachTip.textContent = tip;
-          this.ui.coachTip.classList.remove('hidden');
+        if (cueText) {
+          this.ui.timingCue.textContent = cueText;
+          this.ui.timingCue.className = `timing-cue ${cueCls}`;
         } else {
-          this.ui.coachTip.classList.add('hidden');
+          this.ui.timingCue.classList.add('hidden');
         }
+      }
+
+      // Keep Coach Tip completely hidden in Contest & Free Ride (dedicated Tutorial mode handles all onboarding cleanly!)
+      if (this.ui.coachTip) {
+        this.ui.coachTip.classList.add('hidden');
       }
     }
 
@@ -3358,14 +4204,368 @@
         listHtml = `<span class="detail-chip">${a.grade === 'bail' ? 'クラッシュ（技データなし）' : 'ストレートエア（高度ボーナスのみ）'}</span>`;
       }
 
+      const hasRep = a.replayFrames && a.replayFrames.length > 5;
       this.ui.resultAirDetail.innerHTML = `
         <div class="air-detail-head">
           <span class="air-detail-title">AIR ${a.airNum} · ${gradeMap[a.grade] || a.grade}</span>
-          <span class="air-detail-meta">${metaParts.join(' / ')}</span>
+          <div class="air-detail-right">
+            <span class="air-detail-meta">${metaParts.join(' / ')}</span>
+            ${hasRep ? `<button type="button" class="air-replay-btn" id="btn-detail-replay">🎬 このAIRをリプレイ</button>` : ''}
+          </div>
         </div>
         <div class="air-detail-list">${listHtml}</div>
       `;
+      const detRepBtn = document.getElementById('btn-detail-replay');
+      if (detRepBtn) {
+        detRepBtn.addEventListener('click', () => {
+          this.audio.unlock();
+          this.openReplayAir(idx, 'result');
+        });
+      }
       this.ui.resultAirDetail.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 360° Free-Orbit 3D Replay Recorder, Playback Studio & UI-Free Clean Shot
+    // =========================================================================
+    _recordReplayTick(simDt) {
+      const r = this.rider;
+      const trk = r.activeTrick;
+      const trkP = trk ? clamp(trk.elapsed / trk.duration, 0, 1) : 0;
+      const snap = {
+        dt: simDt,
+        mode: r.mode,
+        x: r.x,
+        y: r.y,
+        pitch: r.pitch,
+        spinY: r.spinY,
+        bmxYaw: r.bmxYaw,
+        revertYaw: r.revertYaw,
+        dir: r.dir,
+        crouchAmt: r.crouchAmt,
+        cogSpringY: r.cogSpringY,
+        wheelAngle: r.wheelAngle,
+        pedalAngle: r.pedalAngle,
+        manualMode: r.manualMode,
+        bmxFlowPitch: r.bmxFlowPitch || 0,
+        bmxFlowYaw: r.bmxFlowYaw || 0,
+        skFlowPitch: r.skFlowPitch || 0,
+        trkKind: trk ? trk.kind : null,
+        trkP,
+        trkEnv: trk ? Math.pow(Math.sin(trkP * Math.PI), 0.72) : 0,
+      };
+
+      if (r.mode === 'air' && this.activeAirFrames) {
+        if (this.activeAirFrames.length < 440) this.activeAirFrames.push(snap);
+      } else {
+        this.preAirRing.push(snap);
+        if (this.preAirRing.length > 32) this.preAirRing.shift();
+        if (this.postLandRecordAir && this.postLandFramesLeft > 0) {
+          this.postLandRecordAir.replayFrames.push(snap);
+          this.postLandFramesLeft--;
+        }
+      }
+    }
+
+    _bindReplayControls() {
+      const surf = this.ui.replaySurface;
+      if (!surf) return;
+
+      surf.addEventListener('pointerdown', (e) => {
+        if (!this.replay.active) return;
+        e.preventDefault();
+        try { surf.setPointerCapture(e.pointerId); } catch (_) {}
+        this.replay.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.replay.ptrs.size === 2) {
+          const arr = Array.from(this.replay.ptrs.values());
+          this.replay.pinchDist = Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y);
+        }
+      });
+
+      surf.addEventListener('pointermove', (e) => {
+        if (!this.replay.active || !this.replay.ptrs.has(e.pointerId)) return;
+        e.preventDefault();
+        const prev = this.replay.ptrs.get(e.pointerId);
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        this.replay.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (this.replay.ptrs.size === 1) {
+          this.replay.yaw -= dx * 0.0095;
+          this.replay.pitch = clamp(this.replay.pitch + dy * 0.0075, -0.58, 1.15);
+        } else if (this.replay.ptrs.size >= 2) {
+          const arr = Array.from(this.replay.ptrs.values());
+          const d = Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y);
+          if (this.replay.pinchDist > 8) {
+            const delta = (this.replay.pinchDist - d) * 0.028;
+            this.replay.dist = clamp(this.replay.dist + delta, 3.0, 16.5);
+          }
+          this.replay.pinchDist = d;
+        }
+      });
+
+      const endPtr = (e) => {
+        this.replay.ptrs.delete(e.pointerId);
+        if (this.replay.ptrs.size < 2) this.replay.pinchDist = 0;
+      };
+      surf.addEventListener('pointerup', endPtr);
+      surf.addEventListener('pointercancel', endPtr);
+      surf.addEventListener('wheel', (e) => {
+        if (!this.replay.active) return;
+        e.preventDefault();
+        this.replay.dist = clamp(this.replay.dist + e.deltaY * 0.006, 3.0, 16.5);
+      }, { passive: false });
+
+      if (this.ui.replaySeek) {
+        this.ui.replaySeek.addEventListener('input', () => {
+          if (!this.replay.active) return;
+          this.replay.playing = false;
+          this.replay.idx = Number(this.ui.replaySeek.value);
+          this._syncReplayUI();
+          this._applyReplayFrame(this.replay.idx);
+        });
+      }
+
+      const byId = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      byId('btn-rep-play', () => {
+        this.replay.playing = !this.replay.playing;
+        this._syncReplayUI();
+      });
+      byId('btn-rep-prev', () => {
+        this.replay.playing = false;
+        this.replay.idx = Math.max(0, Math.floor(this.replay.idx) - 1);
+        this._syncReplayUI();
+        this._applyReplayFrame(this.replay.idx);
+      });
+      byId('btn-rep-next', () => {
+        this.replay.playing = false;
+        this.replay.idx = Math.min(Math.max(0, this.replay.frames.length - 1), Math.floor(this.replay.idx) + 1);
+        this._syncReplayUI();
+        this._applyReplayFrame(this.replay.idx);
+      });
+      byId('btn-rep-speed', () => {
+        const speeds = [0.25, 0.5, 1.0];
+        const i = speeds.indexOf(this.replay.speed);
+        this.replay.speed = speeds[(i + 1) % speeds.length];
+        this._syncReplayUI();
+      });
+      byId('btn-rep-zout', () => { this.replay.dist = clamp(this.replay.dist + 1.4, 3.0, 16.5); });
+      byId('btn-rep-zin', () => { this.replay.dist = clamp(this.replay.dist - 1.4, 3.0, 16.5); });
+      byId('btn-rep-resetcam', () => {
+        this.replay.yaw = 0.28;
+        this.replay.pitch = 0.18;
+        this.replay.dist = 7.0;
+      });
+      byId('btn-replay-hide', () => {
+        this.replay.uiHidden = true;
+        this._syncReplayUI();
+      });
+      byId('btn-replay-show-ui', () => {
+        this.replay.uiHidden = false;
+        this._syncReplayUI();
+      });
+      byId('btn-replay-shot', () => this._captureCleanScreenshot());
+      byId('btn-replay-close', () => this.closeReplay());
+      byId('btn-shot-close', () => { if (this.ui.shotModal) this.ui.shotModal.classList.add('hidden'); });
+      byId('btn-shot-ok', () => { if (this.ui.shotModal) this.ui.shotModal.classList.add('hidden'); });
+    }
+
+    openReplayAir(idx, returnTo) {
+      const a = this.run.airLog[idx];
+      if (!a || !a.replayFrames || a.replayFrames.length < 2) {
+        this._showCallout('リプレイデータがありません', 'cyan');
+        return;
+      }
+      const title = `AIR ${a.airNum} · +${a.peakH.toFixed(1)}m · ${a.score > 0 ? a.score.toLocaleString() + ' PTS' : 'CRASH'}`;
+      this._openReplayFrames(a.replayFrames, title, returnTo || 'result');
+    }
+
+    openReplayAll(returnTo) {
+      const merged = [];
+      this.run.airLog.forEach((a) => {
+        if (a.replayFrames && a.replayFrames.length > 2) {
+          for (let i = 0; i < a.replayFrames.length; i++) merged.push(a.replayFrames[i]);
+        }
+      });
+      if (merged.length < 2) {
+        this._showCallout('リプレイデータがありません', 'cyan');
+        return;
+      }
+      this._openReplayFrames(merged, `ALL ${this.run.airLog.length} AIRS HIGHLIGHTS`, returnTo || 'result');
+    }
+
+    _openReplayFrames(frames, title, returnTo) {
+      this.replay.active = true;
+      this.replay.returnTo = returnTo;
+      this.replay.frames = frames;
+      this.replay.idx = 0;
+      this.replay.playing = true;
+      this.replay.speed = 0.5;
+      this.replay.uiHidden = false;
+      this.replay.yaw = 0.30;
+      this.replay.pitch = 0.18;
+      this.replay.dist = 7.2;
+      this.replay.ptrs.clear();
+      this.replay.clipTitle = title;
+
+      this.state = 'replay';
+      this.comicFreezeTimer = 0;
+      if (this.ui.comicSplash) this.ui.comicSplash.classList.add('hidden');
+      this.ui.resultScreen.classList.add('hidden');
+      this.ui.hud.classList.add('hidden');
+      this.ui.btnPhoto.classList.add('hidden');
+      const topIcons = document.querySelector('.top-icons');
+      if (topIcons) topIcons.classList.add('hidden');
+      if (this.ui.replayScreen) this.ui.replayScreen.classList.remove('hidden');
+      if (this.ui.replayClipTitle) this.ui.replayClipTitle.textContent = title;
+      if (this.ui.replaySeek) {
+        this.ui.replaySeek.max = String(Math.max(0, frames.length - 1));
+        this.ui.replaySeek.value = '0';
+      }
+      this.timingRingMat.opacity = 0;
+      this.alignMat.opacity = 0;
+      if (this.gCtx && this.gCanvas) this.gCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      this._syncReplayUI();
+      this._applyReplayFrame(0);
+    }
+
+    closeReplay() {
+      if (!this.replay.active) return;
+      this.replay.active = false;
+      this.replay.ptrs.clear();
+      if (this.ui.replayScreen) this.ui.replayScreen.classList.add('hidden');
+      if (this.ui.shotModal) this.ui.shotModal.classList.add('hidden');
+      const topIcons = document.querySelector('.top-icons');
+      if (topIcons) topIcons.classList.remove('hidden');
+
+      if (this.replay.returnTo === 'free') {
+        this.state = 'playing';
+        this.ui.hud.classList.remove('hidden');
+        this.ui.btnPhoto.classList.remove('hidden');
+        this.lastFrameTs = performance.now();
+      } else {
+        this.state = 'finished';
+        this.ui.resultScreen.classList.remove('hidden');
+      }
+    }
+
+    _syncReplayUI() {
+      const rep = this.replay;
+      if (this.ui.btnRepPlay) this.ui.btnRepPlay.textContent = rep.playing ? '⏸' : '▶';
+      if (this.ui.btnRepSpeed) this.ui.btnRepSpeed.textContent = `${rep.speed}x`;
+      if (this.ui.replayUI) this.ui.replayUI.classList.toggle('hidden', rep.uiHidden);
+      if (this.ui.btnReplayShowUI) this.ui.btnReplayShowUI.classList.toggle('hidden', !rep.uiHidden);
+      const totalSec = rep.frames.length / 60;
+      const curSec = rep.idx / 60;
+      if (this.ui.replayTime) this.ui.replayTime.textContent = `${curSec.toFixed(1)}s / ${totalSec.toFixed(1)}s`;
+      if (this.ui.replaySeek) this.ui.replaySeek.value = String(Math.floor(rep.idx));
+    }
+
+    _applyReplayFrame(floatIdx) {
+      const frames = this.replay.frames;
+      if (!frames.length) return;
+      const clamped = clamp(floatIdx, 0, frames.length - 1);
+      const i0 = Math.floor(clamped);
+      const i1 = Math.min(frames.length - 1, i0 + 1);
+      const t = clamped - i0;
+      const f0 = frames[i0];
+      const f1 = frames[i1];
+      const sameRun = Math.hypot(f1.x - f0.x, f1.y - f0.y) < 3.0;
+      const f = sameRun ? {
+        mode: f0.mode,
+        x: lerp(f0.x, f1.x, t),
+        y: lerp(f0.y, f1.y, t),
+        pitch: lerp(f0.pitch, f1.pitch, t),
+        spinY: lerp(f0.spinY, f1.spinY, t),
+        bmxYaw: lerp(f0.bmxYaw, f1.bmxYaw, t),
+        revertYaw: lerp(f0.revertYaw, f1.revertYaw, t),
+        dir: f0.dir,
+        crouchAmt: lerp(f0.crouchAmt, f1.crouchAmt, t),
+        cogSpringY: lerp(f0.cogSpringY, f1.cogSpringY, t),
+        wheelAngle: lerp(f0.wheelAngle, f1.wheelAngle, t),
+        pedalAngle: lerp(f0.pedalAngle, f1.pedalAngle, t),
+        manualMode: f0.manualMode,
+        bmxFlowPitch: lerp(f0.bmxFlowPitch || 0, f1.bmxFlowPitch || 0, t),
+        bmxFlowYaw: lerp(f0.bmxFlowYaw || 0, f1.bmxFlowYaw || 0, t),
+        skFlowPitch: lerp(f0.skFlowPitch || 0, f1.skFlowPitch || 0, t),
+        trkKind: f0.trkKind,
+        trkP: f0.trkKind === f1.trkKind ? lerp(f0.trkP, f1.trkP, t) : f0.trkP,
+        trkEnv: f0.trkKind === f1.trkKind ? lerp(f0.trkEnv, f1.trkEnv, t) : f0.trkEnv,
+      } : f0;
+
+      const r = this.rider;
+      r.mode = f.mode;
+      r.x = f.x;
+      r.y = f.y;
+      r.pitch = f.pitch;
+      r.spinY = f.spinY;
+      r.bmxYaw = f.bmxYaw;
+      r.revertYaw = f.revertYaw;
+      r.dir = f.dir;
+      r.crouchAmt = f.crouchAmt;
+      r.cogSpringY = f.cogSpringY;
+      r.wheelAngle = f.wheelAngle;
+      r.pedalAngle = f.pedalAngle;
+      r.manualMode = f.manualMode;
+      r.bmxFlowPitch = f.bmxFlowPitch || 0;
+      r.bmxFlowYaw = f.bmxFlowYaw || 0;
+      r.skFlowPitch = f.skFlowPitch || 0;
+
+      this.playerRoot.position.set(f.x, f.y, 0);
+      this.pitchGroup.rotation.set(0, 0, f.pitch);
+      this.riderGroup.rotation.z = 0;
+      this.vehicleGroup.rotation.z = 0;
+      this.vehicleGroup.position.x = 0;
+      // Snappy pose solve so scrubbing & 0.25x slow-mo immediately lock onto every trick silhouette!
+      this._applyPoseFromState(0.14, f.trkKind, f.trkP, f.trkEnv);
+
+      // Update 360° Free-Orbit Spherical Camera centered on the airborne rider's torso!
+      const rep = this.replay;
+      const bodyX = f.x - Math.sin(f.pitch) * 0.65;
+      const bodyY = f.y + Math.cos(f.pitch) * 0.65;
+      const camX = bodyX + Math.sin(rep.yaw) * Math.cos(rep.pitch) * rep.dist;
+      const camY = Math.max(0.7, bodyY + Math.sin(rep.pitch) * rep.dist);
+      const camZ = Math.cos(rep.yaw) * Math.cos(rep.pitch) * rep.dist;
+      const baseFov = window.innerWidth < window.innerHeight ? 48 : 38;
+      if (Math.abs(this.camera.fov - baseFov) > 0.2) {
+        this.camera.fov = baseFov;
+        this.camera.updateProjectionMatrix();
+      }
+      this.camera.position.set(camX, camY, camZ);
+      this.camera.lookAt(bodyX, bodyY, 0);
+      this.camera.updateMatrixWorld();
+    }
+
+    _updateReplay(rawDt) {
+      const rep = this.replay;
+      if (!rep.frames.length) return;
+      if (rep.playing) {
+        rep.idx += rawDt * 60 * rep.speed;
+        if (rep.idx >= rep.frames.length - 1) rep.idx = 0; // Seamless loop!
+      }
+      this._applyReplayFrame(rep.idx);
+      this._syncReplayUI();
+    }
+
+    _captureCleanScreenshot() {
+      this.replay.playing = false;
+      this._syncReplayUI();
+      this._applyReplayFrame(this.replay.idx);
+      // Render a crisp fresh WebGL frame right before capture so PNG has ZERO HTML UI overlay!
+      this.renderer.render(this.scene, this.camera);
+      try {
+        const dataUrl = this.canvas.toDataURL('image/png');
+        const fname = `voxel-vert-jam-${Date.now()}.png`;
+        if (this.ui.shotImg) this.ui.shotImg.src = dataUrl;
+        if (this.ui.btnShotDownload) {
+          this.ui.btnShotDownload.href = dataUrl;
+          this.ui.btnShotDownload.download = fname;
+        }
+        if (this.ui.shotModal) this.ui.shotModal.classList.remove('hidden');
+      } catch (err) {
+        this._showCallout('スクショ取得に失敗しました', 'crimson');
+      }
     }
 
     _loop(ts) {
@@ -3379,6 +4579,13 @@
         return;
       }
       this.elapsed += rawDt;
+
+      if (this.state === 'replay' && this.replay.active) {
+        this._updateReplay(rawDt);
+        this._updateVisualFX(rawDt * 0.35);
+        this.renderer.render(this.scene, this.camera);
+        return;
+      }
 
       if (this.freezePhotoMode && this.state === 'playing') {
         this._updateCamera(rawDt);
@@ -3409,6 +4616,7 @@
 
       if (this.state === 'playing' && simDt > 0) {
         this._updatePlaying(simDt);
+        this._recordReplayTick(simDt);
         this._updateHUD();
       } else if (this.state === 'title') {
         this.rider.dir = 1;
