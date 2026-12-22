@@ -139,6 +139,24 @@
       }
     }
 
+    spinDone(deg) {
+      // Crisp rising whoosh-chime for Horizontal 180 / 360 / 540 / 720 Spin!
+      const step = Math.min(4, Math.round(deg / 180));
+      const base = 460 + step * 115;
+      this._tone('triangle', base, base * 1.42, 0.14, 0.10);
+      this._tone('sine', base * 1.5, base * 2.0, 0.15, 0.075, 0.03);
+    }
+
+    comicImpact(isPerfect) {
+      // Punchy American-Comic "BAM!!" impact chord on landed trick freeze-frame!
+      this._tone('sawtooth', 140, 62, 0.16, 0.14);
+      this._noise(0.11, 880, 1.0, 0.10);
+      const chord = isPerfect ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+      chord.forEach((f, i) => {
+        this._tone('triangle', f, f * 1.03, 0.24, 0.09, i * 0.025);
+      });
+    }
+
     flipDone(flips) {
       const base = 520 + flips * 130;
       this._tone('sine', base, base * 1.5, 0.18, 0.12);

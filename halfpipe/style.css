@@ -8,6 +8,9 @@
   --lime: #b6f249;
   --text: #faf7ef;
   --muted: #b4bfd9;
+  --font-display: "Bangers", "Dela Gothic One", "Impact", "Arial Black", sans-serif;
+  --font-jp: "Dela Gothic One", "M PLUS 1p", "Hiragino Kaku Gothic StdN", "Yu Gothic", sans-serif;
+  --font-ui: "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
 }
 
 * {
@@ -21,13 +24,21 @@
 }
 
 html, body {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #1e1228;
   color: var(--text);
-  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: var(--font-ui);
   touch-action: none;
+  -ms-touch-action: none;
+}
+
+button {
+  touch-action: manipulation;
 }
 
 #game-canvas {
@@ -113,12 +124,12 @@ html, body {
   transform: translate(-50%, -14px) rotate(-3deg) scale(0.84);
   z-index: 42;
   pointer-events: none;
-  font-family: "Impact", "Arial Black", "Hiragino Kaku Gothic ProN", sans-serif;
-  font-size: clamp(25px, 6.6vw, 48px);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 7.2vw, 54px);
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 0.04em;
-  -webkit-text-stroke: 2px var(--ink);
+  letter-spacing: 0.06em;
+  -webkit-text-stroke: 2.2px var(--ink);
   paint-order: stroke fill;
   opacity: 0;
   transition: opacity 0.14s ease, transform 0.17s cubic-bezier(0.2, 0.9, 0.3, 1.18);
@@ -203,6 +214,177 @@ html, body {
 }
 
 /* =========================================================================
+   AMERICAN-COMIC IMPACT FREEZE-FRAME SPEECH BUBBLE (Auto-resumes!)
+   ========================================================================= */
+.comic-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comic-speedlines {
+  position: absolute;
+  inset: -10%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 232, 110, 0.16) 0deg 3deg,
+    transparent 3deg 11deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 28%, black 85%);
+  mask-image: radial-gradient(circle, transparent 28%, black 85%);
+  animation: comicFlash 0.14s ease-out;
+}
+
+@keyframes comicFlash {
+  0% { opacity: 0; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.comic-bubble {
+  position: relative;
+  max-width: min(370px, 86vw);
+  background:
+    radial-gradient(rgba(11, 13, 22, 0.08) 1.4px, transparent 1.4px),
+    linear-gradient(155deg, #fffdf2 0%, #fff3b0 65%, #ffe066 100%);
+  background-size: 10px 10px, 100% 100%;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 18px 26px 18px 22px;
+  padding: 12px 18px 13px;
+  transform: rotate(-2.5deg) skewX(-5deg);
+  box-shadow: 8px 8px 0 var(--ink), 0 0 36px rgba(255, 209, 92, 0.65);
+  animation: comicPop 0.22s cubic-bezier(0.16, 1.32, 0.3, 1);
+  text-align: center;
+}
+
+.comic-bubble.side-left {
+  transform: translateX(-18vw) rotate(-3deg) skewX(-5deg);
+}
+
+.comic-bubble.side-right {
+  transform: translateX(18vw) rotate(2.5deg) skewX(-5deg);
+}
+
+/* Sharp comic speech-bubble tail pointing toward the skater! */
+.comic-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%) skewX(18deg);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 22px solid var(--ink);
+}
+
+.comic-bubble::before {
+  content: "";
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  transform: translateX(-50%) skewX(18deg);
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 17px solid #ffe470;
+}
+
+@keyframes comicPop {
+  0% { opacity: 0; transform: scale(0.45) rotate(-8deg); }
+  70% { opacity: 1; transform: scale(1.06) rotate(-2deg); }
+  100% { opacity: 1; }
+}
+
+.comic-stamp {
+  display: inline-block;
+  background: var(--coral);
+  color: #fff;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 2px 12px;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 4.4vw, 22px);
+  letter-spacing: 0.08em;
+  box-shadow: 3px 3px 0 var(--ink);
+  margin-bottom: 7px;
+  transform: rotate(-1.5deg);
+}
+
+.comic-stamp.clean { background: var(--cyan); color: var(--ink); }
+
+.comic-tricks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 7px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.comic-tricks.many {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+
+.comic-tricks.many .comic-trick-line {
+  font-size: clamp(11px, 2.8vw, 14px);
+}
+
+.comic-pts-pill {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #c81d25;
+}
+
+.comic-trick-line {
+  font-family: var(--font-jp);
+  font-size: clamp(14px, 4vw, 19px);
+  line-height: 1.22;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.comic-kind-tag {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 900;
+  background: var(--ink);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.comic-kind-tag.new { background: #1e9e35; color: #fff; }
+.comic-kind-tag.spin { background: #0077b6; color: #fff; }
+.comic-kind-tag.repeat { background: #a85400; color: #fff; }
+
+.comic-score {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6.2vw, 34px);
+  letter-spacing: 0.06em;
+  color: #ff2a40;
+  -webkit-text-stroke: 1.5px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 var(--ink);
+  line-height: 1.05;
+}
+
+/* =========================================================================
    STREET-STICKER GAMEPLAY HUD
    ========================================================================= */
 .hud {
@@ -236,19 +418,20 @@ html, body {
 }
 
 .score-tag {
-  font-family: "Impact", "Arial Black", sans-serif;
-  font-size: 11px;
+  font-family: var(--font-display);
+  font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: #362506;
 }
 
 .score-wrap strong {
-  font-family: "Impact", "Arial Black", system-ui, sans-serif;
-  font-size: clamp(19px, 4.8vw, 25px);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 5.2vw, 28px);
   font-weight: 900;
+  letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.05;
+  line-height: 1.02;
 }
 
 /* Escalating GEAR 1 -> 5 Street-Racer Decal */
@@ -276,11 +459,11 @@ html, body {
 }
 
 .gear-label {
-  font-family: "Impact", "Arial Black", sans-serif;
-  font-size: 13px;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   color: var(--cyan);
 }
 
@@ -356,11 +539,13 @@ html, body {
 }
 
 .hits-label {
-  font-family: "Impact", "Arial Black", sans-serif;
-  font-size: 11px;
+  font-family: var(--font-display);
+  font-size: 14px;
   font-weight: 900;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: #fff;
+  -webkit-text-stroke: 1px var(--ink);
+  paint-order: stroke fill;
   text-shadow: 2px 2px 0 var(--ink);
 }
 
@@ -404,12 +589,12 @@ html, body {
   border: 2px solid var(--ink);
   transform: skewX(-8deg);
   color: var(--ink);
-  font-family: "Impact", "Arial Black", sans-serif;
-  font-size: 12px;
+  font-family: var(--font-display);
+  font-size: 15px;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 0.06em;
-  padding: 2px 10px;
+  letter-spacing: 0.08em;
+  padding: 1px 10px;
   border-radius: 5px;
   box-shadow: 3px 3px 0 var(--ink);
 }
@@ -523,10 +708,11 @@ html, body {
 }
 
 .combo-calc {
-  font-family: "Impact", "Arial Black", system-ui, sans-serif;
-  font-size: clamp(18px, 4.6vw, 26px);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 5vw, 29px);
   font-weight: 900;
   font-style: italic;
+  letter-spacing: 0.05em;
   color: var(--amber);
   text-shadow: 2px 2px 0 var(--ink);
   font-variant-numeric: tabular-nums;
@@ -535,12 +721,14 @@ html, body {
 
 .combo-list {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 900;
   color: #c8fcff;
-  white-space: nowrap;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* =========================================================================
@@ -548,7 +736,7 @@ html, body {
    ========================================================================= */
 .touch-zone {
   position: absolute;
-  top: 56px;
+  top: 0;
   bottom: 0;
   pointer-events: auto;
   touch-action: none;
@@ -809,14 +997,14 @@ body.photo-mode .touch-zone {
 }
 
 .play-btn span {
-  font-family: "Impact", "Arial Black", sans-serif;
-  font-size: 23px;
+  font-family: var(--font-display);
+  font-size: 27px;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 
-.play-btn small { font-size: 10.5px; font-weight: 900; opacity: 0.9; }
+.play-btn small { font-family: var(--font-jp); font-size: 10.5px; opacity: 0.92; }
 
 .play-btn.compact {
   padding: 10px 18px;
@@ -999,8 +1187,8 @@ body.photo-mode .touch-zone {
   background: linear-gradient(135deg, #ffe46b, #ff4f5a);
   border: 3px solid var(--ink);
   color: var(--ink);
-  font-family: "Impact", "Arial Black", sans-serif;
-  font-size: 32px;
+  font-family: var(--font-display);
+  font-size: 34px;
   font-weight: 900;
   font-style: italic;
   display: flex;
@@ -1009,9 +1197,18 @@ body.photo-mode .touch-zone {
   box-shadow: 4px 4px 0 var(--ink);
 }
 
+.rank-badge.rank-ss { background: linear-gradient(135deg, #fff59d, #48f0ff 50%, #ff5df0); box-shadow: 4px 4px 0 var(--ink), 0 0 22px rgba(255, 224, 102, 0.85); }
+.rank-badge.rank-splus { background: linear-gradient(135deg, #ffe86e, #ff5e62 60%, #ff2e93); box-shadow: 4px 4px 0 var(--ink), 0 0 18px rgba(255, 110, 90, 0.7); }
+.rank-badge.rank-s { background: linear-gradient(135deg, #ffe46b, #ff7e36); }
+.rank-badge.rank-a { background: linear-gradient(135deg, #b6f249, #48f0ff); }
+.rank-badge.rank-b { background: linear-gradient(135deg, #5cc8ff, #6b8cff); }
+.rank-badge.rank-c { background: linear-gradient(135deg, #a7b4ce, #6e7b98); }
+.rank-badge.rank-d { background: linear-gradient(135deg, #6b7285, #3d4354); color: #e2e8f5; }
+
 .result-title-col { text-align: left; }
 .stars-row { font-size: 22px; letter-spacing: 4px; color: var(--amber); line-height: 1; text-shadow: 2px 2px 0 var(--ink); }
-.result-title-col h2 { font-family: "Impact", "Arial Black", sans-serif; font-size: 21px; font-style: italic; margin-top: 2px; }
+.result-title-col h2 { font-family: var(--font-display); font-size: 24px; letter-spacing: 0.06em; font-style: italic; margin-top: 2px; line-height: 1.05; }
+.next-rank-note { font-size: 10.5px; font-weight: 800; color: var(--cyan); margin-top: 2px; }
 
 .result-stats {
   display: grid;
@@ -1034,30 +1231,130 @@ body.photo-mode .touch-zone {
 .result-stats span { font-size: 10px; color: var(--muted); font-weight: 800; }
 .result-stats strong { font-size: 18px; font-variant-numeric: tabular-nums; }
 
+.airs-hint {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 5px;
+  letter-spacing: 0.04em;
+}
+
 .result-airs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 9px;
 }
 
 .air-cell {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   border: 2px solid var(--ink);
   border-radius: 8px;
   padding: 5px 4px;
   font-size: 9.5px;
+  color: var(--text);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 1px;
+  cursor: pointer;
   box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.12s;
+}
+
+.air-cell:active { transform: translate(1px, 1px); }
+.air-cell.selected {
+  transform: scale(1.04);
+  outline: 2.5px solid #fff !important;
+  outline-offset: -2px;
+  box-shadow: 3px 3px 0 var(--ink), 0 0 14px rgba(72, 240, 255, 0.55);
 }
 
 .air-cell.perfect { background: rgba(255, 209, 92, 0.22); outline: 1.5px solid var(--amber); outline-offset: -3px; }
 .air-cell.clean { background: rgba(72, 240, 255, 0.14); outline: 1.5px solid var(--cyan); outline-offset: -3px; }
 .air-cell.bail { background: rgba(255, 79, 90, 0.24); outline: 1.5px solid var(--coral); outline-offset: -3px; }
 .air-cell strong { font-size: 13px; color: #fff; font-variant-numeric: tabular-nums; }
-.air-cell small { font-size: 8.8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.air-cell small { font-size: 8.8px; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Interactive Selected Air Trick Breakdown Panel */
+.air-detail {
+  background: rgba(10, 13, 24, 0.9);
+  border: 2px solid var(--cyan);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  text-align: left;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.air-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.air-detail-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: var(--amber);
+}
+
+.air-detail-meta {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.air-detail-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 82px;
+  overflow-y: auto;
+}
+
+.detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.detail-chip .d-cat {
+  font-size: 8.5px;
+  background: rgba(72, 240, 255, 0.2);
+  color: #9bf8ff;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.detail-chip .d-pts {
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-chip .d-tag {
+  font-size: 8.5px;
+  background: #1e9e35;
+  color: #fff;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.detail-chip .d-tag.rep {
+  background: #a85400;
+}
 
 /* =========================================================================
    SMARTPHONE LANDSCAPE DEDICATED ERGONOMIC LAYOUT (844x390 / 812x375 / <=500px tall!)
@@ -1104,12 +1401,16 @@ body.photo-mode .touch-zone {
   }
 
   /* 2. Callouts tightly stacked clear of coach tip, skater & top HUD */
-  .callout { top: 20.5%; font-size: clamp(20px, 4.3vw, 31px); }
+  .callout { top: 20.5%; font-size: clamp(22px, 4.6vw, 34px); }
   .posture-verdict { top: 31%; font-size: 10.5px; padding: 3px 10px; }
   .link-banner { top: 40%; font-size: 11px; padding: 3px 10px; }
+  .comic-bubble { max-width: min(330px, 56vw); padding: 8px 14px 9px; }
+  .comic-stamp { font-size: 15px; margin-bottom: 4px; }
+  .comic-trick-line { font-size: 13px; }
+  .comic-score { font-size: 23px; }
 
   /* 3. Ergonomic corner Thumb Rings + Bottom-Center Corridor for Pump & Combo! */
-  .touch-zone { top: 44px; }
+  .touch-zone { top: 0; }
   .thumb-anchors {
     bottom: max(8px, env(safe-area-inset-bottom));
     padding: 0 max(20px, env(safe-area-inset-left)) 0 max(20px, env(safe-area-inset-right));
@@ -1175,9 +1476,11 @@ body.photo-mode .touch-zone {
   .title-mini-guide { font-size: 9.5px; gap: 4px; }
 
   /* 5. Compact 2-Column Landscape Settings Sheet & No-Scroll 6-Air Scorecard */
+  .modal-backdrop { padding: 6px 10px; }
   .sheet-card {
-    width: min(650px, 92vw);
-    padding: 12px 16px;
+    width: min(660px, 94vw);
+    max-height: 96vh;
+    padding: 9px 14px;
   }
   .sheet-header { margin-bottom: 8px; padding-bottom: 6px; }
   .sheet-header h2 { font-size: 16px; }
@@ -1192,14 +1495,26 @@ body.photo-mode .touch-zone {
   .sheet-guide { font-size: 9.8px; padding: 7px 9px; margin-bottom: 6px; }
   .sheet-tech { font-size: 9px; margin-bottom: 4px; }
 
-  .result-head-row { margin-bottom: 7px; }
-  .rank-badge { width: 44px; height: 44px; font-size: 24px; }
-  .stars-row { font-size: 16px; }
-  .result-title-col h2 { font-size: 17px; }
-  .result-stats { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 7px; }
-  .result-stats > div { padding: 5px 6px; }
-  .result-stats strong { font-size: 15px; }
-  .result-airs { grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 9px; }
-  .air-cell { padding: 4px 3px; font-size: 8.5px; }
+  .new-best-pill { font-size: 9.5px; padding: 1px 10px; margin-bottom: 3px; }
+  .result-head-row { margin-bottom: 4px; gap: 10px; }
+  .rank-badge { width: 42px; height: 42px; font-size: 21px; }
+  .stars-row { font-size: 13px; }
+  .result-title-col h2 { font-size: 16px; }
+  .next-rank-note { font-size: 9px; margin-top: 1px; }
+  .result-stats { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 5px; }
+  .result-stats > div { padding: 4px 6px; }
+  .result-stats span { font-size: 9px; }
+  .result-stats strong { font-size: 14.5px; }
+  .result-airs { grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 5px; }
+  .air-cell { padding: 3px 3px; font-size: 8.5px; }
   .air-cell strong { font-size: 11.5px; }
+  .airs-hint { font-size: 9px; margin-bottom: 2px; }
+  .air-detail { padding: 4px 8px; margin-bottom: 6px; }
+  .air-detail-head { margin-bottom: 3px; padding-bottom: 2px; }
+  .air-detail-title { font-size: 13px; }
+  .air-detail-meta { font-size: 9.5px; }
+  .air-detail-list { max-height: 44px; gap: 4px; }
+  .detail-chip { font-size: 9.5px; padding: 1px 6px; }
+  .play-btn.compact { padding: 7px 14px; font-size: 13.5px; }
+  .ghost-btn { padding: 7px 14px; font-size: 12.5px; }
 }

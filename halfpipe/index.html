@@ -6,6 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#1e1228">
   <title>VOXEL VERT JAM — ストリート・ハーフパイプ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -22,6 +25,16 @@
   <div id="callout-banner" class="callout" aria-live="polite"></div>
   <div id="posture-verdict" class="posture-verdict" aria-live="polite"></div>
   <div id="link-banner" class="link-banner" aria-live="polite"></div>
+
+  <!-- American-Comic Freeze-Frame Impact Speech Bubble (Auto-resumes after ~0.7s!) -->
+  <div id="comic-splash" class="comic-splash hidden" aria-live="polite">
+    <div class="comic-speedlines"></div>
+    <div id="comic-bubble" class="comic-bubble">
+      <div id="comic-stamp" class="comic-stamp">PERFECT VERT!! → GEAR 2</div>
+      <div id="comic-tricks" class="comic-tricks"></div>
+      <div id="comic-score" class="comic-score">+2,400 PTS!!</div>
+    </div>
+  </div>
 
   <!-- Gameplay HUD + Smartphone Dual-Zone Gesture Surface -->
   <div id="hud" class="hud hidden">
@@ -90,8 +103,9 @@
     <!-- Clean Floating Circular Mobile Thumb Anchors -->
     <div class="thumb-anchors">
       <div id="anchor-left" class="thumb-ring left-ring">
-        <span id="ldir-l" class="ring-dir dir-l dim">◀ 後転</span>
-        <span id="ldir-r" class="ring-dir dir-r dim">前転 ▶</span>
+        <span id="ldir-u" class="ring-dir dir-u dim">▲ FRONT</span>
+        <span id="ldir-l" class="ring-dir dir-l dim">◀ SPIN</span>
+        <span id="ldir-r" class="ring-dir dir-r dim">SPIN ▶</span>
         <span id="ldir-d" class="ring-dir dir-d">▼ パンプ</span>
         <div id="knob-left" class="thumb-knob">
           <strong id="left-knob-label">PUMP</strong>
@@ -143,13 +157,13 @@
         <rect x="424" y="132" width="6" height="20" rx="3" fill="#ff5855"/>
         <!-- Top tag: VOXEL -->
         <g transform="translate(274, 54) rotate(-4) skewX(-12)">
-          <text x="5" y="6" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="46" letter-spacing="4" fill="#0b0d16">VOXEL</text>
-          <text x="0" y="0" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="46" letter-spacing="4" fill="url(#gVox)" stroke="#0b0d16" stroke-width="11" paint-order="stroke fill" stroke-linejoin="round">VOXEL</text>
+          <text x="5" y="6" text-anchor="middle" font-family="'Bangers','Impact','Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="52" letter-spacing="6" fill="#0b0d16">VOXEL</text>
+          <text x="0" y="0" text-anchor="middle" font-family="'Bangers','Impact','Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="52" letter-spacing="6" fill="url(#gVox)" stroke="#0b0d16" stroke-width="11" paint-order="stroke fill" stroke-linejoin="round">VOXEL</text>
         </g>
         <!-- Main wildstyle tag: VERT JAM! -->
-        <g transform="translate(282, 126) rotate(-3) skewX(-10)">
-          <text x="8" y="9" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="80" letter-spacing="2" fill="#0b0d16">VERT JAM!</text>
-          <text x="0" y="0" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="80" letter-spacing="2" fill="url(#gJam)" stroke="#0b0d16" stroke-width="15" paint-order="stroke fill" stroke-linejoin="round">VERT JAM!</text>
+        <g transform="translate(282, 128) rotate(-3) skewX(-10)">
+          <text x="8" y="9" text-anchor="middle" font-family="'Bangers','Impact','Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="90" letter-spacing="4" fill="#0b0d16">VERT JAM!</text>
+          <text x="0" y="0" text-anchor="middle" font-family="'Bangers','Impact','Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="90" letter-spacing="4" fill="url(#gJam)" stroke="#0b0d16" stroke-width="15" paint-order="stroke fill" stroke-linejoin="round">VERT JAM!</text>
         </g>
       </svg>
       <div id="title-best" class="title-best hidden">BEST SCORE <strong>0</strong></div>
@@ -216,10 +230,11 @@
 
         <div class="sheet-col">
           <div class="sheet-guide">
-            <div><strong>高さUP（パンプ）</strong>：光る曲面で<strong>左長押し</strong>チャージ → 上りで<strong>パッと離す（or 右タップPOP）</strong>で大ジャンプ！</div>
-            <div><strong>トリック＆回転</strong>：<strong>右4方向フリック</strong>（連続OK！）で必殺技、<strong>左ドラッグ</strong>で回転（水平離しで <strong>LEVEL LOCK!</strong>）</div>
-            <div><strong>着地＆ギアUP</strong>：空中の<strong>角度ゲージ安全域</strong>に戻し、金色リングで<strong>右タップ（STOMP!）</strong>で <strong>PERFECT＆ギアUP!!</strong></div>
-            <div class="pc-note">PC：A/D（回転・パンプ）、S（パンプ）、Space（ポップ／着地）、J/K/Z/X/↑（技）、F（瞬間停止）</div>
+            <div><strong>高さUP（パンプ）</strong>：光る曲面で<strong>左長押し</strong>チャージ → 上りで<strong>離す（or 右タップPOP）</strong>で超巨大ジャンプ！</div>
+            <div><strong>フリップ＆スピン（左親指）</strong>：空中で<strong>上下＝BACKFLIP/FRONTFLIP</strong>、<strong>左右＝180°〜1440° SPIN</strong>（ほんのりスローで操作快適！）</div>
+            <div><strong>技＆グラブ（右親指）</strong>：<strong>4方向フリック</strong>（指を離さず連続OK！）で極端な必殺技を連発！<strong>違う技</strong>は <strong>NEW ×1.35</strong>！</div>
+            <div><strong>壁面90°着地＆スピードUP</strong>：<strong>壁に垂直（90°）</strong>へ合わせて着地するとスピード爆発→次のジャンプが超高空に！</div>
+            <div class="pc-note">PC：W/S（フリップ）・A/D（スピン）・Shift/S（パンプ）・Space（ポップ／着地）・J/K/Z/X（技）・F（瞬間停止）</div>
           </div>
           <div id="tech-stats" class="sheet-tech">Loading halfpipe arena...</div>
         </div>
@@ -241,10 +256,13 @@
         <div class="result-title-col">
           <div id="result-stars" class="stars-row">★★★</div>
           <h2 id="result-title">VERT LEGEND!</h2>
+          <div id="result-next-rank" class="next-rank-note"></div>
         </div>
       </div>
       <div id="result-stats" class="result-stats"></div>
+      <div class="airs-hint">▼ 各AIRをタップすると技の詳細が見られます</div>
       <div id="result-airs" class="result-airs"></div>
+      <div id="result-air-detail" class="air-detail hidden"></div>
       <div class="sheet-actions">
         <button id="btn-retry" class="play-btn compact" type="button">もう1ラン挑戦！</button>
         <button id="btn-back-title" class="ghost-btn" type="button">タイトルへ</button>

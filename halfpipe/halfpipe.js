@@ -201,47 +201,78 @@
     return tex;
   }
 
-  // Procedural CanvasTexture: Birch Plywood Skatelite Vert Ramp Surface w/ Panel Seams & Street Stripes!
+  // Procedural CanvasTexture: Birch Plywood Skatelite Vert Ramp Surface w/ baked center lane,
+  // coral pinstripes, revert zone & street chevrons (ZERO stacked overlapping meshes -> ZERO Z-fighting!)
   function createRampWoodTex() {
     const cv = document.createElement('canvas');
     cv.width = 1024;
-    cv.height = 256;
+    cv.height = 512;
     const c = cv.getContext('2d');
 
+    // Warm birch plywood base
     c.fillStyle = '#d7b78c';
-    c.fillRect(0, 0, 1024, 256);
+    c.fillRect(0, 0, 1024, 512);
 
     // Plywood sheet seams & slight panel tonal variation
     for (let i = 0; i < 16; i++) {
       c.fillStyle = i % 2 === 0 ? 'rgba(255,244,220,0.12)' : 'rgba(90,62,36,0.08)';
-      c.fillRect(i * 64, 0, 64, 256);
+      c.fillRect(i * 64, 0, 64, 512);
       c.fillStyle = 'rgba(48,34,22,0.22)';
-      c.fillRect(i * 64, 0, 2, 256);
+      c.fillRect(i * 64, 0, 2, 512);
     }
-    // Subtle skate tire & wheel scuff marks near center riding track
-    c.fillStyle = 'rgba(30,28,36,0.12)';
+
+    // Center charcoal Skatelite riding lane baked directly into surface (y = 180..332)
+    c.fillStyle = '#33384a';
+    c.fillRect(0, 182, 1024, 148);
+    // Subtle dark panel seams across Skatelite
+    c.fillStyle = 'rgba(0,0,0,0.22)';
+    for (let i = 0; i < 16; i++) c.fillRect(i * 64, 182, 2, 148);
+
+    // Flat-bottom golden Revert Zone marker baked cleanly in the center (x = 408..616)
+    c.fillStyle = 'rgba(255, 209, 92, 0.16)';
+    c.fillRect(408, 192, 208, 128);
+    c.strokeStyle = 'rgba(255, 209, 92, 0.45)';
+    c.lineWidth = 4;
+    c.setLineDash([12, 8]);
+    c.strokeRect(410, 194, 204, 124);
+    c.setLineDash([]);
+
+    // Vibrant coral street pinstripes flanking the riding track
+    c.fillStyle = '#ff4f5a';
+    c.fillRect(0, 166, 1024, 12);
+    c.fillRect(0, 334, 1024, 12);
+
+    // Crisp amber outer rim accents
+    c.fillStyle = 'rgba(255, 209, 92, 0.55)';
+    c.fillRect(0, 156, 1024, 5);
+    c.fillRect(0, 351, 1024, 5);
+
+    // Subtle skate wheel scuff marks along center riding track
+    c.fillStyle = 'rgba(255,255,255,0.08)';
     for (let i = 0; i < 36; i++) {
       const rx = ((i * 73) % 940) + 40;
-      const ry = 88 + ((i * 37) % 80);
+      const ry = 196 + ((i * 37) % 116);
       c.fillRect(rx, ry, 28 + (i % 24), 3);
     }
-    // Subtle street-stencil chevrons pointing up both walls!
-    c.strokeStyle = 'rgba(255, 94, 87, 0.34)';
-    c.lineWidth = 6;
-    [140, 210, 814, 884].forEach((cx) => {
+
+    // Bold street-stencil chevrons pointing up both walls!
+    c.strokeStyle = 'rgba(255, 94, 87, 0.42)';
+    c.lineWidth = 8;
+    [130, 195, 829, 894].forEach((cx) => {
       const dir = cx > 512 ? 1 : -1;
       c.beginPath();
-      c.moveTo(cx - dir * 18, 34);
-      c.lineTo(cx, 54);
-      c.lineTo(cx - dir * 18, 74);
-      c.moveTo(cx - dir * 18, 182);
-      c.lineTo(cx, 202);
-      c.lineTo(cx - dir * 18, 222);
+      c.moveTo(cx - dir * 24, 56);
+      c.lineTo(cx, 88);
+      c.lineTo(cx - dir * 24, 120);
+      c.moveTo(cx - dir * 24, 392);
+      c.lineTo(cx, 424);
+      c.lineTo(cx - dir * 24, 456);
       c.stroke();
     });
 
     const tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
     return tex;
   }
 
@@ -251,23 +282,23 @@
 
     const halfD = PIPE_DEPTH * 0.5;
 
-    // 1. Rooftop Arena Plaza Floor beneath the Halfpipe
+    // 1. Rooftop Arena Plaza Floor beneath the Halfpipe (clean Y separation -> zero Z-fighting!)
     const floorMat = new THREE.MeshLambertMaterial({ color: 0x262938 });
-    const plaza = new THREE.Mesh(new THREE.BoxGeometry(76, 1.4, 46), floorMat);
-    plaza.position.set(0, -1.25, -4);
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(84, 1.4, 52), floorMat);
+    plaza.position.set(0, -1.45, -4);
     plaza.receiveShadow = true;
     group.add(plaza);
 
-    // Subtle concrete apron trim around ramp
+    // Concrete apron pad cleanly raised above plaza top (-0.75) and clearly below ramp bottom (-0.45)
     const apron = new THREE.Mesh(
-      new THREE.BoxGeometry(30, 0.25, 11.5),
+      new THREE.BoxGeometry(30, 0.30, 11.5),
       new THREE.MeshLambertMaterial({ color: 0x353a4d })
     );
-    apron.position.set(0, -0.42, -0.4);
+    apron.position.set(0, -0.60, -0.4);
     apron.receiveShadow = true;
     group.add(apron);
 
-    // 2. Curved Birch Plywood Vert Riding Surface (Ultra-smooth 72-segment spline w/ wood seam texture!)
+    // 2. Curved Birch Plywood Vert Riding Surface (Single clean mesh w/ baked Skatelite lane & pinstripes -> ZERO Z-fighting!)
     const woodGeo = buildStripGeometry(-S_MAX, S_MAX, 72, -halfD, halfD, 0);
     const woodMat = new THREE.MeshStandardMaterial({
       map: createRampWoodTex(),
@@ -279,82 +310,68 @@
     rampSurface.receiveShadow = true;
     group.add(rampSurface);
 
-    // Center dark charcoal Skatelite riding track + street accent pinstripes!
-    const centerStrip = new THREE.Mesh(
-      buildStripGeometry(-S_MAX, S_MAX, 72, -0.78, 0.78, 0.012),
-      new THREE.MeshStandardMaterial({ color: 0x363b4d, roughness: 0.65, metalness: 0.06, side: THREE.DoubleSide })
-    );
-    centerStrip.receiveShadow = true;
-    group.add(centerStrip);
-
-    // Left/Right border stripes along the riding lane
-    const accentCoral = new THREE.MeshBasicMaterial({ color: 0xff5e57, side: THREE.DoubleSide });
-    const accentAmber = new THREE.MeshBasicMaterial({ color: 0xffd15c, side: THREE.DoubleSide });
-    [-0.90, 0.90].forEach((zOff) => {
-      const line = new THREE.Mesh(buildStripGeometry(-S_MAX, S_MAX, 64, zOff - 0.06, zOff + 0.06, 0.016), accentCoral);
-      group.add(line);
-    });
-    // Flat-bottom Revert Target Zone marker!
-    const flatZone = new THREE.Mesh(
-      buildStripGeometry(-2.4, 2.4, 8, -0.68, 0.68, 0.018),
-      new THREE.MeshBasicMaterial({ color: 0xffd15c, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
-    );
-    group.add(flatZone);
-
-    // Glowing Interactive PUMP ZONES on both bottom transition curves!
+    // Glowing Interactive PUMP ZONES lifted cleanly with polygonOffset & depthWrite:false (ZERO flicker!)
     const pumpLeftMat = new THREE.MeshBasicMaterial({
       color: 0x48f0ff,
       transparent: true,
       opacity: 0.24,
       side: THREE.DoubleSide,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
     });
     const pumpRightMat = new THREE.MeshBasicMaterial({
       color: 0x48f0ff,
       transparent: true,
       opacity: 0.24,
       side: THREE.DoubleSide,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
     });
     const pumpLeftMesh = new THREE.Mesh(
-      buildStripGeometry(-(S_FLAT + S_CURVE * 0.62), -(S_FLAT - 0.5), 18, -0.72, 0.72, 0.022),
+      buildStripGeometry(-(S_FLAT + S_CURVE * 0.62), -(S_FLAT - 0.5), 18, -0.72, 0.72, 0.036),
       pumpLeftMat
     );
     const pumpRightMesh = new THREE.Mesh(
-      buildStripGeometry(S_FLAT - 0.5, S_FLAT + S_CURVE * 0.62, 18, -0.72, 0.72, 0.022),
+      buildStripGeometry(S_FLAT - 0.5, S_FLAT + S_CURVE * 0.62, 18, -0.72, 0.72, 0.036),
       pumpRightMat
     );
     group.add(pumpLeftMesh, pumpRightMesh);
 
-    // 3. Solid Halfpipe Side Walls (Extruded U-Cross-Section with Street Art Stripes!)
-    const outerX = X_LIP + 3.6; // 12.0m deck outer edge
+    // 3. Solid Halfpipe Side Walls (Inner curve inset by -0.09m along -normal so it NEVER coplanar-fights rampSurface!)
+    const outerX = X_LIP + 3.6;
     const shape = new THREE.Shape();
     shape.moveTo(-outerX, -0.45);
     shape.lineTo(outerX, -0.45);
-    shape.lineTo(outerX, Y_LIP);
-    shape.lineTo(X_LIP, Y_LIP);
+    shape.lineTo(outerX, Y_LIP - 0.08);
+    shape.lineTo(X_LIP + 0.09, Y_LIP - 0.08);
     for (let i = 48; i >= 0; i--) {
       const s = -S_MAX + (2 * S_MAX * i) / 48;
       const p = samplePipe(s);
-      shape.lineTo(p.x, p.y);
+      shape.lineTo(p.x - p.nx * 0.09, p.y - p.ny * 0.09);
     }
-    shape.lineTo(-outerX, Y_LIP);
+    shape.lineTo(-outerX, Y_LIP - 0.08);
     shape.closePath();
 
-    const sideGeo = new THREE.ExtrudeGeometry(shape, { depth: PIPE_DEPTH, bevelEnabled: false });
-    sideGeo.translate(0, 0, -halfD);
+    const sideGeo = new THREE.ExtrudeGeometry(shape, { depth: PIPE_DEPTH - 0.04, bevelEnabled: false });
+    sideGeo.translate(0, 0, -(halfD - 0.02));
     const sideMat = new THREE.MeshLambertMaterial({ color: 0x262b3b });
     const rampBody = new THREE.Mesh(sideGeo, sideMat);
     rampBody.castShadow = true;
     rampBody.receiveShadow = true;
     group.add(rampBody);
 
-    // Bold Street Graffiti Mural Panels on the Left & Right Halfpipe Front Walls!
+    // Bold Street Graffiti Mural Panels cleanly offset forward (+0.08m) -> zero Z-fighting!
     const muralLeftTex = createGraffitiMuralTex('VERT!', 'GEAR 1-5', '#1d2133', '#ff5e57', '#ffd15c');
     const muralRightTex = createGraffitiMuralTex('JAM!!', 'TOKYO', '#1d2133', '#48f0ff', '#b6f249');
     const muralGeo = new THREE.PlaneGeometry(3.25, 4.15);
     const leftMural = new THREE.Mesh(muralGeo, new THREE.MeshLambertMaterial({ map: muralLeftTex }));
-    leftMural.position.set(-(X_LIP + 1.8), 2.55, halfD + 0.04);
+    leftMural.position.set(-(X_LIP + 1.8), 2.55, halfD + 0.08);
     const rightMural = new THREE.Mesh(muralGeo, new THREE.MeshLambertMaterial({ map: muralRightTex }));
-    rightMural.position.set(X_LIP + 1.8, 2.55, halfD + 0.04);
+    rightMural.position.set(X_LIP + 1.8, 2.55, halfD + 0.08);
     group.add(leftMural, rightMural);
 
     // Wide Rooftop Graffiti Banner mounted along the back arena truss!
@@ -406,24 +423,24 @@
       });
     });
 
-    // 6. Subtle Back Altitude Reference Truss (+4m, +7m, +10m above coping!)
+    // 6. Tall Back Altitude Reference Truss (+6m, +14m, +24m above coping for INSANE Gear 2-5 Airs!)
     const trussMat = new THREE.MeshLambertMaterial({ color: 0x2f3548 });
     [-X_LIP - 1.2, X_LIP + 1.2].forEach((tx) => {
-      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.28, 17.5, 0.28), trussMat);
-      pole.position.set(tx, 8.4, -halfD - 1.3);
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.28, 30.0, 0.28), trussMat);
+      pole.position.set(tx, 14.6, -halfD - 1.3);
       pole.castShadow = true;
       group.add(pole);
     });
-    // Cross-beam altitude markers (glowing subtle neon bars showing Gear height tiers!)
+    // Cross-beam altitude markers showing Mega-Vert height milestones!
     const altMarkers = [
-      { h: 3.5, col: 0x48f0ff }, // GEAR 1-2 air line
-      { h: 6.5, col: 0xb6f249 }, // GEAR 3 air line
-      { h: 9.5, col: 0xffd15c }, // GEAR 4-5 OVERDRIVE line!
+      { h: 6.0, col: 0x48f0ff },  // GEAR 1-2 big air line
+      { h: 14.0, col: 0xb6f249 }, // GEAR 3 skyscraper air line
+      { h: 24.0, col: 0xffd15c }, // GEAR 4-5 OVERDRIVE orbital line!
     ];
     altMarkers.forEach((am) => {
       const bar = new THREE.Mesh(
-        new THREE.BoxGeometry((X_LIP + 1.2) * 2, 0.06, 0.06),
-        new THREE.MeshBasicMaterial({ color: am.col, transparent: true, opacity: 0.28 })
+        new THREE.BoxGeometry((X_LIP + 1.2) * 2, 0.08, 0.08),
+        new THREE.MeshBasicMaterial({ color: am.col, transparent: true, opacity: 0.30 })
       );
       bar.position.set(0, Y_LIP + am.h, -halfD - 1.3);
       group.add(bar);
@@ -433,12 +450,12 @@
     const lampLights = [];
     [-X_LIP - 1.2, X_LIP + 1.2].forEach((fx) => {
       const head = assets.createMeshGroup('floodlight_head');
-      head.position.set(fx, 16.9, -halfD - 1.1);
+      head.position.set(fx, 29.4, -halfD - 1.1);
       head.rotation.y = fx < 0 ? 0.35 : -0.35;
       group.add(head);
 
-      const pt = new THREE.PointLight(0xffe6b3, 1.3, 30, 1.4);
-      pt.position.set(fx * 0.72, 13.5, 2.2);
+      const pt = new THREE.PointLight(0xffe6b3, 1.35, 36, 1.3);
+      pt.position.set(fx * 0.72, 15.5, 2.6);
       group.add(pt);
       lampLights.push(pt);
     });
@@ -523,7 +540,7 @@
           win.position.set(
             b.x - (cols - 1) * 0.52 + c * 1.04,
             -3.5 + r * 1.65,
-            b.z + 2.65
+            b.z + 2.72
           );
           group.add(win);
         }
